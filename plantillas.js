@@ -1,0 +1,316 @@
+/* ============================================================
+   RECREO · Plantillas de prompts
+   ------------------------------------------------------------
+   Cada plantilla:
+     id   identificador único
+     cat  categoría (ver CATS)
+     t    título · d descripción
+     man  minutos que lleva hacerlo a mano · ia minutos con IA
+     c    'ca' = pide curso y área · 'c' = solo curso · '' = nada
+     rol  (opcional) cómo debe actuar la IA
+     f    campos: "clave|Etiqueta|tipo|opciones separadas por ;|ejemplo"
+          tipos: text, area (texto largo), num, sel (desplegable)
+     p    cuerpo del prompt. {clave} se sustituye por lo escrito.
+          Si una línea solo tiene campos vacíos, se elimina sola.
+   ============================================================ */
+
+const CATS = [
+  { id: 'programar',   n: 'Programar',               col: '#2f6fdb' },
+  { id: 'materiales',  n: 'Materiales',              col: '#0f9b8e' },
+  { id: 'inclusion',   n: 'Inclusión y DUA',         col: '#7a4cd9' },
+  { id: 'evaluar',     n: 'Evaluar',                 col: '#2e9d4f' },
+  { id: 'feedback',    n: 'Corregir y feedback',     col: '#e0475b' },
+  { id: 'tutoria',     n: 'Tutoría y familias',      col: '#ef7d22' },
+  { id: 'convivencia', n: 'Convivencia y emociones', col: '#d14b9b' },
+  { id: 'gestion',     n: 'Documentos y gestión',    col: '#5b6b8c' },
+  { id: 'orientacion', n: 'EOA y orientación',       col: '#3d4db7' }
+];
+
+const ROL_EOA = 'orientador/a educativo/a de un Equipo de Orientación y Apoyo (EOA) de un CEIP';
+
+const PLANTILLAS = [
+/* ---------------- PROGRAMAR ---------------- */
+{ id:'sda', cat:'programar', t:'Situación de aprendizaje completa', d:'SdA LOMLOE con competencias, criterios, saberes, sesiones, DUA y evaluación.', man:180, ia:30, c:'ca',
+  f:['tema|Tema o título|text||Los oficios de Caudete','reto|Reto o producto final|area||Una guía ilustrada de oficios para la biblioteca','ses|Nº de sesiones|num||8','extra|Algo que deba tener en cuenta|area||Hay 2 alumnos con apoyo de PT'],
+  p:`Diseña una situación de aprendizaje completa para {curso} en el área de {area}.
+Tema: {tema}
+Reto o producto final: {reto}
+Número de sesiones: {ses}
+Tenlo en cuenta: {extra}
+
+Incluye, en este orden:
+1. Título, justificación y conexión con el entorno del alumnado.
+2. Competencias específicas, criterios de evaluación y saberes básicos del currículo de Castilla-La Mancha (cita el código si lo conoces; si no estás seguro, indícalo).
+3. Descriptores operativos del Perfil de salida y ODS relacionados.
+4. Secuencia de sesiones en tabla: sesión, objetivo, actividades (inicio, desarrollo, cierre), agrupamiento, recursos, tiempo.
+5. Medidas DUA: implicación, representación, acción y expresión.
+6. Evaluación: instrumentos, momentos y una rúbrica breve de 4 niveles.` },
+{ id:'sda-exp', cat:'programar', t:'Situación de aprendizaje express', d:'Versión en una página, lista para usar mañana.', man:120, ia:15, c:'ca',
+  f:['tema|Tema|text||El agua','ses|Nº de sesiones|num||4'],
+  p:`Diseña una situación de aprendizaje breve (máximo una página) para {curso}, área de {area}, sobre «{tema}», en {ses} sesiones.
+Estructura: título, reto, criterios de evaluación principales, una tabla de sesiones (actividad y agrupamiento), una medida DUA por principio y un instrumento de evaluación.` },
+{ id:'sesion', cat:'programar', t:'Sesión detallada minuto a minuto', d:'Guion de una sesión con tiempos, agrupamientos y materiales.', man:45, ia:8, c:'ca',
+  f:['obj|Qué quiero conseguir|area||Que distingan sustantivos comunes y propios','dur|Duración (min)|num||45','met|Metodología|sel|Aprendizaje cooperativo;Gamificación;Rincones;Clase invertida;Aprendizaje basado en proyectos;Instrucción directa con práctica guiada;Pensamiento visible (rutinas)|'],
+  p:`Prepara el guion de una sesión de {dur} minutos para {curso}, área de {area}.
+Objetivo: {obj}
+Metodología: {met}
+Dame una tabla con: minuto, qué hace el docente, qué hace el alumnado, agrupamiento y material. Añade una actividad de activación, el cierre con comprobación de lo aprendido y una alternativa para quien termine antes o necesite más apoyo.` },
+{ id:'trimestre', cat:'programar', t:'Temporalización trimestral', d:'Reparto de unidades y situaciones por semanas, con festivos y eventos.', man:240, ia:25, c:'ca',
+  f:['tri|Trimestre|sel|Primer trimestre;Segundo trimestre;Tercer trimestre|','uds|Unidades o contenidos a repartir|area||Números hasta el 1000, suma con llevadas, geometría plana','ev|Festivos y eventos del centro|area||Fiestas de Moros y Cristianos, Navidad, semana cultural'],
+  p:`Elabora la temporalización del {tri} para {curso}, área de {area}.
+Contenidos o unidades: {uds}
+Festivos y eventos a respetar: {ev}
+Dame una tabla semana a semana con: contenido, situación de aprendizaje o tarea, evaluación prevista y observaciones. Reserva sesiones de repaso y de evaluación, y señala qué semanas son más ligeras.` },
+{ id:'abp', cat:'programar', t:'Proyecto interdisciplinar (ABP)', d:'Proyecto con fases, cronograma, roles y producto final que une varias áreas.', man:180, ia:20, c:'c',
+  f:['areas|Áreas que se integran|text||Lengua, Conocimiento del Medio y Plástica','pregunta|Pregunta guía|text||¿Cómo podemos cuidar nuestro patio?','sem|Duración (semanas)|num||3','prod|Producto final|text||Una campaña con carteles y un vídeo'],
+  p:`Diseña un proyecto interdisciplinar (ABP) para {curso} que integre: {areas}.
+Pregunta guía: {pregunta}
+Duración: {sem} semanas
+Producto final: {prod}
+Incluye: fases (lanzamiento, investigación, elaboración, difusión), cronograma, roles del alumnado en equipos cooperativos, criterios de evaluación de cada área implicada, evidencias, difusión a las familias y una rúbrica del producto final.` },
+{ id:'rincones', cat:'programar', t:'Rincones y propuestas de Infantil', d:'Rincones o ambientes con materiales, consignas y observación.', man:90, ia:12, c:'c',
+  f:['tema|Centro de interés|text||El otoño','nr|Nº de rincones|num||5'],
+  p:`Diseña {nr} rincones de trabajo para {curso} de Educación Infantil alrededor de «{tema}».
+Para cada rincón: nombre, área o áreas de Infantil que trabaja, materiales (preferiblemente reciclados o de bajo coste), consigna sencilla para el alumnado, cómo se adapta a distintos ritmos y qué observar para evaluar (2 o 3 indicadores).` },
+
+/* ---------------- MATERIALES ---------------- */
+{ id:'fichas3', cat:'materiales', t:'Ficha en tres niveles', d:'La misma ficha en versión apoyo, estándar y avanzada.', man:90, ia:12, c:'ca',
+  f:['cont|Contenido|text||Fracciones equivalentes','tipo|Tipo de ejercicios|text||Completar, unir y un problema'],
+  p:`Crea una ficha de trabajo sobre «{cont}» para {curso}, área de {area}, en tres versiones:
+- Apoyo: más andamiaje, ejemplos resueltos, menos ítems, letra grande.
+- Estándar.
+- Avanzada: mayor reto y transferencia.
+Tipo de ejercicios: {tipo}
+Las tres deben parecer iguales a simple vista para no señalar a nadie. Añade las soluciones al final.` },
+{ id:'banco', cat:'materiales', t:'Banco de preguntas', d:'Preguntas ordenadas por niveles de pensamiento (Bloom).', man:60, ia:8, c:'ca',
+  f:['tema|Tema|text||Los seres vivos','n|Nº de preguntas|num||20','tipo|Tipo|sel|Mezcla;Test de 3 opciones;Respuesta corta;Verdadero o falso justificado;Preguntas orales|'],
+  p:`Genera un banco de {n} preguntas sobre «{tema}» para {curso}, área de {area}. Tipo: {tipo}.
+Organízalas por los niveles de Bloom (recordar, comprender, aplicar, analizar, evaluar, crear), indica la respuesta correcta y marca cuáles sirven para evaluación inicial.` },
+{ id:'lectura', cat:'materiales', t:'Texto de lectura con comprensión', d:'Texto original adaptado al nivel, con preguntas literales, inferenciales y críticas.', man:60, ia:10, c:'ca',
+  f:['tema|Tema|text||Una excursión a la sierra','tipo|Tipo de texto|sel|Narrativo;Expositivo;Instructivo;Poético;Noticia;Cómic (guion)|','pal|Extensión aproximada (palabras)|num||250'],
+  p:`Escribe un texto original {tipo} de unas {pal} palabras sobre «{tema}» para {curso}.
+Después añade: vocabulario clave con definiciones sencillas, 3 preguntas literales, 3 inferenciales, 2 críticas o valorativas y una actividad de expresión escrita. Ajusta la complejidad al nivel lector del curso.` },
+{ id:'gamif', cat:'materiales', t:'Actividades gamificadas', d:'Tres propuestas de juego con reglas, materiales y evaluación.', man:60, ia:10, c:'ca',
+  f:['cont|Contenido a trabajar|text||Las tablas de multiplicar','ctx|Recursos disponibles|text||Pizarra digital, dados, cartulinas'],
+  p:`Diseña tres actividades gamificadas originales para trabajar «{cont}» en {curso}, área de {area}.
+Recursos disponibles: {ctx}
+Para cada una: nombre, dinámica, reglas, materiales, duración, cómo participa todo el alumnado (también quien necesita apoyo) y cómo se recoge evidencia de aprendizaje.` },
+{ id:'problemas', cat:'materiales', t:'Problemas contextualizados', d:'Problemas de matemáticas con situaciones del entorno del alumnado.', man:45, ia:8, c:'c',
+  f:['cont|Contenido matemático|text||Restas con llevadas','n|Nº de problemas|num||8','ctx|Contexto cercano|text||El mercado, las fiestas del pueblo, el comedor'],
+  p:`Redacta {n} problemas de matemáticas para {curso} sobre «{cont}», ambientados en: {ctx}.
+Ordénalos de menor a mayor dificultad, incluye alguno de varios pasos y uno abierto o de invención. Añade las soluciones y una pista para cada problema.` },
+{ id:'guia', cat:'materiales', t:'Guía de estudio para el alumnado', d:'Resumen visual con esquema, ideas clave y autoevaluación.', man:45, ia:8, c:'ca',
+  f:['tema|Tema|text||El sistema solar'],
+  p:`Crea una guía de estudio sobre «{tema}» para {curso}, área de {area}: ideas clave en frases cortas, un esquema o mapa conceptual en texto, vocabulario, 3 trucos para recordar y 5 preguntas de autoevaluación con soluciones al final.` },
+{ id:'cuento', cat:'materiales', t:'Cuento para trabajar un valor o contenido', d:'Relato original con preguntas y actividad posterior.', man:45, ia:8, c:'c',
+  f:['tema|Valor o contenido|text||Aceptar las diferencias','pers|Personajes o ambientación|text||Animales del bosque'],
+  p:`Escribe un cuento original para {curso} sobre «{tema}», con estos personajes o ambientación: {pers}.
+Extensión adecuada a la edad, frases sencillas y un final abierto a la conversación. Después añade 5 preguntas para la asamblea o el debate y una actividad plástica o dramática.` },
+
+/* ---------------- INCLUSIÓN Y DUA ---------------- */
+{ id:'lecfacil', cat:'inclusion', t:'Adaptar un texto a lectura fácil', d:'Transforma un texto en una versión accesible.', man:30, ia:5, c:'c',
+  f:['perfil|Para quién|sel|Dificultades lectoras o dislexia;Discapacidad intelectual leve;TEA;TDAH;Alumnado recién llegado (español como lengua nueva);Desfase curricular|','texto|Texto original (sin datos personales)|area||Pega aquí el texto'],
+  p:`Adapta este texto a lectura fácil para alumnado de {curso} con {perfil}.
+Pautas: frases cortas, una idea por frase, vocabulario frecuente, sin metáforas, destaca palabras clave en negrita, añade un pequeño glosario y propón dónde iría un pictograma o imagen de apoyo. Mantén los contenidos esenciales.
+Texto:
+"""
+{texto}
+"""` },
+{ id:'examen-nee', cat:'inclusion', t:'Adaptar un examen', d:'Mismo examen con medidas de acceso y de formato.', man:45, ia:8, c:'ca',
+  f:['perfil|Necesidades|text||TDAH y dificultad en lectura','med|Medidas a aplicar|area||Enunciados cortos, una pregunta por página, ejemplo resuelto','ex|Examen original|area||Pega aquí el examen'],
+  p:`Adapta este examen de {area} ({curso}) para alumnado con: {perfil}.
+Medidas que quiero aplicar: {med}
+Mantén los mismos criterios de evaluación (es una adaptación de acceso, no de contenidos), señala qué has cambiado y por qué, y propón el tiempo extra recomendado.
+Examen:
+"""
+{ex}
+"""` },
+{ id:'perfil', cat:'inclusion', t:'Personalizar un recurso según perfil', d:'Prompt para NotebookLM u otra IA que ajusta un recurso a TDAH, dislexia, TEA, AACC, DI o ELE.', man:25, ia:3, c:'ca',
+  f:['perfil|Perfil|sel|TDAH;Dislexia;TEA;Altas capacidades;Discapacidad intelectual leve;Español como lengua nueva (ELE)|','rec|Qué recurso es|text||Unidad de los ecosistemas del libro'],
+  p:`Voy a darte el recurso «{rec}» de {area} para {curso}. Personalízalo para alumnado con {perfil}:
+- Explica qué barreras puede encontrar este alumnado en el recurso.
+- Reescribe o reorganiza el contenido aplicando pautas específicas para {perfil}.
+- Propón apoyos visuales, organizativos y de evaluación.
+- Mantén los aprendizajes esenciales y señala lo que se puede priorizar.` },
+{ id:'pt-acnee', cat:'inclusion', t:'Plan de trabajo del alumno (ACNEAE)', d:'Borrador del plan de trabajo con objetivos, medidas y seguimiento.', man:120, ia:15, c:'ca',
+  f:['alum|Seudónimo o iniciales|text||Alumno A','ref|Nivel de competencia curricular|text||Lectoescritura de 1º, matemáticas de 2º','nec|Necesidades y punto de partida|area||Dificultad en atención sostenida y en comprensión lectora','med|Medidas y profesionales|area||Apoyo de PT 3 sesiones, AL 2 sesiones'],
+  p:`Redacta el borrador del plan de trabajo de {alum}, de {curso}, para el área de {area}, conforme al Decreto 85/2018 de inclusión educativa de Castilla-La Mancha.
+Nivel de competencia curricular: {ref}
+Necesidades y punto de partida: {nec}
+Medidas y profesionales implicados: {med}
+Estructura: punto de partida, competencias y criterios de evaluación priorizados o adaptados, medidas (de aula, individualizadas o extraordinarias), metodología y recursos, coordinación con la familia y profesionales, seguimiento y evaluación trimestral. No inventes diagnósticos.` },
+{ id:'aacc', cat:'inclusion', t:'Enriquecimiento para altas capacidades', d:'Actividades de profundización y ampliación dentro del aula.', man:60, ia:10, c:'ca',
+  f:['tema|Tema de la unidad|text||Los números romanos','int|Intereses del alumno o alumna|text||Astronomía y construir cosas'],
+  p:`Diseña actividades de enriquecimiento curricular para alumnado con altas capacidades de {curso}, en {area}, sobre «{tema}».
+Intereses: {int}
+Incluye: 3 tareas de profundización (más complejidad, no más cantidad), un pequeño proyecto de investigación, una propuesta de pensamiento creativo y cómo compartir el resultado con el grupo. Indica cómo evaluarlas.` },
+{ id:'dua-aula', cat:'inclusion', t:'Medidas DUA para mi aula', d:'Pautas concretas por principio DUA a partir de las barreras que observas.', man:60, ia:10, c:'ca',
+  f:['barr|Barreras o dificultades que observas|area||Les cuesta mantener la atención en explicaciones largas; varios no leen fluido'],
+  p:`En mi aula de {curso} ({area}) observo estas barreras: {barr}
+Propón medidas DUA concretas y realistas, organizadas por los tres principios (implicación, representación, acción y expresión), con un ejemplo práctico de cada una aplicado a {area}, y señala cuáles puedo empezar mañana sin preparar material.` },
+{ id:'visual', cat:'inclusion', t:'Agenda visual y anticipación', d:'Secuencia de pasos con apoyos visuales y guion de anticipación.', man:40, ia:6, c:'c',
+  f:['sit|Situación o rutina|text||Ir al comedor / excursión al teatro','pasos|Nº de pasos aproximado|num||6'],
+  p:`Elabora una agenda visual para alumnado con TEA o necesidad de anticipación en {curso} para la situación: {sit}.
+Dame {pasos} pasos con: frase muy corta en presente, pictograma sugerido (descríbelo para buscarlo en ARASAAC) y posibles imprevistos con su frase de anticipación. Añade una historia social breve sobre la situación.` },
+
+/* ---------------- EVALUAR ---------------- */
+{ id:'rubrica', cat:'evaluar', t:'Rúbrica de evaluación', d:'Rúbrica analítica con niveles de desempeño ligada a criterios.', man:45, ia:8, c:'ca',
+  f:['tarea|Tarea o producto|text||Exposición oral sobre un animal','crit|Criterios de evaluación o aspectos|area||Expresión oral, contenido, apoyo visual','niv|Nº de niveles|sel|4;3;5|'],
+  p:`Crea una rúbrica analítica para evaluar «{tarea}» en {curso}, área de {area}, con {niv} niveles de desempeño.
+Criterios o aspectos: {crit}
+En tabla: criterio, descriptores de cada nivel (observables y en positivo) y puntuación. Añade una versión en lenguaje sencillo para que el alumnado se autoevalúe.` },
+{ id:'cotejo', cat:'evaluar', t:'Lista de cotejo', d:'Indicadores observables de sí/no para observación directa.', man:30, ia:5, c:'ca',
+  f:['tarea|Qué se observa|text||Trabajo en equipo durante el proyecto','n|Nº de indicadores|num||10'],
+  p:`Diseña una lista de cotejo con {n} indicadores observables para «{tarea}» en {curso}, área de {area}. Formato de tabla preparada para el grupo-clase (columnas para cada alumno o alumna con iniciales) y una fila de observaciones.` },
+{ id:'escala', cat:'evaluar', t:'Escala de valoración', d:'Escala tipo Likert para actitudes, procesos o competencias.', man:35, ia:6, c:'ca',
+  f:['obj|Qué se valora|text||Autonomía en el trabajo personal'],
+  p:`Crea una escala de valoración (1 a 4) para valorar «{obj}» en {curso}, área de {area}: 8 a 10 ítems claros, descripción de cada valor de la escala y cómo convertirla en una valoración cualitativa.` },
+{ id:'diana', cat:'evaluar', t:'Diana de autoevaluación', d:'Diana o coevaluación visual para el alumnado.', man:25, ia:4, c:'ca',
+  f:['tarea|Tarea|text||Trabajo cooperativo de la semana'],
+  p:`Diseña una diana de autoevaluación y coevaluación para «{tarea}» en {curso}, {area}: 5 o 6 sectores con frases en primera persona adaptadas a la edad, 4 niveles por sector e instrucciones para usarla en el aula.` },
+{ id:'inicial', cat:'evaluar', t:'Evaluación inicial', d:'Prueba y observación de inicio de curso con registro.', man:120, ia:15, c:'ca',
+  f:['foco|Aspectos que quiero conocer|area||Comprensión lectora, cálculo, hábitos de trabajo'],
+  p:`Diseña una evaluación inicial para {curso} en {area}.
+Aspectos a conocer: {foco}
+Incluye: actividades breves (no un examen largo), observaciones a registrar, una tabla de registro para el grupo y cómo usar los resultados para organizar apoyos y agrupamientos.` },
+{ id:'calif', cat:'evaluar', t:'De niveles de desempeño a calificación', d:'Criterios justos para pasar de rúbricas a la calificación del boletín.', man:60, ia:10, c:'ca',
+  f:['inst|Instrumentos que uso|area||Rúbricas de tareas, observación diaria y pruebas escritas'],
+  p:`Ayúdame a establecer cómo pasar de los niveles de desempeño de mis instrumentos a la calificación de {area} en {curso} (Insuficiente, Suficiente, Bien, Notable, Sobresaliente), referida a los criterios de evaluación.
+Instrumentos: {inst}
+Propón un procedimiento claro y justificable ante las familias, con ejemplo numérico, y avisa de lo que debo comprobar en la normativa de evaluación vigente de Castilla-La Mancha y en la propuesta curricular del centro.` },
+{ id:'sesion-ev', cat:'evaluar', t:'Síntesis para la sesión de evaluación', d:'Resumen del grupo y propuestas para el equipo docente.', man:90, ia:15, c:'c',
+  f:['datos|Datos del grupo (anonimizados)|area||Pega aquí los datos con seudónimos'],
+  p:`Con estos datos anonimizados del grupo de {curso}, prepara una síntesis para la sesión de evaluación: visión general del grupo, puntos fuertes, dificultades comunes, alumnado que necesita seguimiento (por seudónimo), propuestas de mejora y acuerdos a tomar.
+Datos:
+"""
+{datos}
+"""` },
+
+/* ---------------- CORREGIR Y FEEDBACK ---------------- */
+{ id:'feedforward', cat:'feedback', t:'Corrección con feedforward', d:'Comentario constructivo con lo logrado y el siguiente paso.', man:15, ia:3, c:'ca',
+  f:['crit|Qué se evalúa|text||Redacción: estructura, ortografía y vocabulario','trab|Trabajo del alumno o alumna (sin nombre)|area||Pega aquí el texto'],
+  p:`Corrige este trabajo de {curso} ({area}) valorando: {crit}.
+Dame: 2 logros concretos, 1 o 2 aspectos a mejorar explicados con un ejemplo, y un «siguiente paso» que pueda hacer el alumno o alumna. Usa un tono cercano dirigido al alumnado, en segunda persona.
+Trabajo:
+"""
+{trab}
+"""` },
+{ id:'boletin', cat:'feedback', t:'Comentarios de boletín en lote', d:'Comentarios individualizados a partir de notas breves.', man:60, ia:8, c:'ca',
+  f:['lista|Alumnado (seudónimo: notas breves)|area||A1: participa mucho, le cuesta la ortografía\nA2: muy constante, mejorar la letra','tono|Tono|sel|Cercano y motivador;Formal;Muy breve (2 líneas)|'],
+  p:`Redacta comentarios para el boletín de {area} de {curso}, uno por cada alumno o alumna de esta lista. Tono: {tono}.
+Cada comentario: un logro, un aspecto a mejorar y una orientación para casa, sin etiquetas negativas.
+Lista:
+{lista}` },
+{ id:'errores', cat:'feedback', t:'Análisis de errores frecuentes', d:'Patrones de error del grupo y actividades para corregirlos.', man:120, ia:15, c:'ca',
+  f:['err|Errores que has visto (o producciones anonimizadas)|area||Confunden b y v, no separan párrafos, olvidan la mayúscula'],
+  p:`Analiza estos errores o producciones del grupo de {curso} en {area}:
+{err}
+Agrupa los errores por tipo, explica su posible causa, ordénalos por prioridad y propón 2 actividades breves para cada tipo y una forma de comprobar si se han superado.` },
+{ id:'autoeval', cat:'feedback', t:'Ficha de autoevaluación', d:'Ficha para que el alumnado reflexione sobre su aprendizaje.', man:60, ia:10, c:'ca',
+  f:['tema|Unidad o tarea|text||Proyecto de los oficios'],
+  p:`Crea una ficha de autoevaluación para {curso} sobre «{tema}» ({area}): frases «Sé…/Puedo…» con caritas o niveles, preguntas de metacognición (qué me costó, qué hice para superarlo), un objetivo personal para la próxima unidad y un espacio para la valoración del docente.` },
+
+/* ---------------- TUTORÍA Y FAMILIAS ---------------- */
+{ id:'reunion-fam', cat:'tutoria', t:'Reunión general con familias', d:'Guion y presentación de la reunión de inicio o de trimestre.', man:60, ia:10, c:'c',
+  f:['tipo|Momento|sel|Inicio de curso;Primer trimestre;Segundo trimestre;Final de curso|','temas|Temas a tratar|area||Horario, evaluación, deberes, uso de EducamosCLM, excursiones'],
+  p:`Prepara el guion de la reunión general con familias de {curso} ({tipo}).
+Temas: {temas}
+Incluye: orden del día, mensaje de bienvenida, explicación clara de cada tema, pautas de colaboración desde casa, turno de preguntas con respuestas a dudas frecuentes y un texto para 6 diapositivas.` },
+{ id:'entrevista', cat:'tutoria', t:'Entrevista individual con la familia', d:'Guion para una tutoría individual difícil o de seguimiento.', man:30, ia:5, c:'c',
+  f:['mot|Motivo (sin datos personales)|area||Bajada de rendimiento y conflictos en el recreo','obj|Qué quiero conseguir|text||Acordar pautas comunes casa-escuela'],
+  p:`Prepara el guion de una entrevista individual con la familia de un alumno o alumna de {curso}.
+Motivo: {mot}
+Objetivo: {obj}
+Incluye: cómo abrir la conversación, información a transmitir empezando por lo positivo, preguntas abiertas para escuchar, posibles reacciones y cómo responder, acuerdos concretos y cómo hacer el seguimiento.` },
+{ id:'comunicado', cat:'tutoria', t:'Comunicado a familias', d:'Mensaje claro para EducamosCLM, agenda o circular.', man:20, ia:4, c:'c',
+  f:['mot|Qué hay que comunicar|area||Excursión al museo el día 12, autorización y precio','tono|Tono|sel|Cercano;Formal;Recordatorio breve|','trad|Traducir también a|text||Árabe, rumano (opcional)'],
+  p:`Redacta un comunicado para las familias de {curso}. Tono: {tono}.
+Contenido: {mot}
+Debe ser breve, claro y fácil de leer en el móvil, con la información esencial destacada (qué, cuándo, qué deben hacer).
+Añade una traducción a: {trad}` },
+{ id:'tutoria-gr', cat:'tutoria', t:'Sesión de tutoría grupal', d:'Actividad de tutoría con dinámica, reflexión y cierre.', man:45, ia:8, c:'c',
+  f:['tema|Tema|text||Técnicas de estudio / uso responsable de pantallas'],
+  p:`Diseña una sesión de tutoría grupal de 45 minutos para {curso} sobre «{tema}»: dinámica de inicio, actividad principal participativa, reflexión guiada con preguntas, compromiso del grupo y una propuesta para compartir con las familias.` },
+
+/* ---------------- CONVIVENCIA Y EMOCIONES ---------------- */
+{ id:'emociones', cat:'convivencia', t:'Sesión de educación emocional', d:'Actividad para identificar, expresar y regular emociones.', man:45, ia:8, c:'c',
+  f:['emo|Emoción o habilidad|text||La frustración'],
+  p:`Diseña una sesión de educación emocional para {curso} sobre «{emo}»: cuento o situación de partida, actividad vivencial, estrategias de regulación adecuadas a la edad, rincón o recurso para el aula y cómo implicar a las familias.` },
+{ id:'conflicto', cat:'convivencia', t:'Plan ante un conflicto de aula', d:'Intervención educativa y restaurativa ante un conflicto.', man:40, ia:8, c:'c',
+  f:['conf|Describe el conflicto (sin nombres)|area||Un grupo excluye a una compañera en los juegos'],
+  p:`En {curso} hay este conflicto: {conf}
+Propón una intervención educativa con enfoque restaurativo: cómo hablar con cada parte, preguntas restaurativas, actividad con el grupo, medidas de protección si hacen falta, comunicación a familias y seguimiento. Indica cuándo habría que activar el protocolo del centro o derivar a orientación o jefatura de estudios.` },
+{ id:'normas', cat:'convivencia', t:'Normas de aula consensuadas', d:'Proceso para crear normas con el grupo y un sistema de refuerzo positivo.', man:40, ia:6, c:'c',
+  f:[],
+  p:`Diseña el proceso para elaborar normas de aula consensuadas con el grupo de {curso}: asamblea, redacción en positivo, cartel visual, responsabilidades del alumnado y un sistema de refuerzo positivo grupal que no compare ni etiquete.` },
+{ id:'patio', cat:'convivencia', t:'Patio inclusivo', d:'Propuesta de juegos y organización del recreo.', man:60, ia:10, c:'',
+  f:['prob|Qué pasa ahora en el patio|area||El fútbol ocupa todo el espacio y hay niños que se quedan solos','rec|Espacios y materiales|text||Pista, arenero, porche'],
+  p:`Propón un plan de patio inclusivo para un CEIP.
+Situación actual: {prob}
+Espacios y materiales: {rec}
+Incluye: zonas de juego, rotaciones por días, juegos cooperativos y tradicionales, alumnado ayudante o patrulla de patio, cómo atender a quien se queda solo y cómo evaluar si funciona.` },
+
+/* ---------------- DOCUMENTOS Y GESTIÓN ---------------- */
+{ id:'acta', cat:'gestion', t:'Acta de reunión', d:'Acta formal a partir de tus notas.', man:40, ia:6, c:'',
+  f:['org|Órgano o reunión|sel|Equipo docente;Equipo de ciclo;Claustro;Consejo escolar;CCP;Reunión con familias;Coordinación con el EOA|','notas|Notas de la reunión (sin datos sensibles)|area||Pega aquí tus notas'],
+  p:`Redacta el acta de la reunión de {org} a partir de estas notas: lugar, fecha y asistentes (deja huecos para completar), orden del día, desarrollo resumido de cada punto, acuerdos numerados con responsable y plazo, y cierre. Estilo formal y objetivo.
+Notas:
+"""
+{notas}
+"""` },
+{ id:'memoria', cat:'gestion', t:'Memoria final', d:'Memoria de tutoría, área o ciclo con valoración y propuestas.', man:180, ia:30, c:'ca',
+  f:['tipo|Tipo|sel|Memoria de tutoría;Memoria de área;Memoria de ciclo o equipo;Memoria de plan o proyecto|','datos|Datos y valoraciones (sin datos personales)|area||Resultados, lo que ha funcionado, dificultades'],
+  p:`Redacta la {tipo} de {curso} ({area}) con esta información: {datos}
+Estructura: introducción, grado de consecución de lo programado, resultados, metodología y medidas de atención a la diversidad, coordinación con familias y equipos, valoración, y propuestas de mejora concretas para el próximo curso (que puedan pasar a la Programación General Anual).` },
+{ id:'informe-final', cat:'gestion', t:'Informe de evaluación de un alumno', d:'Informe individual claro para familia o cambio de etapa.', man:30, ia:5, c:'c',
+  f:['alum|Seudónimo|text||Alumna B','datos|Notas sobre su evolución|area||Progresa en lectura, buena actitud, refuerzo en cálculo'],
+  p:`Redacta un informe individual de evaluación de {alum}, de {curso}, a partir de: {datos}
+Incluye: evolución por áreas, actitud y hábitos de trabajo, medidas aplicadas y recomendaciones para el próximo curso y para casa. Lenguaje respetuoso y comprensible para la familia.` },
+{ id:'correo', cat:'gestion', t:'Correo o escrito formal', d:'Escrito para Inspección, ayuntamiento, servicios u otras entidades.', man:20, ia:4, c:'',
+  f:['dest|Destinatario|text||Concejalía de Educación del ayuntamiento','asunto|Qué se solicita o comunica|area||Arreglo de la valla del patio de Infantil'],
+  p:`Redacta un escrito formal dirigido a {dest} desde el centro.
+Asunto: {asunto}
+Con asunto, saludo, exposición breve de los hechos, solicitud clara, disponibilidad para ampliar información y despedida. Tono institucional y conciso.` },
+{ id:'normativa', cat:'gestion', t:'Consulta de normativa con cita literal', d:'Para NotebookLM con la normativa cargada: respuesta con cita exacta.', man:30, ia:5, c:'',
+  f:['preg|Mi pregunta|area||¿Quién decide la promoción de un alumno en 2º?'],
+  p:`Responde solo con la información de los documentos que te he facilitado (normativa).
+Pregunta: {preg}
+Formato: respuesta breve, cita literal entre comillas con norma, artículo y apartado, y explicación práctica para un centro de Infantil y Primaria. Si los documentos no lo recogen, dilo claramente y no lo inventes.` },
+{ id:'salida', cat:'gestion', t:'Actividad complementaria o salida', d:'Programación de la salida con objetivos, logística y autorización.', man:60, ia:10, c:'c',
+  f:['dest|Destino y fecha|text||Granja escuela, 15 de mayo','obj|Para qué|text||Conocer el ciclo de los alimentos'],
+  p:`Programa una actividad complementaria para {curso}: {dest}.
+Finalidad: {obj}
+Incluye: relación con el currículo, horario, ratio de acompañantes, medidas de seguridad y de accesibilidad, actividades antes, durante y después, presupuesto aproximado y texto de autorización para las familias.` },
+
+/* ---------------- EOA Y ORIENTACIÓN ---------------- */
+{ id:'demanda', cat:'orientacion', t:'Demanda al Equipo de Orientación', d:'Describe lo que observas de forma objetiva para derivar al EOA.', man:30, ia:5, c:'c',
+  f:['alum|Seudónimo|text||Alumno C','obs|Lo que observas|area||Le cuesta seguir instrucciones, se levanta mucho','medidas|Medidas ya aplicadas|area||Cambio de sitio, refuerzo en lectura'],
+  p:`Ayúdame a redactar la demanda de intervención al Equipo de Orientación y Apoyo sobre {alum}, de {curso}.
+Observaciones: {obs}
+Medidas ya aplicadas: {medidas}
+Redáctalo de forma objetiva (conductas observables, frecuencia, contexto), sin etiquetas ni diagnósticos, indicando puntos fuertes, áreas afectadas, medidas ordinarias aplicadas y su resultado, y qué se espera de la intervención.` },
+{ id:'observacion', cat:'orientacion', t:'Registro de observación en el aula', d:'Plantilla para observar conductas, atención o interacción.', man:40, ia:6, c:'c',
+  f:['foco|Qué observar|text||Atención y participación en clase'],
+  p:`Diseña un registro de observación sistemática en el aula de {curso} centrado en: {foco}.
+Incluye: indicadores observables, momentos y contextos de observación, registro de frecuencia o duración, espacio para antecedentes y consecuencias, y cómo resumir los datos tras 2 semanas.` },
+{ id:'pautas-casa', cat:'orientacion', t:'Pautas para las familias', d:'Recomendaciones sencillas para casa.', man:30, ia:5, c:'c',
+  f:['tema|Tema|text||Rutinas de estudio y uso de pantallas'],
+  p:`Redacta una hoja de pautas para las familias de alumnado de {curso} sobre «{tema}»: 6 a 8 pautas concretas y realistas, ejemplos de frases que pueden usar, qué evitar y cuándo pedir ayuda al centro. Lenguaje cercano y sin tecnicismos.` },
+{ id:'informe-psico', cat:'orientacion', t:'Apartado de informe psicopedagógico', d:'Redacción descriptiva de un apartado a partir de datos anonimizados.', man:60, ia:10, c:'c', rol:ROL_EOA,
+  f:['apart|Apartado|sel|Desarrollo general;Nivel de competencia curricular;Estilo de aprendizaje y motivación;Contexto escolar;Contexto familiar y social;Necesidades educativas y orientaciones|','datos|Datos de evaluación (anonimizados)|area||Pega aquí resultados y observaciones'],
+  p:`Redacta el apartado «{apart}» de un informe psicopedagógico de un alumno o alumna de {curso}, con estos datos anonimizados:
+"""
+{datos}
+"""
+Estilo técnico, objetivo y descriptivo, centrado en capacidades y necesidades, sin inventar resultados ni diagnósticos, y con orientaciones para el equipo docente si procede.` },
+{ id:'prevencion', cat:'orientacion', t:'Programa preventivo', d:'Programa de estimulación del lenguaje oral, lectoescritura o atención.', man:120, ia:20, c:'c', rol:ROL_EOA,
+  f:['area_p|Ámbito|sel|Estimulación del lenguaje oral;Prerrequisitos de lectoescritura;Atención y funciones ejecutivas;Habilidades sociales;Conciencia fonológica|','ses|Nº de sesiones|num||10'],
+  p:`Diseña un programa preventivo de «{area_p}» para {curso}, de {ses} sesiones, para aplicar en el aula en colaboración con el tutor o tutora y los especialistas de PT y AL.
+Incluye: justificación, objetivos, sesiones con actividades y materiales, criterios de detección de alumnado que necesita más apoyo, evaluación inicial y final, y orientaciones para las familias.` },
+{ id:'apoyos', cat:'orientacion', t:'Organización de los apoyos PT y AL', d:'Propuesta de horario y criterios de los apoyos especializados.', man:90, ia:15, c:'', rol:ROL_EOA,
+  f:['datos|Alumnado y necesidades (seudónimos)|area||A1 2º TEA: AL 3 sesiones…','hor|Disponibilidad horaria|area||PT a jornada completa, AL compartida 3 días'],
+  p:`Propón la organización de los apoyos de PT y AL del centro con estos datos:
+Alumnado y necesidades: {datos}
+Disponibilidad: {hor}
+Incluye: criterios de prioridad, propuesta de horario en tabla, modalidad (dentro del aula preferentemente, o fuera y por qué), coordinación con tutorías y seguimiento trimestral.` }
+];

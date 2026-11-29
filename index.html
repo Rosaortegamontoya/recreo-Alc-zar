@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recreo · la IA que te devuelve el recreo</title>
+<meta name="theme-color" content="#1d2b4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cercano y claro, de sala de profesores; nada de tecnicismos
+   IDEA: Recreo, un fichero de recetas docentes, cada tarjeta un atajo que ahorra tiempo
+   PICTURE: la propia herramienta: tarjetas con el tiempo «a mano → con IA»
+   COLOUR and TYPE: azul tinta + amarillo lápiz; colores por categoría; Lexend (lectura fácil)
+   LAYOUT: barra lateral fija, panel central de 1100px; en móvil barra superior y menú */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf8f3,#11151e);--card:light-dark(#ffffff,#1a2030);--ink:light-dark(#1a1f2b,#e9ecf2);
+--mut:light-dark(#5d6474,#a2abbd);--line:light-dark(#e7e2d6,#2b3347);--side:#1d2b4f;--side2:#26386a;
+--acc:#f5b301;--soft:light-dark(#f2efe6,#222a3c);--ok:light-dark(#1f7a3e,#6fd39a);--okbg:light-dark(#e6f5ea,#173326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+/* barra lateral */
+.side{background:var(--side);color:#e8ecf7;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 22px}
+.brand svg{flex:none}
+.brand b{display:block;font-size:20px;letter-spacing:.2px}
+.brand small{color:#aab6d6;font-size:13px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#dfe5f4;text-decoration:none;min-height:44px}
+.nav a:hover{background:var(--side2)}
+.nav a.on{background:var(--acc);color:#1d2b4f;font-weight:600}
+.nav a .cnt{margin-left:auto;font-size:13px;opacity:.8}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;border-top:1px solid #34467a;padding-top:12px}
+.side .foot button{display:flex;align-items:center;gap:12px;background:none;border:0;color:#dfe5f4;padding:10px 12px;border-radius:12px;text-align:left;min-height:44px}
+.side .foot button:hover{background:var(--side2)}
+.me{display:flex;gap:10px;align-items:center;padding:10px 12px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--acc);color:#1d2b4f;display:grid;place-items:center;font-weight:700;flex:none}
+.me div{font-size:14px;line-height:1.3}.me small{color:#aab6d6;font-size:13px}
+.top{display:none}
+/* contenido */
+main{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1180px;width:100%;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance;font-weight:700}
+h2{font-size:22px;margin:32px 0 12px}
+.lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
+.banner{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.banner p{margin:0;flex:1 1 280px}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--side);color:#fff;display:inline-flex;align-items:center;gap:8px}
+:root[data-theme=dark] .btn,.btn.y{background:var(--acc);color:#1d2b4f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--acc);color:#1d2b4f}}
+.btn.g{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:7px 12px;min-height:36px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat span{display:block;color:var(--mut);font-size:13px}
+.stat b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.15;white-space:nowrap}
+.stat.hi{background:var(--side);color:#fff;border-color:var(--side)}.stat.hi span{color:#c4cde6}.stat.hi b{color:var(--acc)}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:14px}
+.search input{border:0;background:none;padding:13px 0;width:100%;font-size:16px;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:14px;min-height:38px;display:inline-flex;gap:8px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;transition:transform .15s,box-shadow .15s;position:relative}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgb(0 0 0 / .08)}
+.card .hd{display:flex;align-items:center;gap:10px}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.tag{margin-left:auto;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.star{background:none;border:0;padding:6px;border-radius:8px;color:var(--mut);display:grid}
+.star.on{color:var(--acc)}
+.card h3{margin:2px 0 0;font-size:17px;line-height:1.3}
+.card p{margin:0;color:var(--mut);font-size:14px;flex:1}
+.card .open{position:absolute;inset:0;background:none;border:0;border-radius:16px}
+.card .star,.card .del{position:relative;z-index:1}
+.time{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--mut)}
+.time b{color:var(--ink)}
+.save{background:var(--okbg);color:var(--ok);border-radius:999px;padding:2px 10px;font-weight:600;white-space:nowrap}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--mut)}
+/* formularios */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin-bottom:18px}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-weight:500;margin-bottom:6px;font-size:15px}
+.f input,.f select,.f textarea,textarea.big{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px;min-height:44px}
+textarea{resize:vertical}
+.f textarea{min-height:92px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;background:var(--bg);min-height:40px}
+.checks input{width:18px;height:18px;accent-color:var(--side)}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--side);flex:none}
+/* modal */
+.modal{position:fixed;inset:0;background:rgb(10 15 30 / .55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+.modal.show{display:flex}
+.dlg{background:var(--card);border-radius:20px;width:min(760px,100%);padding:clamp(18px,3vw,28px);position:relative}
+.dlg .x{position:absolute;top:12px;right:12px;background:var(--soft);border:0;border-radius:10px;width:40px;height:40px;font-size:22px}
+.dlg h2{margin:0 0 4px;padding-right:48px}
+.out{width:100%;min-height:280px;font-size:15px;line-height:1.5;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--side);color:#fff;padding:12px 20px;border-radius:14px;z-index:60;transition:transform .25s;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* historial / tablas */
+.hist{display:flex;flex-direction:column;gap:10px}
+.hi-row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hi-row div{flex:1 1 240px}.hi-row small{color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;font-size:15px}
+td input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;min-height:40px}
+.mark{background:light-dark(#fff1c2,#4a3a05);border-radius:4px;padding:0 2px}
+.pv{white-space:pre-wrap;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;max-height:340px;overflow:auto;font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.warn{border-left:4px solid var(--acc);background:var(--soft);padding:12px 14px;border-radius:0 12px 12px 0;margin:0 0 16px;font-size:15px}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .side{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);z-index:40;transform:translateX(-105%);transition:transform .25s}
+ .side.open{transform:none;box-shadow:0 0 0 100vmax rgb(0 0 0 / .45)}
+ .top{display:flex;align-items:center;gap:12px;background:var(--side);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:30}
+ .top button{background:none;border:0;color:#fff;width:44px;height:44px;display:grid;place-items:center}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){.row2{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><button id="menuBtn" aria-label="Abrir menú"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Recreo</b></div>
+<div class="app">
+ <aside class="side" id="side">
+  <div class="brand">
+   <svg width="42" height="42" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#f5b301"/><path d="M27 7 13 27h10l-3 14 15-21H25z" fill="#1d2b4f"/></svg>
+   <div><b>Recreo</b><small>La IA que te devuelve el recreo</small></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="foot">
+   <button id="installBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Instalar la app</button>
+   <button id="themeBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="themeTxt">Modo oscuro</span></button>
+   <a class="me" href="#perfil" style="color:inherit;text-decoration:none"><span class="av" id="meAv">?</span><div><span id="meName">Completa tu perfil</span><br><small id="meRol">Toca aquí</small></div></a>
+  </div>
+ </aside>
+ <main id="main"></main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="plantillas.js"></script>
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='recreo.v1';
+let S={profile:{},favs:[],history:[],custom:[],dict:[],keepDict:false,theme:''};
+try{const r=localStorage.getItem(KEY)||localStorage.getItem('atajo.v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+const fmt=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)};
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+function download(name,text,type='text/plain'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('No se pudo descargar aquí: usa Copiar')}}
+
+const CURSOS=['3 años','4 años','5 años','1º','2º','3º','4º','5º','6º'];
+const cursoTxt=c=>c.includes('años')?c+' (Educación Infantil)':c+' de Educación Primaria';
+const AREAS_INF=['Crecimiento en Armonía','Descubrimiento y Exploración del Entorno','Comunicación y Representación de la Realidad'];
+const AREAS_PRI=['Lengua Castellana y Literatura','Matemáticas','Conocimiento del Medio Natural, Social y Cultural','Lengua Extranjera: Inglés','Educación Artística: Plástica','Educación Artística: Música','Educación Física','Educación en Valores Cívicos y Éticos','Religión','Atención educativa'];
+const AREAS_APO=['Apoyo de Pedagogía Terapéutica','Apoyo de Audición y Lenguaje','Orientación educativa'];
+const ROLES=['Tutor/a de Infantil','Tutor/a de Primaria','Especialista de Inglés','Especialista de Educación Física','Especialista de Música','Especialista de Religión','Pedagogía Terapéutica (PT)','Audición y Lenguaje (AL)','Orientación educativa','Equipo directivo','Otro'];
+const IAS={Claude:'https://claude.ai/new',Gemini:'https://gemini.google.com/app','Copilot':'https://copilot.microsoft.com/',ChatGPT:'https://chatgpt.com/',NotebookLM:'https://notebooklm.google.com/'};
+
+const ICONS={
+programar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+materiales:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+inclusion:'<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 20c0-2.5 1.5-4.5 3.5-4.5S21 17.5 21 20"/>',
+evaluar:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"/>',
+feedback:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+tutoria:'<path d="M4 5h16v10H9l-5 4z"/>',
+convivencia:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+gestion:'<path d="M3 6h6l2 2h10v11H3z"/>',
+orientacion:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>',
+shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'};
+const ico=(k,s=20,fill='none')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||''}</svg>`;
+const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
+
+/* ---------- plantillas ---------- */
+const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
+const allT=()=>PLANTILLAS.concat(S.custom.map(u=>Object.assign({mine:true},u)));
+const getT=id=>allT().find(t=>t.id===id);
+
+/* ---------- tema ---------- */
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme;
+ const dark=S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#themeTxt').textContent=dark?'Modo claro':'Modo oscuro'}
+$('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark';save();applyTheme()};
+
+/* ---------- navegación ---------- */
+const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
+let filt={cat:'',q:''};
+function nav(){const v=(location.hash||'#inicio').slice(1);
+ $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
+ const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
+ $('#side').classList.remove('open');
+ ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil}[v]||vHome)();
+ scrollTo(0,0)}
+addEventListener('hashchange',nav);
+$('#menuBtn').onclick=()=>$('#side').classList.add('open');
+$('#side').addEventListener('click',e=>{if(e.target===$('#side'))$('#side').classList.remove('open')});
+
+/* ---------- estadísticas ---------- */
+function stats(){const now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+ const m0=new Date(now.getFullYear(),now.getMonth(),1);let w=0,m=0,t=0;
+ for(const h of S.history){const d=new Date(h.date);t+=h.saved;if(d>=d0)w+=h.saved;if(d>=m0)m+=h.saved}
+ return{w,m,t,n:S.history.length}}
+
+/* ---------- tarjetas ---------- */
+function cardHTML(t){const c=cat(t.cat),fav=S.favs.includes(t.id);
+ return `<article class="card"><button class="open" data-open="${esc(t.id)}" aria-label="Abrir ${esc(t.t)}"></button>
+ <div class="hd"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span>
+ <button class="star ${fav?'on':''}" data-fav="${esc(t.id)}" aria-label="${fav?'Quitar de':'Añadir a'} favoritos" aria-pressed="${fav}">${ico('star',20,fav?'currentColor':'none')}</button>
+ <span class="tag" style="color:${c.col}">${esc(c.n)}</span></div>
+ <h3>${esc(t.t)}</h3><p>${esc(t.d)}</p>
+ <div class="time"><span>${ico('clock',15)} ${t.man} → <b>${t.ia} min</b></span><span class="save">−${fmt(t.man-t.ia)}</span></div></article>`}
+function bindCards(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openT(b.dataset.open));
+ root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.fav;S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];save();nav()})}
+
+/* ---------- vista inicio ---------- */
+function vHome(){const p=S.profile,st=stats();
+ const hola=p.nombre?`Hola, ${esc(p.nombre.split(' ')[0])}`:'Hola';
+ $('#main').innerHTML=`<h1>${hola}</h1><p class="lead">Elige la tarea que más tiempo te roba, rellena dos o tres datos y copia el prompt en tu IA. El tiempo que ganas es tuyo.</p>
+ ${p.rol?'':`<div class="banner"><p><b>Primero, tu perfil (2 minutos).</b> Con tu curso, áreas y grupo, cada prompt saldrá ya personalizado.</p><a class="btn y" href="#perfil">Completar perfil</a></div>`}
+ <div class="stats">
+  <div class="stat hi"><span>Recreo ganado esta semana</span><b>${fmt(st.w)}</b></div>
+  <div class="stat"><span>Este mes</span><b>${fmt(st.m)}</b></div>
+  <div class="stat"><span>Total acumulado</span><b>${fmt(st.t)}</b></div>
+  <div class="stat"><span>Prompts usados</span><b>${st.n}</b></div></div>
+ <label class="search">${ico('search',18)}<input id="q" type="search" placeholder="Buscar plantilla… (rúbrica, familias, TEA, acta…)" value="${esc(filt.q)}" aria-label="Buscar plantilla"></label>
+ <div class="chips" id="chips"></div><div class="grid" id="grid"></div>`;
+ const q=$('#q');q.oninput=()=>{filt.q=q.value;drawGrid()};drawGrid()}
+function drawGrid(){const all=allT(),norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ $('#chips').innerHTML=`<button class="chip ${filt.cat?'':'on'}" data-c="">Todas · ${all.length}</button>`+CATS.map(c=>{const n=all.filter(t=>t.cat===c.id).length;return n?`<button class="chip ${filt.cat===c.id?'on':''}" data-c="${c.id}"><i style="background:${c.col}"></i>${esc(c.n)} · ${n}</button>`:''}).join('');
+ $('#chips').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{filt.cat=b.dataset.c;drawGrid()});
+ const q=norm(filt.q);const list=all.filter(t=>(!filt.cat||t.cat===filt.cat)&&(!q||norm(t.t+' '+t.d+' '+cat(t.cat).n).includes(q)));
+ $('#grid').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">No hay plantillas con esa búsqueda.</div>';bindCards($('#grid'))}
+
+/* ---------- vista favoritos ---------- */
+function vFavs(){const list=S.favs.map(getT).filter(Boolean);
+ $('#main').innerHTML=`<h1>Favoritos</h1><p class="lead">Tus atajos de siempre. Marca la estrella de cualquier plantilla para tenerla aquí.</p>
+ ${list.length?`<div class="grid">${list.map(cardHTML).join('')}</div>`:'<div class="empty">Aún no tienes favoritos. Toca la estrella de una tarjeta en el Generador.</div>'}`;bindCards($('#main'))}
+
+/* ---------- vista historial ---------- */
+function vHist(){const st=stats();
+ $('#main').innerHTML=`<h1>Historial</h1><p class="lead">Llevas <b>${st.n}</b> prompts y unas <b>${fmt(st.t)}</b> ahorradas. Puedes volver a copiar cualquiera.</p>
+ ${S.history.length?`<div class="acts" style="margin-bottom:14px"><button class="btn g sm" id="clrH">Vaciar historial</button></div><div class="hist">${S.history.slice().reverse().map(h=>{const c=cat(h.cat);return `<div class="hi-row"><span class="ic" style="background:${c.col}">${ico(h.cat)}</span><div><b>${esc(h.title)}</b><br><small>${new Date(h.date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${esc(h.ctx||'')}</small></div><span class="save">−${fmt(h.saved)}</span><button class="btn g sm" data-cp="${h.id}">Copiar</button><button class="btn g sm" data-rm="${h.id}" aria-label="Borrar">Borrar</button></div>`}).join('')}</div>`:'<div class="empty">Cuando copies tu primer prompt aparecerá aquí con el tiempo ahorrado.</div>'}`;
+ $('#main').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const h=S.history.find(x=>x.id==b.dataset.cp);if(h&&await copy(h.prompt))toast('Prompt copiado')});
+ $('#main').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.history=S.history.filter(x=>x.id!=b.dataset.rm);save();vHist()});
+ const c=$('#clrH');if(c)c.onclick=()=>confirmBox('¿Vaciar todo el historial? También se pondrán a cero los minutos ahorrados.',()=>{S.history=[];save();vHist()})}
+
+/* ---------- modal genérico ---------- */
+function modal(html){$('#dlg').innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;$('#modal').classList.add('show');$('#dlg .x').onclick=closeM}
+function closeM(){$('#modal').classList.remove('show')}
+$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function confirmBox(msg,ok){modal(`<h2>¿Seguro?</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" id="cOk">Sí, continuar</button><button class="btn g" id="cNo">Cancelar</button></div>`);$('#cOk').onclick=()=>{closeM();ok()};$('#cNo').onclick=closeM}
+
+/* ---------- generar prompt ---------- */
+function openT(id){const t=getT(id);if(!t)return;const c=cat(t.cat),p=S.profile;
+ const cursos=(p.cursos&&p.cursos.length?p.cursos:CURSOS);
+ const areas=(p.areas&&p.areas.length?p.areas:AREAS_PRI.concat(AREAS_INF));
+ const fs=(t.f||[]).map(parseF);
+ const fld=f=>{const id='fld_'+f.k;
+  if(f.t==='sel')return `<label class="f"><span>${esc(f.l)}</span><select id="${id}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
+  if(f.t==='area')return `<label class="f"><span>${esc(f.l)}</span><textarea id="${id}" placeholder="${esc(f.ph)}"></textarea></label>`;
+  return `<label class="f"><span>${esc(f.l)}</span><input id="${id}" ${f.t==='num'?'type="number" min="1" inputmode="numeric"':''} placeholder="${esc(f.ph)}"></label>`};
+ const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
+ modal(`<div class="hd" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span><span class="tag" style="margin:0;color:${c.col}">${esc(c.n)}</span></div>
+ <h2>${esc(t.t)}</h2><p class="lead" style="margin-bottom:14px">${esc(t.d)} · <b>${t.man} → ${t.ia} min</b> <span class="save">−${fmt(t.man-t.ia)}</span></p>
+ <div class="row2">${hasC?`<label class="f"><span>Curso</span><select id="fld_curso">${cursos.map(x=>`<option value="${esc(x)}">${esc(cursoTxt(x))}</option>`).join('')}<option value="varios">Varios cursos / internivel</option></select></label>`:''}
+ ${hasA?`<label class="f"><span>Área</span><select id="fld_area">${areas.map(x=>`<option>${esc(x)}</option>`).join('')}<option>Globalizado / varias áreas</option></select></label>`:''}</div>
+ ${fs.map(fld).join('')}
+ <label class="opt"><input type="checkbox" id="oAsk" checked> Que la IA me haga preguntas si le falta información</label>
+ <label class="opt"><input type="checkbox" id="oPref" ${p.prefs?'checked':''}> Aplicar mis preferencias de formato del perfil</label>
+ <p class="warn">No escribas nombres ni datos reales del alumnado. Si los necesitas, pásalos antes por el <a href="#anonimizador" id="goAnon">Anonimizador</a>.</p>
+ <div class="acts"><button class="btn y" id="gen">Generar prompt</button></div>
+ <div id="res"></div>`);
+ $('#goAnon').onclick=closeM;
+ $('#gen').onclick=()=>{const v={};fs.forEach(f=>v[f.k]=($('#fld_'+f.k).value||'').trim());
+  if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
+  if(hasA)v.area=$('#fld_area').value;
+  const txt=build(t,v,$('#oAsk').checked,$('#oPref').checked);
+  const ia=p.ia||'Claude';
+  $('#res').innerHTML=`<h2 style="font-size:18px">Tu prompt (puedes retocarlo)</h2><textarea class="out" id="outT">${esc(txt)}</textarea>
+  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button><a class="btn" id="cpo" href="${IAS[ia]||IAS.Claude}" target="_blank" rel="noopener">Copiar y abrir ${esc(ia)}</a>
+  <button class="btn g" id="fv">${S.favs.includes(t.id)?'En favoritos':'Añadir a favoritos'}</button></div>
+  <p class="hint">Al copiarlo se suma al historial el tiempo ahorrado (${fmt(t.man-t.ia)}).</p>`;
+  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:[v.curso,v.area].filter(Boolean).join(' · '),prompt:$('#outT').value});if(S.history.length>300)S.history=S.history.slice(-300);save();toast('Copiado. Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
+  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log();else toast('Selecciona el texto y cópialo a mano')};
+  $('#cpo').onclick=async()=>{await copy($('#outT').value);log()};
+  $('#fv').onclick=()=>{if(!S.favs.includes(t.id)){S.favs.push(t.id);save();$('#fv').textContent='En favoritos';nav();openT(t.id)}};
+  $('#res').scrollIntoView({behavior:'smooth',block:'start'})};
+}
+function build(t,v,ask,pref){const p=S.profile;
+ const etapa=v._c?(v._c.includes('años')?'Educación Infantil':v._c==='varios'?etapas():'Educación Primaria'):etapas();
+ const rol=t.rol||'docente experto/a y asesor/a pedagógico/a';
+ const body=(t.p||'').split('\n').filter(line=>{const ks=[...line.matchAll(/\{(\w+)\}/g)].map(m=>m[1]);return !ks.length||ks.some(k=>(v[k]||'').length)}).join('\n').replace(/\{(\w+)\}/g,(_,k)=>v[k]||'');
+ const ctx=[];
+ const centro=[p.centro,p.localidad].filter(Boolean).join(', ');
+ if(centro)ctx.push(`- Centro: ${centro} (Castilla-La Mancha).`);
+ if(p.rol)ctx.push(`- Soy ${p.rol.toLowerCase()}${p.areas&&p.areas.length?` e imparto ${p.areas.join(', ')}`:''}${p.cursos&&p.cursos.length?` en ${p.cursos.join(', ')}`:''}.`);
+ if(p.nAl)ctx.push(`- Mi grupo tiene ${p.nAl} alumnos y alumnas.`);
+ if(p.grupo)ctx.push(`- Características del grupo: ${p.grupo}`);
+ if(p.recursos)ctx.push(`- Recursos disponibles: ${p.recursos}`);
+ const cond=['- Lenguaje claro y material directamente utilizable en el aula.','- No inventes normativa, códigos de criterios ni artículos: si no estás seguro de un dato, indícalo.','- No uses datos personales reales; utiliza iniciales o seudónimos.'];
+ if(pref&&p.prefs)cond.push('- Mis preferencias de formato: '+p.prefs);
+ if(ask)cond.push('- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.');
+ return `Actúa como ${rol} en ${etapa} en Castilla-La Mancha. Trabajas con el marco de la LOMLOE (LO 3/2020), el currículo autonómico (Decreto 80/2022 de Educación Infantil y Decreto 81/2022 de Educación Primaria), el Decreto 85/2018 de inclusión educativa y el Diseño Universal para el Aprendizaje (DUA).
+${ctx.length?'\nMI CONTEXTO\n'+ctx.join('\n')+'\n':''}
+TAREA
+${body.trim()}
+
+CONDICIONES
+${cond.join('\n')}`}
+function etapas(){const c=S.profile.cursos||[];const i=c.some(x=>x.includes('años')),pr=c.some(x=>!x.includes('años'));return i&&pr?'Educación Infantil y Primaria':i?'Educación Infantil':'Educación Primaria'}
+
+/* ---------- perfil ---------- */
+function vPerfil(){const p=S.profile;
+ const chk=(name,list,sel)=>`<div class="checks">${list.map(x=>`<label><input type="checkbox" name="${name}" value="${esc(x)}" ${(sel||[]).includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>`;
+ $('#main').innerHTML=`<h1>Mi perfil en el cole</h1><p class="lead">Se rellena una vez. Todo se guarda solo en este dispositivo y sirve de contexto previo en cada prompt.</p>
+ <form id="pf"><div class="panel"><div class="row2">
+  <label class="f"><span>Nombre (solo para saludarte)</span><input name="nombre" value="${esc(p.nombre)}" placeholder="Ej.: Marta"></label>
+  <label class="f"><span>Función en el centro</span><select name="rol"><option value="">Elige…</option>${ROLES.map(r=>`<option ${p.rol===r?'selected':''}>${r}</option>`).join('')}</select></label>
+  <label class="f"><span>Centro</span><input name="centro" value="${esc(p.centro??'CEIP Alcázar y Serrano')}"></label>
+  <label class="f"><span>Localidad</span><input name="localidad" value="${esc(p.localidad??'Caudete (Albacete)')}"></label></div>
+  <label class="f"><span>Cursos en los que doy clase</span></label>${chk('cursos',CURSOS,p.cursos)}
+ </div><div class="panel">
+  <label class="f"><span>Áreas de Infantil</span></label>${chk('areas',AREAS_INF,p.areas)}
+  <label class="f" style="margin-top:14px"><span>Áreas de Primaria</span></label>${chk('areas',AREAS_PRI,p.areas)}
+  <label class="f" style="margin-top:14px"><span>Apoyos y orientación</span></label>${chk('areas',AREAS_APO,p.areas)}
+ </div><div class="panel"><div class="row2">
+  <label class="f"><span>Nº de alumnos y alumnas de tu grupo</span><input name="nAl" type="number" min="1" value="${esc(p.nAl)}"></label>
+  <label class="f"><span>IA que más usas</span><select name="ia">${Object.keys(IAS).map(k=>`<option ${(p.ia||'Claude')===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
+  <label class="f"><span>Características del grupo (sin nombres)</span><textarea name="grupo" placeholder="Ej.: grupo participativo, 3 alumnos con apoyo de PT, 2 de incorporación tardía, ritmos muy diversos en lectura">${esc(p.grupo)}</textarea></label>
+  <label class="f"><span>Recursos del aula</span><input name="recursos" value="${esc(p.recursos)}" placeholder="Ej.: panel digital, 6 tabletas, biblioteca de aula"></label>
+  <label class="f"><span>Mis preferencias de formato</span><textarea name="prefs" placeholder="Ej.: usa tablas, frases cortas, letra para imprimir en A4, incluye soluciones al final">${esc(p.prefs)}</textarea></label>
+  <div class="acts"><button class="btn y" type="submit">Guardar perfil</button></div></div></form>
+ <div class="panel"><h2 style="margin-top:0">Copia de seguridad</h2><p class="hint" style="font-size:15px">Tus datos viven en este navegador. Para pasarlos a otro dispositivo, exporta y luego importa.</p>
+  <div class="acts"><button class="btn g" id="exp">Exportar mis datos</button><label class="btn g" style="cursor:pointer">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
+ $('#pf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const np={};for(const k of['nombre','rol','centro','localidad','nAl','ia','grupo','recursos','prefs'])np[k]=(fd.get(k)||'').trim();np.cursos=fd.getAll('cursos');np.areas=fd.getAll('areas');S.profile=np;save();toast('Perfil guardado');location.hash='#inicio'};
+ $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[]}),null,1);download('recreo-copia.json',d,'application/json')};
+ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());S=Object.assign(S,d);save();toast('Datos importados');nav()}catch(_){toast('Ese archivo no es una copia de Recreo')}}}
+
+/* ---------- mis plantillas ---------- */
+function vMine(){
+ $('#main').innerHTML=`<h1>Mis plantillas</h1><p class="lead">Crea tus propias columnas de prompts y compártelas con el claustro. Escribe entre llaves los datos que se rellenarán, por ejemplo <b>{tema}</b> o <b>{numero de preguntas}</b>.</p>
+ <form class="panel" id="mf"><div class="row2">
+  <label class="f"><span>Título</span><input name="t" required placeholder="Ej.: Dictado preparado semanal"></label>
+  <label class="f"><span>Categoría</span><select name="cat">${CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></label>
+  <label class="f"><span>Minutos a mano</span><input name="man" type="number" min="1" required value="30"></label>
+  <label class="f"><span>Minutos con IA</span><input name="ia" type="number" min="1" required value="5"></label></div>
+  <label class="f"><span>Descripción breve</span><input name="d" placeholder="Qué consigue esta plantilla"></label>
+  <label class="opt"><input type="checkbox" name="ca" checked> Preguntar curso y área (se añaden como {curso} y {area})</label>
+  <label class="f"><span>Texto del prompt</span><textarea name="p" required style="min-height:160px" placeholder="Crea un dictado preparado para {curso} con las palabras de la ortografía {regla}, de unas {palabras} palabras…"></textarea></label>
+  <input type="hidden" name="id"><div class="acts"><button class="btn y" type="submit">Guardar plantilla</button><button class="btn g" type="reset">Limpiar</button></div></form>
+ <h2>Tus plantillas</h2>${S.custom.length?`<div class="grid">${S.custom.map(u=>cardHTML(u).replace('</article>',`<div class="acts" style="position:relative;z-index:1"><button class="btn g sm" data-ed="${u.id}">Editar</button><button class="btn g sm" data-dl="${u.id}">Borrar</button></div></article>`)).join('')}</div>`:'<div class="empty">Todavía no has creado ninguna.</div>'}
+ <div class="panel" style="margin-top:22px"><h2 style="margin-top:0">Compartir con compañeros</h2><p class="hint" style="font-size:15px">Copia el código de tus plantillas y envíalo; quien lo reciba lo pega aquí y pulsa Importar.</p>
+ <textarea class="big" id="shareT" style="min-height:90px" placeholder="Pega aquí un código de plantillas"></textarea>
+ <div class="acts"><button class="btn g" id="shC">Copiar mis plantillas</button><button class="btn g" id="shI">Importar</button></div></div>`;
+ bindCards($('#main'));
+ const fm=$('#mf');
+ fm.onsubmit=e=>{e.preventDefault();const fd=new FormData(fm);const txt=fd.get('p');const ks=[...new Set([...txt.matchAll(/\{([^}]+)\}/g)].map(m=>m[1].trim()))].filter(k=>!['curso','area'].includes(k));
+  let p=txt;const f=ks.map((k,i)=>{const key='c'+i;p=p.split('{'+k+'}').join('{'+key+'}');return `${key}|${k.charAt(0).toUpperCase()+k.slice(1)}|${k.length>18?'area':'text'}||`});
+  const u={id:fd.get('id')||'u'+Date.now(),cat:fd.get('cat'),t:fd.get('t').trim(),d:(fd.get('d')||'').trim()||'Plantilla propia',man:+fd.get('man'),ia:+fd.get('ia'),c:fd.get('ca')?'ca':'',f,p,src:txt};
+  if(u.ia>=u.man)u.ia=Math.max(1,u.man-1);
+  S.custom=S.custom.filter(x=>x.id!==u.id).concat(u);save();toast('Plantilla guardada');vMine()};
+ $('#main').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const u=S.custom.find(x=>x.id===b.dataset.ed);for(const k of['t','cat','man','ia','d','id'])fm.elements[k].value=u[k];fm.elements.p.value=u.src||u.p;fm.elements.ca.checked=!!u.c;fm.scrollIntoView({behavior:'smooth'})});
+ $('#main').querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>confirmBox('¿Borrar esta plantilla?',()=>{S.custom=S.custom.filter(x=>x.id!==b.dataset.dl);S.favs=S.favs.filter(x=>x!==b.dataset.dl);save();vMine()}));
+ $('#shC').onclick=async()=>{if(!S.custom.length)return toast('Aún no tienes plantillas');const code='RECREO:'+btoa(unescape(encodeURIComponent(JSON.stringify(S.custom))));$('#shareT').value=code;await copy(code);toast('Código copiado')};
+ $('#shI').onclick=()=>{try{const raw=$('#shareT').value.trim().replace(/^(RECREO|ATAJO):/,'');const arr=JSON.parse(decodeURIComponent(escape(atob(raw))));if(!Array.isArray(arr))throw 0;let n=0;for(const u of arr){if(!u||!u.t||!u.p)continue;u.id='u'+Date.now()+n;u.man=+u.man||30;u.ia=+u.ia||5;u.f=Array.isArray(u.f)?u.f.map(String):[];if(!CATS.some(c=>c.id===u.cat))u.cat='gestion';S.custom.push(u);n++}save();toast(n+' plantillas importadas');vMine()}catch(_){toast('El código no es válido')}}}
+
+/* ---------- ANONIMIZADOR ---------- */
+let A={src:'',out:'',map:{},fileName:''};
+const RX={
+ dni:{n:'DNI / NIE',re:/\b([XYZ]\d{7}|\d{8})[- ]?[A-Z]\b/gi,tag:'DNI'},
+ tel:{n:'Teléfonos',re:/(?<!\d)(?:\+34[ -]?)?[6789](?:\d{8}|\d{2}[ -]\d{3}[ -]\d{3}|\d{2}(?:[ -]\d{2}){3})(?!\d)/g,tag:'TELEFONO'},
+ mail:{n:'Correos electrónicos',re:/[\w.+-]+@[\w-]+\.[\w.]+/g,tag:'EMAIL'},
+ fecha:{n:'Fechas (nacimiento, etc.)',re:/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g,tag:'FECHA'},
+ nia:{n:'Nº de expediente / NIA (6–10 cifras)',re:/(?<![\d\/-]|\d[.,])\d{6,10}(?![\d\/-]|[.,]\d)/g,tag:'NUMERO'},
+ dir:{n:'Direcciones (C/, Calle, Avda., Plaza…)',re:/\b(?:C\/|Calle|Avda\.?|Avenida|Plaza|Pza\.?|Camino|Paseo|Ctra\.?|Carretera|Travesía)\s+[^\n,;]{2,40}/g,tag:'DIRECCION'},
+ cp:{n:'Códigos postales',re:/\b(?:0[1-9]|[1-4]\d|5[0-2])\d{3}\b/g,tag:'CP'}};
+let rxOn={dni:1,tel:1,mail:1,fecha:1,nia:1,dir:1,cp:1};
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+function nameRe(n){const pat=[...n].map(ch=>{const b=fold(ch);if(/[aeiou]/i.test(b))return'['+accSet(b)+']';if(/\s/.test(ch))return'\\s+';return reEsc(ch)}).join('');return new RegExp('(?<![\\p{L}\\d])'+pat+'(?![\\p{L}\\d])','giu')}
+function accSet(b){const m={a:'aáàäâ',e:'eéèëê',i:'iíìïî',o:'oóòöô',u:'uúùüû'};return m[b.toLowerCase()]+m[b.toLowerCase()].toUpperCase()}
+function nextAlias(){const used=new Set(S.dict.map(d=>d.alias));for(let i=0;i<702;i++){const L=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);const a='Alumno '+L;if(!used.has(a))return a}return 'Persona '+Date.now()}
+function addName(real,alias,split){real=real.trim();if(!real||S.dict.some(d=>fold(d.real).toLowerCase()===fold(real).toLowerCase()))return;alias=alias||nextAlias();S.dict.push({real,alias});
+ if(split){const parts=real.split(/\s+/).filter(x=>x.length>2&&!/^(de|del|la|las|los|y)$/i.test(x));if(parts.length>1)parts.forEach(pt=>{if(!S.dict.some(d=>fold(d.real).toLowerCase()===fold(pt).toLowerCase()))S.dict.push({real:pt,alias,part:1})})}save()}
+function anonymize(text){let out=text,count=0;A.map={};const holders=[];
+ const hold=v=>{holders.push(v);return '\u0000'+(holders.length-1)+'\u0001'};
+ const counters={};
+ for(const k of Object.keys(RX)){if(!rxOn[k])continue;out=out.replace(RX[k].re,m=>{if(/[\u0000\u0001]/.test(m))return m;let tk=Object.keys(A.map).find(t=>A.map[t]===m);if(!tk){counters[k]=(counters[k]||0)+1;tk=`[${RX[k].tag}_${counters[k]}]`;A.map[tk]=m}count++;return hold(tk)})}
+ const dict=S.dict.slice().sort((a,b)=>b.real.length-a.real.length);
+ for(const d of dict){out=out.replace(nameRe(d.real),()=>{count++;return hold(d.alias)})}
+ out=out.replace(/\u0000(\d+)\u0001/g,(_,i)=>holders[+i]);
+ for(const a of new Set(S.dict.map(d=>d.alias)))out=out.replace(new RegExp('('+reEsc(a)+')(?:[ \\t]+(?:de[ \\t]+|del[ \\t]+|y[ \\t]+)?'+reEsc(a)+')+(?![\\p{L}])','gu'),'$1');
+ return{out,count}}
+function restore(text){let out=text;
+ const main=S.dict.filter(d=>!d.part);
+ for(const d of main.slice().sort((a,b)=>b.alias.length-a.alias.length))out=out.replace(new RegExp('(?<![\\p{L}])'+reEsc(d.alias)+'(?![\\p{L}])','gu'),d.real);
+ for(const[tk,v]of Object.entries(A.map))out=out.split(tk).join(v);return out}
+function suggestNames(text){const stop=new Set('El La Los Las Un Una Unos Unas En Con Por Para Desde Hasta Del De Al Y O Pero Si No Se Su Sus Mi Tu Este Esta Estos Estas Ese Esa Aquel Lunes Martes Miércoles Jueves Viernes Sábado Domingo Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre Educación Primaria Infantil Lengua Matemáticas Inglés Música Plástica Física Ciencias Conocimiento Medio Religión Valores CEIP IES EOA PT AL ATE PSC TEA TDAH NEAE ACNEE ACNEAE DUA LOMLOE Decreto Orden Castilla Mancha Junta Consejería Caudete Albacete Alumno Alumna Nombre Apellidos Curso Tutor Tutora Fecha Centro Observaciones Informe Plan Anexo Total Sí Madre Padre Hermano Hermana Abuelo Abuela Teléfono Correo Vive Nacido Nacida Domicilio Calle Plaza Avenida Mayor'.split(' '));
+ const found=new Map();const re=/(?<![\p{L}])(\p{Lu}[\p{Ll}]+(?:[ \t]+(?:(?:de|del|de la|y)[ \t]+)?\p{Lu}[\p{Ll}]+){0,3})(?![\p{L}])/gu;let m;
+ while((m=re.exec(text))){const ws=m[1].trim().split(/[ \t]+/);while(ws.length&&(stop.has(ws[0])||/^(de|del|la|y)$/.test(ws[0])))ws.shift();while(ws.length&&/^(de|del|la|y)$/.test(ws[ws.length-1]))ws.pop();let w=ws.join(' ');if(w.length<3||ws.some(x=>stop.has(x)&&ws.length===1))continue;
+  const before=text.slice(Math.max(0,m.index-2),m.index);const sentenceStart=/^(\s*$|[.!?¿¡]\s*$|\n)/.test(before)||m.index===0;
+  if(sentenceStart&&!w.includes(' '))continue;
+  if(S.dict.some(d=>fold(d.real).toLowerCase()===fold(w).toLowerCase()))continue;found.set(w,(found.get(w)||0)+1)}
+ const keys=[...found.keys()];for(const k of keys)if(keys.some(o=>o!==k&&o.length>k.length&&(' '+o+' ').includes(' '+k+' ')))found.delete(k);
+ return[...found.entries()].sort((a,b)=>b[0].split(' ').length-a[0].split(' ').length||b[1]-a[1]).slice(0,40).map(x=>x[0])}
+
+/* lector de .docx / .xlsx sin librerías */
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('zip');const n=dv.getUint16(e+10,true);let off=dv.getUint32(e+16,true);const files={};const td=new TextDecoder();
+ for(let k=0;k<n;k++){if(dv.getUint32(off,true)!==0x02014b50)break;const meth=dv.getUint16(off+10,true),cs=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true);
+  const name=td.decode(u8.subarray(off+46,off+46+nl));files[name]={meth,cs,lo};off+=46+nl+xl+cl}
+ return{names:Object.keys(files),async read(name){const f=files[name];if(!f)return null;const lnl=dv.getUint16(f.lo+26,true),lxl=dv.getUint16(f.lo+28,true);const data=u8.slice(f.lo+30+lnl+lxl,f.lo+30+lnl+lxl+f.cs);
+  if(f.meth===0)return td.decode(data);const ds=new DecompressionStream('deflate-raw');const s=new Blob([data]).stream().pipeThrough(ds);return await new Response(s).text()}}}
+const xml=s=>new DOMParser().parseFromString(s,'application/xml');
+async function readDocx(buf){const z=await unzip(buf);const doc=xml(await z.read('word/document.xml'));const body=doc.getElementsByTagName('w:body')[0];const out=[];
+ const pText=p=>{let t='';const walk=n=>{for(const c of n.childNodes){if(c.nodeName==='w:t')t+=c.textContent;else if(c.nodeName==='w:tab')t+='\t';else if(c.nodeName==='w:br')t+='\n';else if(c.nodeType===1)walk(c)}};walk(p);return t};
+ for(const el of body.childNodes){if(el.nodeName==='w:p')out.push(pText(el));else if(el.nodeName==='w:tbl'){for(const tr of el.getElementsByTagName('w:tr')){const cells=[...tr.childNodes].filter(c=>c.nodeName==='w:tc').map(tc=>[...tc.getElementsByTagName('w:p')].map(pText).join(' ').trim());out.push(cells.join(' | '))}out.push('')}}
+ return out.join('\n').replace(/\n{3,}/g,'\n\n')}
+async function readXlsx(buf){const z=await unzip(buf);let shared=[];const ss=await z.read('xl/sharedStrings.xml');
+ if(ss)shared=[...xml(ss).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));
+ const wb=xml(await z.read('xl/workbook.xml'));const sheetNames=[...wb.getElementsByTagName('sheet')].map(s=>s.getAttribute('name'));
+ const files=z.names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));const out=[];
+ const col=r=>{const L=r.replace(/\d+/g,'');let n=0;for(const ch of L)n=n*26+ch.charCodeAt(0)-64;return n-1};
+ for(let i=0;i<files.length;i++){const d=xml(await z.read(files[i]));out.push('### Hoja: '+(sheetNames[i]||'Hoja '+(i+1)));
+  for(const row of d.getElementsByTagName('row')){const cells=[];for(const c of row.getElementsByTagName('c')){const t=c.getAttribute('t');let v='';if(t==='s'){const vv=c.getElementsByTagName('v')[0];v=vv?shared[+vv.textContent]||'':''}else if(t==='inlineStr'){v=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('')}else{const vv=c.getElementsByTagName('v')[0];v=vv?vv.textContent:''}cells[col(c.getAttribute('r')||'A1')]=v}
+   out.push(Array.from(cells,x=>x??'').join('\t'))}out.push('')}
+ return out.join('\n')}
+async function loadFile(f){const ext=f.name.split('.').pop().toLowerCase();A.fileName=f.name.replace(/\.[^.]+$/,'');
+ try{if(ext==='docx')return await readDocx(await f.arrayBuffer());if(ext==='xlsx')return await readXlsx(await f.arrayBuffer());if(['txt','csv','tsv','md'].includes(ext))return await f.text();
+  throw new Error('fmt')}catch(e){toast(e.message==='fmt'?'Formato no admitido: usa .docx, .xlsx, .csv o .txt (los .doc y .xls antiguos, guárdalos antes como .docx/.xlsx)':'No se pudo leer el archivo');return null}}
+
+function vAnon(){
+ $('#main').innerHTML=`<h1>Anonimizador</h1><p class="lead">Cambia nombres y datos personales por seudónimos <b>en tu propio navegador</b> (nada se envía a internet), trabaja con la IA y después recupera los nombres reales.</p>
+ <div class="tabs"><button class="chip on" data-tab="a">1 · Anonimizar</button><button class="chip" data-tab="b">2 · Recuperar nombres</button><button class="chip" data-tab="c">Diccionario (${S.dict.filter(d=>!d.part).length})</button></div>
+ <div id="tabA"><div class="panel">
+  <label class="btn g" style="cursor:pointer">${ico('materiales',18)} Abrir archivo (.docx, .xlsx, .csv, .txt)<input type="file" id="af" accept=".docx,.xlsx,.csv,.tsv,.txt,.md" hidden></label>
+  <p class="hint">O pega el texto. Admite listados de Delphos o EducamosCLM exportados a Excel, informes y anexos en Word.</p>
+  <textarea class="big" id="src" style="min-height:200px;margin-top:10px" placeholder="Pega aquí el texto o la tabla…">${esc(A.src)}</textarea>
+  <h2 style="font-size:18px">Qué ocultar automáticamente</h2>
+  <div class="checks">${Object.entries(RX).map(([k,r])=>`<label><input type="checkbox" data-rx="${k}" ${rxOn[k]?'checked':''}>${r.n}</label>`).join('')}</div>
+  <h2 style="font-size:18px">Nombres a sustituir</h2>
+  <div class="acts" style="margin-top:0"><input id="nm" class="big" style="flex:1 1 220px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px" placeholder="Nombre y apellidos (ej.: Lucía Martínez Pérez)"><button class="btn g" id="addN">Añadir</button><button class="btn g" id="sug">Detectar posibles nombres</button></div>
+  <label class="opt"><input type="checkbox" id="split" checked> Sustituir también el nombre y cada apellido por separado</label>
+  <div id="sugBox"></div><div id="dictMini" class="checks" style="margin-top:8px"></div>
+  <div class="acts"><button class="btn y" id="run">Anonimizar</button></div></div>
+  <div id="aOut"></div></div>
+ <div id="tabB" hidden><div class="panel"><p style="margin-top:0">Pega aquí la respuesta de la IA. Se cambiarán los seudónimos (Alumno A…) y las etiquetas ([TELEFONO_1]…) por los datos reales <b>de esta sesión</b>.</p>
+  <textarea class="big" id="back" style="min-height:200px"></textarea><div class="acts"><button class="btn y" id="rest">Recuperar nombres</button></div><div id="bOut"></div></div></div>
+ <div id="tabC" hidden><div class="panel"><p style="margin-top:0">Tabla de equivalencias. Puedes cambiar el seudónimo (por ejemplo «Alumna B» o «Hermano de A»).</p>
+  <div id="dictT"></div>
+  <label class="opt"><input type="checkbox" id="keep" ${S.keepDict?'checked':''}> Recordar el diccionario en este dispositivo (solo si es tu equipo personal)</label>
+  <div class="acts"><button class="btn g" id="clrD">Borrar diccionario</button></div></div></div>`;
+ const tabs=$('#main').querySelectorAll('[data-tab]');tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));$('#tabA').hidden=b.dataset.tab!=='a';$('#tabB').hidden=b.dataset.tab!=='b';$('#tabC').hidden=b.dataset.tab!=='c';if(b.dataset.tab==='c')drawDict()});
+ $('#src').oninput=e=>A.src=e.target.value;
+ $('#af').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await loadFile(f);if(t!=null){A.src=t;$('#src').value=t;toast('Archivo cargado: revisa los nombres')}};
+ $('#main').querySelectorAll('[data-rx]').forEach(c=>c.onchange=()=>rxOn[c.dataset.rx]=c.checked?1:0);
+ const add=()=>{const v=$('#nm').value;if(!v.trim())return;addName(v,'',$('#split').checked);$('#nm').value='';drawMini()};
+ $('#addN').onclick=add;$('#nm').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+ $('#sug').onclick=()=>{const s=suggestNames($('#src').value);$('#sugBox').innerHTML=s.length?`<p class="hint" style="font-size:15px">Marca los que sean personas y pulsa «Añadir seleccionados». Revisa siempre: la detección automática no es perfecta.</p><div class="checks">${s.map(x=>`<label><input type="checkbox" value="${esc(x)}" ${x.includes(' ')?'checked':''}>${esc(x)}</label>`).join('')}</div><div class="acts"><button class="btn g sm" id="addS">Añadir seleccionados</button></div>`:'<p class="hint">No he encontrado posibles nombres nuevos.</p>';
+  const b=$('#addS');if(b)b.onclick=()=>{$('#sugBox').querySelectorAll('input:checked').forEach(c=>addName(c.value,'',$('#split').checked));$('#sugBox').innerHTML='';drawMini()}};
+ $('#run').onclick=()=>{const src=$('#src').value;if(!src.trim())return toast('Primero pega un texto o abre un archivo');const r=anonymize(src);A.out=r.out;
+  $('#aOut').innerHTML=`<div class="panel"><h2 style="margin-top:0;font-size:18px">Texto anonimizado · ${r.count} sustituciones</h2><div class="pv" id="pv"></div>
+  <div class="acts"><button class="btn y" id="cpA">Copiar</button><button class="btn g" id="dlA">Descargar .txt</button><a class="btn g" href="#inicio">Ir a las plantillas</a></div>
+  <p class="hint">Revísalo antes de usarlo: busca nombres de familiares, apodos o datos de salud que no se hayan detectado.</p></div>`;
+  const aliases=[...new Set(S.dict.map(d=>d.alias))].concat(Object.keys(A.map));let h=esc(r.out);for(const a of aliases.sort((x,y)=>y.length-x.length))h=h.split(esc(a)).join(`<span class="mark">${esc(a)}</span>`);$('#pv').innerHTML=h;
+  $('#cpA').onclick=async()=>{if(await copy(A.out))toast('Texto anonimizado copiado')};$('#dlA').onclick=()=>download((A.fileName||'texto')+'_anonimizado.txt',A.out)};
+ $('#rest').onclick=()=>{const r=restore($('#back').value);$('#bOut').innerHTML=`<h2 style="font-size:18px">Con los datos reales</h2><div class="pv" id="pvB"></div><div class="acts"><button class="btn y" id="cpB">Copiar</button><button class="btn g" id="dlB">Descargar .txt</button></div>`;$('#pvB').textContent=r;
+  $('#cpB').onclick=async()=>{if(await copy(r))toast('Copiado')};$('#dlB').onclick=()=>download('texto_recuperado.txt',r)};
+ $('#keep').onchange=e=>{S.keepDict=e.target.checked;save();toast(S.keepDict?'El diccionario se guardará en este dispositivo':'El diccionario se borrará al cerrar')};
+ $('#clrD').onclick=()=>confirmBox('¿Borrar todos los nombres del diccionario?',()=>{S.dict=[];A.map={};save();vAnon()});
+ drawMini()}
+function drawMini(){const el=$('#dictMini');if(!el)return;const m=S.dict.filter(d=>!d.part);el.innerHTML=m.map(d=>`<label style="cursor:default">${esc(d.real)} → <b>${esc(d.alias)}</b></label>`).join('');
+ const t=$('#main').querySelector('[data-tab="c"]');if(t)t.textContent=`Diccionario (${m.length})`}
+function drawDict(){const m=S.dict.filter(d=>!d.part);
+ $('#dictT').innerHTML=m.length?`<table class="stack"><thead><tr><th>Nombre real</th><th>Seudónimo</th><th></th></tr></thead><tbody>${m.map((d,i)=>`<tr><td>${esc(d.real)}</td><td><input data-al="${i}" value="${esc(d.alias)}"></td><td><button class="btn g sm" data-x="${i}">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Vacío. Añade nombres en la pestaña Anonimizar.</p>';
+ $('#dictT').querySelectorAll('[data-al]').forEach(inp=>inp.onchange=()=>{const d=m[+inp.dataset.al],old=d.alias,nw=inp.value.trim()||old;S.dict.forEach(x=>{if(x.alias===old&&(x===d||x.part&&d.real.includes(x.real)))x.alias=nw});save();drawMini()});
+ $('#dictT').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const d=m[+b.dataset.x];S.dict=S.dict.filter(x=>x!==d&&!(x.part&&x.alias===d.alias&&d.real.includes(x.real)));save();drawDict();drawMini()})}
+
+/* ---------- instalar (PWA) ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone)$('#installBtn').hidden=true;
+$('#installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return}
+ modal(`<h2>Instalar Recreo</h2><p class="lead">Se instala como una app más, con su icono, y funciona sin conexión.</p>
+ <div class="panel"><b>Android (Chrome)</b><br>Menú ⋮ arriba a la derecha → «Instalar aplicación» o «Añadir a pantalla de inicio».</div>
+ <div class="panel"><b>iPhone o iPad (Safari)</b><br>Botón Compartir → «Añadir a pantalla de inicio».</div>
+ <div class="panel"><b>Ordenador (Chrome o Edge)</b><br>Icono de instalar en la barra de direcciones, o menú → «Instalar Recreo».</div>
+ <p class="hint">Si no aparece la opción, abre Recreo desde su dirección web publicada (GitHub Pages), no desde una vista previa.</p>`)};
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+applyTheme();nav();
+}
+</script>
+</body>
+</html>
