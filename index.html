@@ -52,7 +52,7 @@ h2{font-size:22px;margin:32px 0 12px}
 .lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
 .banner{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
 .banner p{margin:0;flex:1 1 280px}
-.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--side);color:#fff;display:inline-flex;align-items:center;gap:8px}
+.btn{text-decoration:none;border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--side);color:#fff;display:inline-flex;align-items:center;gap:8px}
 :root[data-theme=dark] .btn,.btn.y{background:var(--acc);color:#1d2b4f}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--acc);color:#1d2b4f}}
 .btn.g{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
@@ -105,6 +105,7 @@ textarea{resize:vertical}
 .dlg .x{position:absolute;top:12px;right:12px;background:var(--soft);border:0;border-radius:10px;width:40px;height:40px;font-size:22px}
 .dlg h2{margin:0 0 4px;padding-right:48px}
 .out{width:100%;min-height:280px;font-size:15px;line-height:1.5;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px}
+.iabar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--side);color:#fff;padding:12px 20px;border-radius:14px;z-index:60;transition:transform .25s;max-width:90vw}
 .toast.show{transform:translateX(-50%) translateY(0)}
@@ -190,7 +191,10 @@ const AREAS_INF=['Crecimiento en Armonía','Descubrimiento y Exploración del En
 const AREAS_PRI=['Lengua Castellana y Literatura','Matemáticas','Conocimiento del Medio Natural, Social y Cultural','Lengua Extranjera: Inglés','Educación Artística: Plástica','Educación Artística: Música','Educación Física','Educación en Valores Cívicos y Éticos','Religión','Atención educativa'];
 const AREAS_APO=['Apoyo de Pedagogía Terapéutica','Apoyo de Audición y Lenguaje','Orientación educativa'];
 const ROLES=['Tutor/a de Infantil','Tutor/a de Primaria','Especialista de Inglés','Especialista de Educación Física','Especialista de Música','Especialista de Religión','Pedagogía Terapéutica (PT)','Audición y Lenguaje (AL)','Orientación educativa','Equipo directivo','Otro'];
-const IAS={Claude:'https://claude.ai/new',Gemini:'https://gemini.google.com/app','Copilot':'https://copilot.microsoft.com/',ChatGPT:'https://chatgpt.com/',NotebookLM:'https://notebooklm.google.com/'};
+const IAS={'Copilot':'https://copilot.microsoft.com/',Gemini:'https://gemini.google.com/app',ChatGPT:'https://chatgpt.com/',Claude:'https://claude.ai/new',NotebookLM:'https://notebooklm.google.com/','Le Chat (Mistral)':'https://chat.mistral.ai/chat',Perplexity:'https://www.perplexity.ai/',DeepSeek:'https://chat.deepseek.com/'};
+const iaOrder=()=>{const f=S.profile.ia;return f&&IAS[f]?[f,...Object.keys(IAS).filter(k=>k!==f)]:Object.keys(IAS)};
+const iaBar=()=>`<div class="iabar"><span class="hint" style="margin:0">Copiar y abrir en:</span>${iaOrder().map((k,i)=>`<a class="btn ${i===0&&S.profile.ia?'':'g'} sm" data-ia href="${IAS[k]}" target="_blank" rel="noopener">${esc(k)}</a>`).join('')}</div><p class="hint">Funciona con cualquier IA: si usas otra, pulsa «Copiar prompt» y pégalo allí.</p>`;
+const bindIA=(log)=>document.querySelectorAll('#dlg [data-ia]').forEach(a=>a.onclick=async()=>{await copy($('#outT').value);log()});
 
 const ICONS={
 programar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -231,7 +235,7 @@ let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
  $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
- $('#side').classList.remove('open');
+ $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
  ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent}[v]||vHome)();
  scrollTo(0,0)}
 addEventListener('hashchange',nav);
@@ -319,21 +323,19 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;
   const txt=build(t,v,$('#oAsk').checked,$('#oPref').checked);
-  const ia=p.ia||'Claude';
   $('#res').innerHTML=`<h2 style="font-size:18px">Tu prompt (puedes retocarlo)</h2><textarea class="out" id="outT">${esc(txt)}</textarea>
-  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button><a class="btn" id="cpo" href="${IAS[ia]||IAS.Claude}" target="_blank" rel="noopener">Copiar y abrir ${esc(ia)}</a>
-  <button class="btn g" id="fv">${S.favs.includes(t.id)?'En favoritos':'Añadir a favoritos'}</button></div>
+  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button><button class="btn g" id="fv">${S.favs.includes(t.id)?'En favoritos':'Añadir a favoritos'}</button></div>${iaBar()}
   <p class="hint">Al copiarlo se suma al historial el tiempo ahorrado (${fmt(t.man-t.ia)}).</p>`;
   let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:[v.curso,v.area].filter(Boolean).join(' · '),prompt:$('#outT').value});if(S.history.length>300)S.history=S.history.slice(-300);save();toast('Copiado. Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
   $('#cp').onclick=async()=>{if(await copy($('#outT').value))log();else toast('Selecciona el texto y cópialo a mano')};
-  $('#cpo').onclick=async()=>{await copy($('#outT').value);log()};
+  bindIA(log);
   $('#fv').onclick=()=>{if(!S.favs.includes(t.id)){S.favs.push(t.id);save();$('#fv').textContent='En favoritos';nav();openT(t.id)}};
   $('#res').scrollIntoView({behavior:'smooth',block:'start'})};
 }
 function build(t,v,ask,pref){const p=S.profile;
  const etapa=v._c?(v._c.includes('años')?'Educación Infantil':v._c==='varios'?etapas():'Educación Primaria'):etapas();
  const rol=t.rol||'docente experto/a y asesor/a pedagógico/a';
- const body=(t.p||'').split('\n').filter(line=>{const ks=[...line.matchAll(/\{(\w+)\}/g)].map(m=>m[1]);return !ks.length||ks.some(k=>(v[k]||'').length)}).join('\n').replace(/\{(\w+)\}/g,(_,k)=>v[k]||'');
+ const body=(t.p||'').split('\n').filter(line=>{const ks=[...line.matchAll(/\{(\w+)\}/g)].map(m=>m[1]);return !ks.length||ks.some(k=>(v[k]||'').length)}).join('\n').replace(/\{(\w+)\}/g,(_,k)=>v[k]||'[completa este dato]').replace(/«\[completa este dato\]»/g,'[completa este dato]');
  const ctx=[];
  const centro=[p.centro,p.localidad].filter(Boolean).join(', ');
  if(centro)ctx.push(`- Centro: ${centro} (Castilla-La Mancha).`);
@@ -369,7 +371,7 @@ function vPerfil(){const p=S.profile;
   <label class="f" style="margin-top:14px"><span>Apoyos y orientación</span></label>${chk('areas',AREAS_APO,p.areas)}
  </div><div class="panel"><div class="row2">
   <label class="f"><span>Nº de alumnos y alumnas de tu grupo</span><input name="nAl" type="number" min="1" value="${esc(p.nAl)}"></label>
-  <label class="f"><span>IA que más usas</span><select name="ia">${Object.keys(IAS).map(k=>`<option ${(p.ia||'Claude')===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
+  <label class="f"><span>IA que más usas (aparecerá la primera)</span><select name="ia"><option value="">Sin preferencia / otra</option>${Object.keys(IAS).map(k=>`<option ${p.ia===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label></div>
   <label class="f"><span>Características del grupo (sin nombres)</span><textarea name="grupo" placeholder="Ej.: grupo participativo, 3 alumnos con apoyo de PT, 2 de incorporación tardía, ritmos muy diversos en lectura">${esc(p.grupo)}</textarea></label>
   <label class="f"><span>Recursos del aula</span><input name="recursos" value="${esc(p.recursos)}" placeholder="Ej.: panel digital, 6 tabletas, biblioteca de aula"></label>
   <label class="f"><span>Mis preferencias de formato</span><textarea name="prefs" placeholder="Ej.: usa tablas, frases cortas, letra para imprimir en A4, incluye soluciones al final">${esc(p.prefs)}</textarea></label>
@@ -601,9 +603,9 @@ function hoja(){const c=C,crit=c.rows.filter(r=>r.c.trim());
 function promptBox(title,body,man,ia){const t={id:'comp-'+title,cat:'inclusion',t:title,man,ia};
  const p=S.profile;const txt=`Actúa como orientador/a y docente experto/a en altas capacidades intelectuales en Castilla-La Mancha (LOMLOE, Decreto 81/2022 de Educación Primaria, Decreto 85/2018 de inclusión educativa, DUA).\n${p.centro?`Centro: ${p.centro}${p.localidad?', '+p.localidad:''}.\n`:''}\nTAREA\n${body}\n\nCONDICIONES\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
  modal(`<h2>${esc(title)}</h2><p class="lead" style="margin-bottom:12px"><b>${man} → ${ia} min</b> <span class="save">−${fmt(man-ia)}</span></p><textarea class="out" id="outT">${esc(txt)}</textarea>
- <div class="acts"><button class="btn y" id="cp">Copiar prompt</button><a class="btn" id="cpo" href="${IAS[p.ia||'Claude']||IAS.Claude}" target="_blank" rel="noopener">Copiar y abrir ${esc(p.ia||'Claude')}</a></div>`);
+ <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}`);
  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'inclusion',date:new Date().toISOString(),saved:man-ia,ctx:'Compactación AACC',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
- $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};$('#cpo').onclick=async()=>{await copy($('#outT').value);log()}}
+ $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
 
 /* ---------- DETECCIÓN AACC (identificador) ---------- */
 const DIMS=[['int','Capacidad intelectual','#2f6fdb'],['aca','Capacidad académica','#0f9b8e'],['cre','Creatividad','#d14b9b'],['art','Talento artístico','#ef7d22'],['mot','Motivación y perseverancia','#7a4cd9']];
