@@ -216,7 +216,7 @@ const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para pedir la evaluación al EOA.',man:120,ia:20,link:'#deteccion',tool:1}];
+const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1}];
 const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
@@ -626,7 +626,7 @@ const etapaDe=c=>(c||'').includes('años')?'inf':'pri';
 const blankI=()=>({id:'i'+Date.now(),alum:'',curso:(S.profile.cursos||[])[0]||'3º',inf:'docente',quien:S.profile.rol||'',tiempo:'Más de 6 meses',previa:'No',fecha:new Date().toISOString().slice(0,10),r:{},obs:''});
 const media=(x,d)=>{const v=(x.r[d]||[]).filter(n=>n>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
 function vIdent(){if(!S.ident)S.ident=[];if(!IDN)IDN=blankI();
- $('#main').innerHTML=`<p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Detección de altas capacidades</h1><p class="lead">Escala de observación para docentes y familias, valorada por dimensiones del 1 al 9. Da un perfil para decidir si se pide la evaluación psicopedagógica al EOA. Detecta, no diagnostica.</p>
+ $('#main').innerHTML=`<p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Detección de altas capacidades</h1><p class="lead">Escala de observación para docentes y familias, valorada por dimensiones del 1 al 9. Da un perfil por dimensiones que ayuda a conocer mejor al alumno o alumna. Detecta, no diagnostica.</p>
  <div class="tabs"><button class="chip ${idTab==='a'?'on':''}" data-it="a">Rellenar escala</button><button class="chip ${idTab==='b'?'on':''}" data-it="b">Material para imprimir</button><button class="chip ${idTab==='c'?'on':''}" data-it="c">Perfiles guardados (${new Set(S.ident.map(x=>x.alum)).size})</button></div>
  <div id="idv"></div>`;
  $('#main').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{idTab=b.dataset.it;vIdent()});
@@ -659,9 +659,9 @@ function perfil(alum,sel){const all=S.ident.filter(y=>y.alum===alum),doc=all.fil
  const top=v=>v!=null&&v>=7;
  const alto=rows.filter(r=>top(r.doc)||top(r.fam));
  const conc=[];
- if(rows.filter(r=>['int','aca','cre'].includes(r.d)).some(r=>top(r.doc)||top(r.fam)))conc.push('<b>Se recomienda pedir la evaluación psicopedagógica al EOA</b>: hay valoraciones por encima de la media en '+alto.filter(r=>r.d!=='mot').map(r=>r.n.toLowerCase()).join(', ')+'.');
- else if(rows.find(r=>r.d==='art'&&(top(r.doc)||top(r.fam))))conc.push('Destaca el <b>talento artístico</b>: conviene ofrecer enriquecimiento en ese ámbito y valorar con el EOA si hace falta profundizar.');
- else conc.push('Con estos datos no aparecen indicadores claros por encima de la media. Si hay otras señales (observación, producciones, familia), repite la escala más adelante o coméntalo con el EOA.');
+ if(rows.filter(r=>['int','aca','cre'].includes(r.d)).some(r=>top(r.doc)||top(r.fam)))conc.push('<b>Hay indicadores por encima de la media</b> en '+alto.filter(r=>r.d!=='mot').map(r=>r.n.toLowerCase()).join(', ')+'. Conviene ampliar la observación y ofrecer respuestas de enriquecimiento en el aula.');
+ else if(rows.find(r=>r.d==='art'&&(top(r.doc)||top(r.fam))))conc.push('Destaca el <b>talento artístico</b>: conviene ofrecer enriquecimiento en ese ámbito.');
+ else conc.push('Con estos datos no aparecen indicadores claros por encima de la media. Si hay otras señales (observación, producciones, familia), repite la escala más adelante.');
  const ri=rows.find(r=>r.d==='int'),rm=rows.find(r=>r.d==='mot'),ra=rows.find(r=>r.d==='aca');
  if((top(ri.doc)||top(ri.fam))&&((rm.doc!=null&&rm.doc<5)||(ra.doc!=null&&ra.doc<5)))conc.push('Capacidad intelectual alta con <b>motivación o rendimiento académico más bajos</b>: puede haber bajo rendimiento, desmotivación o doble excepcionalidad. Conviene estudiarlo con detenimiento.');
  const disc=rows.filter(r=>r.doc!=null&&r.fam!=null&&Math.abs(r.doc-r.fam)>=2);
@@ -679,10 +679,9 @@ function perfil(alum,sel){const all=S.ident.filter(y=>y.alum===alum),doc=all.fil
  <p class="hint">La motivación no indica alta capacidad por sí sola: es la energía y la perseverancia que ayudan a desarrollar el talento. Valora el perfil por dimensiones, no con una suma global.</p>
  ${obs?`<h3>Observaciones</h3><ul>${obs}</ul>`:''}
  <p class="hint">Es una herramienta de detección orientativa, no un diagnóstico. La identificación corresponde al EOA mediante evaluación psicopedagógica, como dispone el Decreto 85/2018 de inclusión educativa de Castilla-La Mancha. ${REF}</p></div>
- <div class="acts"><button class="btn y" id="pPr">Imprimir o guardar en PDF</button><button class="btn g" id="pCp">Copiar resumen</button><a class="btn g" href="#inicio" id="pDem">Redactar la demanda al EOA</a></div>`;
+ <div class="acts"><button class="btn y" id="pPr">Imprimir o guardar en PDF</button><button class="btn g" id="pCp">Copiar resumen</button></div>`;
  $('#pPr').onclick=()=>printEl($('#perfP'));
  $('#pCp').onclick=async()=>{const t=`PERFIL DE DETECCIÓN DE ALTAS CAPACIDADES · ${alum}\n${cursoTxt(all[0].curso)} · ${doc.length} escala(s) docentes, ${fam.length} familia\n\n`+rows.map(r=>`${r.n}: docentes ${r.doc??'—'} · familia ${r.fam??'—'}`).join('\n')+'\n\nOrientaciones:\n'+conc.map(c=>'- '+c.replace(/<[^>]+>/g,'')).join('\n')+'\n\n'+REF;if(await copy(t))toast('Resumen copiado')};
- $('#pDem').onclick=e=>{e.preventDefault();location.hash='#inicio';setTimeout(()=>openT('demanda'),60)};
  $(sel).scrollIntoView({behavior:'smooth'})}
 function idPrint(){let et='pri',inf='docente';
  const draw=()=>{const tit=inf==='docente'?'Escala de observación para docentes':'Escala de observación para familias';
