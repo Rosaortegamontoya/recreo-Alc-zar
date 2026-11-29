@@ -119,6 +119,23 @@ td input{width:100%;border:1px solid var(--line);background:var(--bg);border-rad
 .pv{white-space:pre-wrap;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;max-height:340px;overflow:auto;font-size:15px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .warn{border-left:4px solid var(--acc);background:var(--soft);padding:12px 14px;border-radius:0 12px 12px 0;margin:0 0 16px;font-size:15px}
+table.comp td{vertical-align:top;width:33%;border:1px solid var(--line)}table.comp th{background:var(--soft);border:1px solid var(--line)}table.comp p{margin:0 0 8px}table.comp ul{margin:0 0 8px;padding-left:18px}
+@media print{.side,.top,.toast,.acts,.modal{display:none!important}body.only main>*:not(.printme):not(.printpath),body.only .printpath>*:not(.printme):not(.printpath){display:none!important}body,main{background:#fff!important;color:#000!important}.app{display:block}main{padding:0;max-width:none}.printme .panel,.printme.panel{border:0;padding:0}table.comp{font-size:12px}.sheet h3{break-after:avoid}.pt tr{break-inside:avoid}}
+.item{border-top:1px solid var(--line);padding:10px 0}.item p{margin:0 0 8px}
+.nine{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;max-width:520px}
+.nine label{position:relative;display:grid;place-items:center;min-height:42px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-weight:600;background:var(--bg)}
+.nine input{position:absolute;opacity:0;width:1px;height:1px}
+.nine label:focus-within{outline:3px solid var(--acc)}
+.nine .nl.on{background:#9aa3b5;color:#fff}.nine .nm.on{background:#5b6b8c;color:#fff}.nine .nh.on{background:var(--side);color:var(--acc)}
+.nine label:nth-child(3),.nine label:nth-child(6){margin-right:6px}
+.bands{display:grid;grid-template-columns:120px 1fr 1fr 1fr;font-size:13px;color:var(--mut);margin:10px 0 4px}.bands span:first-child{grid-column:2}
+.dim h3{font-size:16px;margin:14px 0 4px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:0;margin:4px 0;font-size:14px}
+.track{position:relative;height:26px;border-radius:8px;background:linear-gradient(90deg,var(--soft) 0 33.3%,light-dark(#e7e3d8,#2a3245) 33.3% 66.6%,light-dark(#fff1c2,#3b3210) 66.6%);}
+.track b{position:absolute;top:2px;transform:translateX(-50%);min-width:38px;height:22px;border-radius:6px;color:#fff;font-size:13px;display:grid;place-items:center;padding:0 4px}
+.nd{color:var(--mut);font-size:13px}
+.pt td{font-size:14px;padding:6px 8px}.pt .nums{white-space:nowrap;text-align:right;letter-spacing:2px;font-weight:600}
+@media(max-width:600px){.bands,.bar{grid-template-columns:84px minmax(0,1fr)}.pt .nums{letter-spacing:0;font-size:12px}}
 @media(max-width:900px){
  .app{grid-template-columns:1fr}
  .side{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);z-index:40;transform:translateX(-105%);transition:transform .25s}
@@ -159,7 +176,7 @@ td input{width:100%;border:1px solid var(--line);background:var(--bg);border-rad
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='recreo.v1';
-let S={profile:{},favs:[],history:[],custom:[],dict:[],keepDict:false,theme:''};
+let S={profile:{},favs:[],history:[],custom:[],comp:[],ident:[],dict:[],keepDict:false,theme:''};
 try{const r=localStorage.getItem(KEY)||localStorage.getItem('atajo.v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const fmt=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')};
@@ -189,6 +206,8 @@ home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>',
 shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
 star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+rocket:'<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 15l-3-3c1-4 5-9 12-9 0 7-5 11-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'};
@@ -197,7 +216,8 @@ const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const allT=()=>PLANTILLAS.concat(S.custom.map(u=>Object.assign({mine:true},u)));
+const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para pedir la evaluación al EOA.',man:120,ia:20,link:'#deteccion',tool:1}];
+const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
 /* ---------- tema ---------- */
@@ -206,13 +226,13 @@ function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;
 $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark';save();applyTheme()};
 
 /* ---------- navegación ---------- */
-const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
+const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['compactar','Compactación AACC','rocket'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
 let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
  $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');
- ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil}[v]||vHome)();
+ ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent}[v]||vHome)();
  scrollTo(0,0)}
 addEventListener('hashchange',nav);
 $('#menuBtn').onclick=()=>$('#side').classList.add('open');
@@ -229,7 +249,7 @@ function cardHTML(t){const c=cat(t.cat),fav=S.favs.includes(t.id);
  return `<article class="card"><button class="open" data-open="${esc(t.id)}" aria-label="Abrir ${esc(t.t)}"></button>
  <div class="hd"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span>
  <button class="star ${fav?'on':''}" data-fav="${esc(t.id)}" aria-label="${fav?'Quitar de':'Añadir a'} favoritos" aria-pressed="${fav}">${ico('star',20,fav?'currentColor':'none')}</button>
- <span class="tag" style="color:${c.col}">${esc(c.n)}</span></div>
+ <span class="tag" style="color:${c.col}">${t.tool?'Herramienta':esc(c.n)}</span></div>
  <h3>${esc(t.t)}</h3><p>${esc(t.d)}</p>
  <div class="time"><span>${ico('clock',15)} ${t.man} → <b>${t.ia} min</b></span><span class="save">−${fmt(t.man-t.ia)}</span></div></article>`}
 function bindCards(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openT(b.dataset.open));
@@ -275,7 +295,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 function confirmBox(msg,ok){modal(`<h2>¿Seguro?</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" id="cOk">Sí, continuar</button><button class="btn g" id="cNo">Cancelar</button></div>`);$('#cOk').onclick=()=>{closeM();ok()};$('#cNo').onclick=closeM}
 
 /* ---------- generar prompt ---------- */
-function openT(id){const t=getT(id);if(!t)return;const c=cat(t.cat),p=S.profile;
+function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link;return}const c=cat(t.cat),p=S.profile;
  const cursos=(p.cursos&&p.cursos.length?p.cursos:CURSOS);
  const areas=(p.areas&&p.areas.length?p.areas:AREAS_PRI.concat(AREAS_INF));
  const fs=(t.f||[]).map(parseF);
@@ -499,6 +519,194 @@ function drawDict(){const m=S.dict.filter(d=>!d.part);
  $('#dictT').innerHTML=m.length?`<table class="stack"><thead><tr><th>Nombre real</th><th>Seudónimo</th><th></th></tr></thead><tbody>${m.map((d,i)=>`<tr><td>${esc(d.real)}</td><td><input data-al="${i}" value="${esc(d.alias)}"></td><td><button class="btn g sm" data-x="${i}">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Vacío. Añade nombres en la pestaña Anonimizar.</p>';
  $('#dictT').querySelectorAll('[data-al]').forEach(inp=>inp.onchange=()=>{const d=m[+inp.dataset.al],old=d.alias,nw=inp.value.trim()||old;S.dict.forEach(x=>{if(x.alias===old&&(x===d||x.part&&d.real.includes(x.real)))x.alias=nw});save();drawMini()});
  $('#dictT').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const d=m[+b.dataset.x];S.dict=S.dict.filter(x=>x!==d&&!(x.part&&x.alias===d.alias&&d.real.includes(x.real)));save();drawDict();drawMini()})}
+
+/* ---------- COMPACTACIÓN CURRICULAR (AACC) ---------- */
+const EVID=['Prueba inicial (pretest)','Producciones previas del alumno o alumna','Observación sistemática','Pregunta oral o entrevista','Prueba final adelantada','Informe o datos de cursos anteriores'];
+const RES=[['dom','Dominado (≥ 80 %)'],['par','Dominado en parte'],['no','No dominado']];
+const ACC={dom:'Se elimina la práctica repetitiva: tiempo liberado para enriquecimiento.',par:'Instrucción breve y focalizada solo en lo que falta; el resto, compactado.',no:'Sigue la secuencia del grupo, con ritmo y apoyos ajustados.'};
+const ESTR=['Profundización en el mismo contenido (más complejidad, no más cantidad)','Proyecto de investigación sobre un interés propio','Aceleración de contenidos de este área','Tareas de pensamiento creativo y resolución de problemas','Contrato o plan de trabajo autónomo','Mentoría o tutoría entre iguales (como experto/a)','Participación en el programa Prepara-T','Agrupamiento flexible con otros grupos o niveles','Retos y concursos (matemáticos, literarios, científicos)'];
+let C=null;
+const blankC=()=>({id:'c'+Date.now(),alum:'',curso:(S.profile.cursos||[])[0]||'',area:(S.profile.areas||[])[0]||'',unidad:'',ses:'',periodo:'',resp:S.profile.nombre||'',fort:'',rows:[{c:'',e:EVID[0],r:'dom',n:''},{c:'',e:EVID[0],r:'par',n:''}],doc:'',estr:[],enr:'',lugar:'Dentro del aula ordinaria',seg:'',fam:''});
+function liberadas(c){const n=c.rows.filter(r=>r.c.trim()).length;if(!n||!+c.ses)return 0;const pts=c.rows.filter(r=>r.c.trim()).reduce((a,r)=>a+(r.r==='dom'?1:r.r==='par'?.5:0),0);return Math.round(+c.ses*pts/n*10)/10}
+function vComp(){if(!S.comp)S.comp=[];if(!C)C=blankC();
+ const cursos=S.profile.cursos&&S.profile.cursos.length?S.profile.cursos:CURSOS,areas=S.profile.areas&&S.profile.areas.length?S.profile.areas:AREAS_PRI.concat(AREAS_INF);
+ const opt=(list,v)=>list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+ $('#main').innerHTML=`<h1>Compactación curricular</h1><p class="lead">Para el alumnado con altas capacidades: se comprueba lo que ya domina, se quita la práctica que no necesita y ese tiempo se dedica a enriquecimiento o aceleración. Sigue el modelo del «Compactador» de Renzulli y Reis en tres columnas.</p>
+ ${S.comp.length?`<div class="panel"><h2 style="margin-top:0;font-size:18px">Compactaciones guardadas</h2><div class="hist">${S.comp.slice().reverse().map(x=>`<div class="hi-row"><div><b>${esc(x.alum||'Sin seudónimo')}</b> · ${esc(x.area)} <br><small>${esc(x.unidad||'Unidad sin título')} · ${esc(x.curso?cursoTxt(x.curso):'')}</small></div><span class="save">${liberadas(x)} ses. liberadas</span><button class="btn g sm" data-op="${x.id}">Abrir</button><button class="btn g sm" data-del="${x.id}">Borrar</button></div>`).join('')}</div><div class="acts"><button class="btn g sm" id="nueva">Nueva compactación</button></div></div>`:''}
+ <p class="warn">Usa siempre seudónimo o iniciales. La hoja se guarda solo en este dispositivo.</p>
+ <form id="cf">
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Datos</h2><div class="row2">
+  <label class="f"><span>Alumno o alumna (seudónimo)</span><input name="alum" value="${esc(C.alum)}" placeholder="Ej.: Alumna A"></label>
+  <label class="f"><span>Responsable(s)</span><input name="resp" value="${esc(C.resp)}" placeholder="Tutora, orientadora…"></label>
+  <label class="f"><span>Curso</span><select name="curso">${cursos.map(x=>`<option value="${esc(x)}" ${x===C.curso?'selected':''}>${esc(cursoTxt(x))}</option>`).join('')}</select></label>
+  <label class="f"><span>Área</span><select name="area">${opt(areas,C.area)}</select></label>
+  <label class="f"><span>Unidad o situación de aprendizaje</span><input name="unidad" value="${esc(C.unidad)}" placeholder="Ej.: Fracciones y decimales"></label>
+  <label class="f"><span>Sesiones previstas de la unidad</span><input name="ses" type="number" min="1" value="${esc(C.ses)}" placeholder="12"></label>
+  <label class="f"><span>Periodo</span><input name="periodo" value="${esc(C.periodo)}" placeholder="Ej.: 12 de enero – 6 de febrero"></label></div>
+  <label class="f"><span>Fortalezas e intereses del alumno o alumna</span><textarea name="fort" placeholder="Ej.: razonamiento lógico muy rápido, le apasiona la astronomía, se aburre con la práctica repetitiva">${esc(C.fort)}</textarea></label></div>
+
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">1 · Qué se compacta</h2><p class="hint" style="font-size:15px;margin-top:0">Escribe los criterios de evaluación o contenidos de la unidad y anota cómo has comprobado si los domina.</p>
+  <div id="rows"></div><div class="acts"><button type="button" class="btn g sm" id="addR">Añadir criterio</button><button type="button" class="btn g sm" id="preP">Prompt: prueba inicial de estos criterios</button></div></div>
+
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">2 · Cómo se documenta el dominio</h2>
+  <label class="f"><span>Pruebas y evidencias (fechas, resultados, dónde se guardan)</span><textarea name="doc" placeholder="Ej.: prueba inicial 13/01 con 9/10 en los criterios 1 y 2; cuaderno de clase revisado">${esc(C.doc)}</textarea></label>
+  <div class="stat hi" style="max-width:360px"><span>Tiempo liberado estimado</span><b id="lib">${liberadas(C)} sesiones</b></div></div>
+
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">3 · Enriquecimiento y aceleración</h2>
+  <div class="checks">${ESTR.map(x=>`<label><input type="checkbox" name="estr" value="${esc(x)}" ${C.estr.includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>
+  <label class="f" style="margin-top:14px"><span>Qué hará en el tiempo liberado</span><textarea name="enr" placeholder="Ej.: proyecto «Las fracciones en la música» con producto final para el grupo">${esc(C.enr)}</textarea></label>
+  <div class="row2"><label class="f"><span>Dónde</span><select name="lugar">${opt(['Dentro del aula ordinaria','Fuera del aula, de forma puntual','Combinado'],C.lugar)}</select></label>
+  <label class="f"><span>Seguimiento y evaluación</span><input name="seg" value="${esc(C.seg)}" placeholder="Rúbrica del proyecto, revisión quincenal"></label></div>
+  <label class="f"><span>Información a la familia</span><input name="fam" value="${esc(C.fam)}" placeholder="Ej.: entrevista inicial y nota al final de la unidad"></label>
+  <div class="acts"><button type="submit" class="btn y">Guardar y ver la hoja</button><button type="button" class="btn" id="enrP">Prompt: ideas de enriquecimiento</button></div></div>
+ </form><div id="hoja"></div>`;
+ const f=$('#cf');
+ const drawRows=()=>{$('#rows').innerHTML=C.rows.map((r,i)=>`<div class="hi-row" style="align-items:flex-start;margin-bottom:8px">
+  <label class="f" style="flex:2 1 240px;margin:0"><span>Criterio o contenido ${i+1}</span><input data-k="c" data-i="${i}" value="${esc(r.c)}" placeholder="Ej.: Compara y ordena fracciones"></label>
+  <label class="f" style="flex:1 1 180px;margin:0"><span>Evidencia</span><select data-k="e" data-i="${i}">${opt(EVID,r.e)}</select></label>
+  <label class="f" style="flex:1 1 170px;margin:0"><span>Resultado</span><select data-k="r" data-i="${i}">${RES.map(([v,t])=>`<option value="${v}" ${v===r.r?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="f" style="flex:1 1 120px;margin:0"><span>Nota</span><input data-k="n" data-i="${i}" value="${esc(r.n)}" placeholder="9/10"></label>
+  <button type="button" class="btn g sm" data-rr="${i}" style="margin-top:28px" aria-label="Quitar criterio">Quitar</button>
+  <p class="hint" style="flex-basis:100%;margin:0">${ACC[r.r]}</p></div>`).join('');
+  $('#rows').querySelectorAll('[data-k]').forEach(el=>{el.oninput=el.onchange=()=>{C.rows[+el.dataset.i][el.dataset.k]=el.value;if(el.dataset.k==='r')drawRows();$('#lib').textContent=liberadas(C)+' sesiones'}});
+  $('#rows').querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{C.rows.splice(+b.dataset.rr,1);if(!C.rows.length)C.rows.push({c:'',e:EVID[0],r:'dom',n:''});drawRows();$('#lib').textContent=liberadas(C)+' sesiones'})};
+ drawRows();
+ const read=()=>{const fd=new FormData(f);for(const k of['alum','resp','curso','area','unidad','ses','periodo','fort','doc','enr','lugar','seg','fam'])C[k]=(fd.get(k)||'').trim();C.estr=fd.getAll('estr')};
+ f.oninput=e=>{if(e.target.name==='ses'){read();$('#lib').textContent=liberadas(C)+' sesiones'}};
+ $('#addR').onclick=()=>{C.rows.push({c:'',e:EVID[0],r:'dom',n:''});drawRows()};
+ f.onsubmit=e=>{e.preventDefault();read();S.comp=(S.comp||[]).filter(x=>x.id!==C.id).concat(JSON.parse(JSON.stringify(C)));save();hoja();toast('Compactación guardada')};
+ $('#preP').onclick=()=>{read();const crit=C.rows.filter(r=>r.c.trim()).map((r,i)=>`${i+1}. ${r.c}`).join('\n');if(!crit)return toast('Escribe al menos un criterio');
+  promptBox('Prueba inicial para compactar',`Diseña una prueba inicial breve (20–30 minutos) para comprobar si un alumno o alumna de ${cursoTxt(C.curso)} con altas capacidades ya domina estos criterios de ${C.area}${C.unidad?` de la unidad «${C.unidad}»`:''}:\n${crit}\n\nPara cada criterio: 2 o 3 ítems de dificultad creciente (incluye uno de aplicación o transferencia), la respuesta correcta y el umbral de dominio (por ejemplo, 80 %). Termina con una tabla de registro: criterio, aciertos, dominado sí/parcial/no.`,45,8)};
+ $('#enrP').onclick=()=>{read();const dom=C.rows.filter(r=>r.c.trim()&&r.r!=='no').map(r=>`- ${r.c} (${r.r==='dom'?'dominado':'dominado en parte'})`).join('\n');
+  promptBox('Enriquecimiento tras compactar',`Un alumno o alumna con altas capacidades de ${cursoTxt(C.curso)} ya domina estos aprendizajes de ${C.area}${C.unidad?` (unidad «${C.unidad}»)`:''}:\n${dom||'- (indica los criterios dominados)'}\n\nTiempo liberado: unas ${liberadas(C)} sesiones.${C.fort?`\nFortalezas e intereses: ${C.fort}`:''}${C.estr.length?`\nEstrategias que quiero usar: ${C.estr.join('; ')}.`:''}\nLugar: ${C.lugar}.\n\nPropón un plan de enriquecimiento para ese tiempo: 3 tareas de profundización ligadas a los criterios del área (más complejidad, no más cantidad), un pequeño proyecto con producto final que pueda compartir con el grupo, cómo trabaja de forma autónoma (contrato o plan de trabajo), una rúbrica sencilla y cómo informar a la familia. Ten en cuenta el modelo de compactación curricular de Renzulli y Reis y que la respuesta se da dentro del aula ordinaria, conforme al Decreto 85/2018 de inclusión educativa de Castilla-La Mancha.`,90,15)};
+ $('#main').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{C=JSON.parse(JSON.stringify(S.comp.find(x=>x.id===b.dataset.op)));vComp();hoja()});
+ $('#main').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('¿Borrar esta compactación?',()=>{S.comp=S.comp.filter(x=>x.id!==b.dataset.del);if(C&&C.id===b.dataset.del)C=null;save();vComp()}));
+ const nb=$('#nueva');if(nb)nb.onclick=()=>{C=blankC();vComp()};
+}
+function hojaTxt(c){const crit=c.rows.filter(r=>r.c.trim());
+ return `HOJA DE COMPACTACIÓN CURRICULAR\nAlumno/a: ${c.alum} · ${cursoTxt(c.curso)} · ${c.area}\nUnidad: ${c.unidad} · Sesiones: ${c.ses} · Periodo: ${c.periodo}\nResponsable(s): ${c.resp}\nFortalezas e intereses: ${c.fort}\n\n1. QUÉ SE COMPACTA\n${crit.map((r,i)=>`${i+1}. ${r.c} — ${RES.find(x=>x[0]===r.r)[1]} (${r.e}${r.n?', '+r.n:''}). ${ACC[r.r]}`).join('\n')}\n\n2. DOCUMENTACIÓN DEL DOMINIO\n${c.doc}\nTiempo liberado estimado: ${liberadas(c)} sesiones\n\n3. ENRIQUECIMIENTO Y ACELERACIÓN\n${c.estr.map(x=>'- '+x).join('\n')}\n${c.enr}\nLugar: ${c.lugar}\nSeguimiento y evaluación: ${c.seg}\nFamilia: ${c.fam}`}
+function hoja(){const c=C,crit=c.rows.filter(r=>r.c.trim());
+ $('#hoja').innerHTML=`<div class="panel printable" id="hojaP"><h2 style="margin-top:0">Hoja de compactación curricular</h2>
+ <p style="margin:0 0 12px"><b>${esc(c.alum||'—')}</b> · ${esc(cursoTxt(c.curso))} · ${esc(c.area)}<br>Unidad: ${esc(c.unidad||'—')} · ${esc(c.ses||'—')} sesiones · ${esc(c.periodo||'')}<br>Responsable(s): ${esc(c.resp||'—')}${c.fort?`<br>Fortalezas e intereses: ${esc(c.fort)}`:''}</p>
+ <div class="scroll"><table class="comp"><thead><tr><th>1 · Qué se compacta</th><th>2 · Cómo se documenta el dominio</th><th>3 · Enriquecimiento y aceleración</th></tr></thead><tbody><tr>
+ <td>${crit.map(r=>`<p><b>${esc(r.c)}</b><br><small>${esc(RES.find(x=>x[0]===r.r)[1])}. ${esc(ACC[r.r])}</small></p>`).join('')||'—'}</td>
+ <td>${crit.map(r=>`<p>${esc(r.e)}${r.n?`: <b>${esc(r.n)}</b>`:''}</p>`).join('')}${c.doc?`<p>${esc(c.doc)}</p>`:''}<p><b>Tiempo liberado: ${liberadas(c)} sesiones</b></p></td>
+ <td>${c.estr.length?`<ul>${c.estr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${c.enr?`<p>${esc(c.enr)}</p>`:''}<p>Lugar: ${esc(c.lugar)}${c.seg?`<br>Seguimiento: ${esc(c.seg)}`:''}${c.fam?`<br>Familia: ${esc(c.fam)}`:''}</p></td></tr></tbody></table></div>
+ <p class="hint">Modelo de compactación curricular de Renzulli y Reis. Firma de responsables y fecha: ____________________</p></div>
+ <div class="acts"><button class="btn y" id="hCp">Copiar como texto</button><button class="btn g" id="hPr">Imprimir o guardar en PDF</button><button class="btn g" id="hDl">Descargar .txt</button></div>`;
+ $('#hCp').onclick=async()=>{if(await copy(hojaTxt(c)))toast('Hoja copiada')};
+ $('#hPr').onclick=()=>printEl($('#hojaP'));
+ $('#hDl').onclick=()=>download('compactacion_'+(c.alum||'alumno').replace(/\W+/g,'_')+'.txt',hojaTxt(c));
+ $('#hoja').scrollIntoView({behavior:'smooth'})}
+function promptBox(title,body,man,ia){const t={id:'comp-'+title,cat:'inclusion',t:title,man,ia};
+ const p=S.profile;const txt=`Actúa como orientador/a y docente experto/a en altas capacidades intelectuales en Castilla-La Mancha (LOMLOE, Decreto 81/2022 de Educación Primaria, Decreto 85/2018 de inclusión educativa, DUA).\n${p.centro?`Centro: ${p.centro}${p.localidad?', '+p.localidad:''}.\n`:''}\nTAREA\n${body}\n\nCONDICIONES\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
+ modal(`<h2>${esc(title)}</h2><p class="lead" style="margin-bottom:12px"><b>${man} → ${ia} min</b> <span class="save">−${fmt(man-ia)}</span></p><textarea class="out" id="outT">${esc(txt)}</textarea>
+ <div class="acts"><button class="btn y" id="cp">Copiar prompt</button><a class="btn" id="cpo" href="${IAS[p.ia||'Claude']||IAS.Claude}" target="_blank" rel="noopener">Copiar y abrir ${esc(p.ia||'Claude')}</a></div>`);
+ let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'inclusion',date:new Date().toISOString(),saved:man-ia,ctx:'Compactación AACC',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
+ $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};$('#cpo').onclick=async()=>{await copy($('#outT').value);log()}}
+
+/* ---------- DETECCIÓN AACC (identificador) ---------- */
+const DIMS=[['int','Capacidad intelectual','#2f6fdb'],['aca','Capacidad académica','#0f9b8e'],['cre','Creatividad','#d14b9b'],['art','Talento artístico','#ef7d22'],['mot','Motivación y perseverancia','#7a4cd9']];
+const ITEMS={pri:{
+int:['Aprende conceptos nuevos con muy pocas explicaciones o repeticiones.','Razona con lógica y detecta incoherencias o errores en lo que oye o lee.','Relaciona ideas de temas distintos y saca conclusiones propias.','Comprende ideas abstractas o complejas para su edad.','Recuerda y usa con facilidad lo aprendido hace tiempo.','Hace preguntas profundas o poco habituales sobre cómo funcionan las cosas.'],
+aca:['Lee con fluidez y comprensión por encima de lo esperado para su curso.','Resuelve problemas matemáticos con estrategias propias y rápidas.','Usa un vocabulario rico y preciso para su edad.','Domina los contenidos del curso antes que la mayoría del grupo.','Aplica lo aprendido a situaciones nuevas sin necesidad de ayuda.','Tiene conocimientos amplios en una o varias materias (ciencia, historia, idiomas…).'],
+cre:['Propone ideas o soluciones originales que no se le ocurren a los demás.','Da muchas respuestas distintas a una misma pregunta o problema.','Inventa historias, juegos, normas o mundos imaginarios.','Tiene un sentido del humor ingenioso o poco habitual para su edad.','Se atreve a hacer las cosas de forma diferente, aunque no sea lo esperado.','Transforma o mejora objetos, tareas o propuestas de manera inesperada.'],
+art:['Dibuja, pinta o modela con un detalle y una técnica superiores a su edad.','Muestra una sensibilidad especial para la música: ritmo, entonación o instrumento.','Se expresa con soltura en teatro, danza o expresión corporal.','Disfruta creando producciones artísticas propias y les dedica tiempo.','Percibe y comenta detalles estéticos que otras personas pasan por alto.','Sus producciones artísticas llaman la atención de los demás.'],
+mot:['Persiste en tareas difíciles aunque no salgan a la primera.','Disfruta de los retos y busca tareas más complejas.','Se implica intensamente en los temas que le interesan.','Trabaja de forma autónoma y organiza su propio aprendizaje.','Se fija metas altas y se esfuerza por alcanzarlas.','Mantiene la atención mucho tiempo en lo que le motiva.']},
+inf:{
+int:['Aprende canciones, rutinas o palabras nuevas muy rápido.','Hace preguntas «¿por qué?» y «¿cómo?» muy elaboradas.','Entiende relaciones de causa-efecto o de antes-después antes que sus iguales.','Recuerda con precisión detalles de cuentos o de hechos pasados.','Resuelve puzles o pequeños problemas por sí solo o sola antes de lo esperado.'],
+aca:['Reconoce letras, números o palabras escritas antes de que se le enseñen.','Cuenta, compara cantidades o hace sumas sencillas antes que sus iguales.','Habla con frases largas y un vocabulario rico.','Muestra interés por leer o escribir por iniciativa propia.','Sabe muchísimo sobre un tema que le apasiona (dinosaurios, planetas…).'],
+cre:['Inventa juegos, personajes o historias originales.','Usa los objetos de formas distintas e imaginativas.','Da respuestas inesperadas o divertidas.','Propone alternativas cuando algo no funciona.','Su juego simbólico es rico y elaborado.'],
+art:['Sus dibujos tienen detalles y proporciones por encima de su edad.','Reproduce ritmos o melodías con facilidad.','Se expresa con soltura con el cuerpo, el baile o la dramatización.','Combina colores o materiales con intención.','Se concentra mucho tiempo en actividades artísticas.'],
+mot:['Insiste hasta terminar lo que empieza.','Se concentra largo rato en lo que le interesa.','Busca actividades nuevas o difíciles.','Quiere hacer las cosas por sí mismo o misma.','Se entusiasma intensamente con los nuevos aprendizajes.']}};
+const RANGO=v=>v>=7?'Por encima de la media':v>=4?'En la media':'Por debajo de la media';
+const REF='Inspirado en el modelo multidimensional de las Gifted Rating Scales de S. I. Pfeiffer, validadas en España por M. Tourón, J. Tourón y E. Navarro-Asencio (2023, 2024). Instrumento propio del centro: no reproduce sus ítems y no está baremado.';
+let IDN=null,idTab='a';
+const etapaDe=c=>(c||'').includes('años')?'inf':'pri';
+const blankI=()=>({id:'i'+Date.now(),alum:'',curso:(S.profile.cursos||[])[0]||'3º',inf:'docente',quien:S.profile.rol||'',tiempo:'Más de 6 meses',previa:'No',fecha:new Date().toISOString().slice(0,10),r:{},obs:''});
+const media=(x,d)=>{const v=(x.r[d]||[]).filter(n=>n>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
+function vIdent(){if(!S.ident)S.ident=[];if(!IDN)IDN=blankI();
+ $('#main').innerHTML=`<p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Detección de altas capacidades</h1><p class="lead">Escala de observación para docentes y familias, valorada por dimensiones del 1 al 9. Da un perfil para decidir si se pide la evaluación psicopedagógica al EOA. Detecta, no diagnostica.</p>
+ <div class="tabs"><button class="chip ${idTab==='a'?'on':''}" data-it="a">Rellenar escala</button><button class="chip ${idTab==='b'?'on':''}" data-it="b">Material para imprimir</button><button class="chip ${idTab==='c'?'on':''}" data-it="c">Perfiles guardados (${new Set(S.ident.map(x=>x.alum)).size})</button></div>
+ <div id="idv"></div>`;
+ $('#main').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{idTab=b.dataset.it;vIdent()});
+ ({a:idFill,b:idPrint,c:idList})[idTab]()}
+function scaleBtns(d,i,val){return `<div class="nine" role="radiogroup">${[1,2,3,4,5,6,7,8,9].map(n=>`<label class="n${n<=3?'l':n<=6?'m':'h'} ${val===n?'on':''}"><input type="radio" name="${d}_${i}" value="${n}" ${val===n?'checked':''}>${n}</label>`).join('')}</div>`}
+function idFill(){const x=IDN,et=etapaDe(x.curso),cursos=CURSOS;
+ $('#idv').innerHTML=`<p class="warn">Usa seudónimo o iniciales. Valora a partir de lo que has observado durante un tiempo, comparando con alumnado de su misma edad. Si no has podido observar algo, déjalo en blanco.</p>
+ <form id="idf"><div class="panel"><div class="row2">
+ <label class="f"><span>Alumno o alumna (seudónimo)</span><input name="alum" value="${esc(x.alum)}" placeholder="Ej.: Alumno C" required></label>
+ <label class="f"><span>Curso</span><select name="curso">${cursos.map(c=>`<option value="${esc(c)}" ${c===x.curso?'selected':''}>${esc(cursoTxt(c))}</option>`).join('')}</select></label>
+ <label class="f"><span>Quién responde</span><select name="inf"><option value="docente" ${x.inf==='docente'?'selected':''}>Docente</option><option value="familia" ${x.inf==='familia'?'selected':''}>Familia</option></select></label>
+ <label class="f"><span>Función o parentesco</span><input name="quien" value="${esc(x.quien)}" placeholder="Tutora, especialista de inglés, madre…"></label>
+ <label class="f"><span>Tiempo que conoce al alumno o alumna</span><select name="tiempo">${['Menos de 3 meses','De 3 a 6 meses','Más de 6 meses','Más de un curso'].map(o=>`<option ${o===x.tiempo?'selected':''}>${o}</option>`).join('')}</select></label>
+ <label class="f"><span>¿Tiene evaluación psicopedagógica previa?</span><select name="previa">${['No','Sí','No lo sé'].map(o=>`<option ${o===x.previa?'selected':''}>${o}</option>`).join('')}</select></label>
+ <label class="f"><span>Fecha</span><input type="date" name="fecha" value="${esc(x.fecha)}"></label></div>
+ <p class="hint" style="font-size:15px">Escala: <b>1–3</b> por debajo de la media de su edad · <b>4–6</b> en la media · <b>7–9</b> por encima. Dentro de cada tramo, elige el número bajo, medio o alto.</p></div>
+ ${DIMS.map(([d,n,col])=>`<div class="panel"><h2 style="margin-top:0;font-size:18px;color:${col}">${n}</h2>${ITEMS[et][d].map((it,i)=>`<div class="item"><p>${i+1}. ${esc(it)}</p>${scaleBtns(d,i,(x.r[d]||[])[i])}</div>`).join('')}</div>`).join('')}
+ <div class="panel"><label class="f"><span>Observaciones (rendimiento por debajo de lo esperable, desarrollo desigual, aspectos socioemocionales, posible doble excepcionalidad…)</span><textarea name="obs">${esc(x.obs)}</textarea></label>
+ <div class="acts"><span class="hint" id="prog"></span><button class="btn y" type="submit">Guardar y ver el perfil</button><button class="btn g" type="button" id="idNew">Empezar otra escala</button></div></div></form><div id="perf"></div>`;
+ const f=$('#idf');
+ const prog=()=>{const tot=DIMS.reduce((a,[d])=>a+ITEMS[et][d].length,0),done=DIMS.reduce((a,[d])=>a+(x.r[d]||[]).filter(Boolean).length,0);$('#prog').textContent=`${done} de ${tot} ítems valorados`};prog();
+ f.onchange=e=>{const t=e.target;if(t.type==='radio'){const[d,i]=t.name.split('_');x.r[d]=x.r[d]||[];x.r[d][+i]=+t.value;t.closest('.nine').querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.contains(t)));prog()}
+  else if(t.name==='curso'){const nc=t.value;if(etapaDe(nc)!==etapaDe(x.curso)){x.curso=nc;x.r={};idFill();return}x.curso=nc}};
+ f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);for(const k of['alum','curso','inf','quien','tiempo','previa','fecha','obs'])x[k]=(fd.get(k)||'').trim();
+  const nueva=!S.ident.some(y=>y.id===x.id);S.ident=S.ident.filter(y=>y.id!==x.id).concat(JSON.parse(JSON.stringify(x)));if(nueva){S.history.push({id:Date.now(),tpl:'tool-deteccion',title:'Detección de altas capacidades',cat:'inclusion',date:new Date().toISOString(),saved:100,ctx:x.alum+' · '+(x.inf==='docente'?'docente':'familia'),prompt:'(Escala de detección guardada en Recreo)'})}save();toast(nueva?'Escala guardada. Te has ganado unos 1h 40m de recreo':'Escala actualizada');perfil(x.alum,'#perf')};
+ $('#idNew').onclick=()=>{IDN=blankI();idFill()}}
+function perfil(alum,sel){const all=S.ident.filter(y=>y.alum===alum),doc=all.filter(y=>y.inf==='docente'),fam=all.filter(y=>y.inf==='familia');
+ const avg=(arr,d)=>{const v=arr.map(y=>media(y,d)).filter(n=>n!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
+ const rows=DIMS.map(([d,n,col])=>({d,n,col,doc:avg(doc,d),fam:avg(fam,d)}));
+ const top=v=>v!=null&&v>=7;
+ const alto=rows.filter(r=>top(r.doc)||top(r.fam));
+ const conc=[];
+ if(rows.filter(r=>['int','aca','cre'].includes(r.d)).some(r=>top(r.doc)||top(r.fam)))conc.push('<b>Se recomienda pedir la evaluación psicopedagógica al EOA</b>: hay valoraciones por encima de la media en '+alto.filter(r=>r.d!=='mot').map(r=>r.n.toLowerCase()).join(', ')+'.');
+ else if(rows.find(r=>r.d==='art'&&(top(r.doc)||top(r.fam))))conc.push('Destaca el <b>talento artístico</b>: conviene ofrecer enriquecimiento en ese ámbito y valorar con el EOA si hace falta profundizar.');
+ else conc.push('Con estos datos no aparecen indicadores claros por encima de la media. Si hay otras señales (observación, producciones, familia), repite la escala más adelante o coméntalo con el EOA.');
+ const ri=rows.find(r=>r.d==='int'),rm=rows.find(r=>r.d==='mot'),ra=rows.find(r=>r.d==='aca');
+ if((top(ri.doc)||top(ri.fam))&&((rm.doc!=null&&rm.doc<5)||(ra.doc!=null&&ra.doc<5)))conc.push('Capacidad intelectual alta con <b>motivación o rendimiento académico más bajos</b>: puede haber bajo rendimiento, desmotivación o doble excepcionalidad. Conviene estudiarlo con detenimiento.');
+ const disc=rows.filter(r=>r.doc!=null&&r.fam!=null&&Math.abs(r.doc-r.fam)>=2);
+ if(disc.length)conc.push('<b>Diferencias de 2 puntos o más entre docente y familia</b> en '+disc.map(r=>r.n.toLowerCase()).join(', ')+'. Conviene contrastarlo: puede mostrar capacidades distintas en casa y en el aula.');
+ if(!fam.length)conc.push('Falta la escala de la <b>familia</b>. La detección es más fiable cuando se contrastan varias fuentes: imprímela en «Material para imprimir».');
+ if(doc.length<2)conc.push('Si es posible, pide que la complete también <b>otro docente</b> que conozca al alumno o alumna (especialista, tutor del curso anterior).');
+ const bar=(v,col,lbl)=>v==null?`<div class="bar"><span class="bl">${lbl}</span><i class="nd">Sin datos</i></div>`:`<div class="bar"><span class="bl">${lbl}</span><div class="track"><b style="left:calc(20px + (100% - 40px) * ${(v-1)/8});background:${col}">${String(v).replace('.',',')}</b></div></div>`;
+ const obs=all.filter(y=>y.obs).map(y=>`<li>${esc(y.inf==='docente'?y.quien||'Docente':y.quien||'Familia')}: ${esc(y.obs)}</li>`).join('');
+ $(sel).innerHTML=`<div class="panel printme" id="perfP"><h2 style="margin-top:0">Perfil de detección · ${esc(alum)}</h2>
+ <p class="hint" style="font-size:15px;margin-top:0">${esc(cursoTxt(all[0].curso))} · ${doc.length} escala(s) de docentes · ${fam.length} de familia · última: ${esc(all.map(y=>y.fecha).sort().pop()||'')}</p>
+ <div class="bands"><span>1–3 por debajo</span><span>4–6 en la media</span><span>7–9 por encima</span></div>
+ ${rows.map(r=>`<div class="dim"><h3 style="color:${r.col}">${r.n}</h3>${bar(r.doc,r.col,'Docentes')}${bar(r.fam,'#5b6b8c','Familia')}</div>`).join('')}
+ <div class="scroll"><table style="margin-top:14px"><thead><tr><th>Dimensión</th><th style="text-align:right">Docentes</th><th style="text-align:right">Familia</th><th>Rango</th></tr></thead><tbody>${rows.map(r=>{const m=r.doc??r.fam;return `<tr><td>${r.n}</td><td style="text-align:right">${r.doc??'—'}</td><td style="text-align:right">${r.fam??'—'}</td><td>${[r.doc!=null?'Docentes: '+RANGO(r.doc).toLowerCase():'',r.fam!=null?'Familia: '+RANGO(r.fam).toLowerCase():''].filter(Boolean).join(' · ')||'—'}</td></tr>`}).join('')}</tbody></table></div>
+ <h3>Orientaciones</h3><ul>${conc.map(c=>`<li>${c}</li>`).join('')}</ul>
+ <p class="hint">La motivación no indica alta capacidad por sí sola: es la energía y la perseverancia que ayudan a desarrollar el talento. Valora el perfil por dimensiones, no con una suma global.</p>
+ ${obs?`<h3>Observaciones</h3><ul>${obs}</ul>`:''}
+ <p class="hint">Es una herramienta de detección orientativa, no un diagnóstico. La identificación corresponde al EOA mediante evaluación psicopedagógica, como dispone el Decreto 85/2018 de inclusión educativa de Castilla-La Mancha. ${REF}</p></div>
+ <div class="acts"><button class="btn y" id="pPr">Imprimir o guardar en PDF</button><button class="btn g" id="pCp">Copiar resumen</button><a class="btn g" href="#inicio" id="pDem">Redactar la demanda al EOA</a></div>`;
+ $('#pPr').onclick=()=>printEl($('#perfP'));
+ $('#pCp').onclick=async()=>{const t=`PERFIL DE DETECCIÓN DE ALTAS CAPACIDADES · ${alum}\n${cursoTxt(all[0].curso)} · ${doc.length} escala(s) docentes, ${fam.length} familia\n\n`+rows.map(r=>`${r.n}: docentes ${r.doc??'—'} · familia ${r.fam??'—'}`).join('\n')+'\n\nOrientaciones:\n'+conc.map(c=>'- '+c.replace(/<[^>]+>/g,'')).join('\n')+'\n\n'+REF;if(await copy(t))toast('Resumen copiado')};
+ $('#pDem').onclick=e=>{e.preventDefault();location.hash='#inicio';setTimeout(()=>openT('demanda'),60)};
+ $(sel).scrollIntoView({behavior:'smooth'})}
+function idPrint(){let et='pri',inf='docente';
+ const draw=()=>{const tit=inf==='docente'?'Escala de observación para docentes':'Escala de observación para familias';
+  $('#prt').innerHTML=`<div class="panel printme sheet"><h2 style="margin-top:0">${tit} · Detección de altas capacidades (${et==='inf'?'Educación Infantil':'Educación Primaria'})</h2>
+  <p>${esc(S.profile.centro||'')}${S.profile.localidad?' · '+esc(S.profile.localidad):''}</p>
+  <p>Alumno o alumna: ________________________ Curso: ________ Fecha: ____________<br>Responde: ________________________ (${inf==='docente'?'función':'parentesco'}) · Le conozco desde hace: ____________</p>
+  <p class="hint" style="font-size:14px">${inf==='docente'?'Valore cada afirmación comparando con alumnado de la misma edad, a partir de lo observado en el aula.':'Valore cada afirmación comparando con niños y niñas de la misma edad, a partir de lo que observa en casa y en su tiempo libre. No hay respuestas buenas ni malas.'} Rodee un número: <b>1–3</b> por debajo de la media · <b>4–6</b> en la media · <b>7–9</b> por encima. Si no lo ha podido observar, déjelo en blanco.</p>
+  ${DIMS.map(([d,n])=>`<h3>${n}</h3><table class="pt"><tbody>${ITEMS[et][d].map((it,i)=>`<tr><td>${i+1}. ${esc(it)}</td><td class="nums">1 2 3 │ 4 5 6 │ 7 8 9</td></tr>`).join('')}</tbody></table>`).join('')}
+  <h3>Observaciones</h3><div style="border:1px solid var(--line);height:90px;border-radius:8px"></div>
+  <p class="hint">Los datos se tratarán de forma confidencial y solo con fines educativos. ${REF}</p></div>`};
+ $('#idv').innerHTML=`<div class="panel"><p style="margin-top:0">Genera la escala en papel para que la rellenen docentes o familias. Luego pasas las puntuaciones a «Rellenar escala» y la app compara las dos fuentes.</p>
+ <div class="row2"><label class="f"><span>Etapa</span><select id="pe"><option value="pri">Educación Primaria</option><option value="inf">Educación Infantil</option></select></label>
+ <label class="f"><span>Versión</span><select id="pi"><option value="docente">Docentes</option><option value="familia">Familias</option></select></label></div>
+ <div class="acts"><button class="btn y" id="pp">Imprimir o guardar en PDF</button></div></div><div id="prt"></div>`;
+ $('#pe').onchange=e=>{et=e.target.value;draw()};$('#pi').onchange=e=>{inf=e.target.value;draw()};$('#pp').onclick=()=>printEl($('#prt'));draw()}
+function idList(){const names=[...new Set(S.ident.map(x=>x.alum))];
+ $('#idv').innerHTML=names.length?`<div class="hist">${names.map(n=>{const a=S.ident.filter(x=>x.alum===n);return `<div class="hi-row"><div><b>${esc(n)}</b><br><small>${esc(cursoTxt(a[0].curso))} · ${a.filter(x=>x.inf==='docente').length} docente(s) · ${a.filter(x=>x.inf==='familia').length} familia</small></div><button class="btn g sm" data-pf="${esc(n)}">Ver perfil</button><button class="btn g sm" data-addf="${esc(n)}">Añadir otra escala</button><button class="btn g sm" data-dn="${esc(n)}">Borrar</button></div>`}).join('')}</div><div id="perf2"></div>`:'<div class="empty">Aún no hay escalas guardadas.</div>';
+ $('#idv').querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>perfil(b.dataset.pf,'#perf2'));
+ $('#idv').querySelectorAll('[data-addf]').forEach(b=>b.onclick=()=>{const a=S.ident.find(x=>x.alum===b.dataset.addf);IDN=blankI();IDN.alum=a.alum;IDN.curso=a.curso;IDN.inf=S.ident.some(x=>x.alum===a.alum&&x.inf==='familia')?'docente':'familia';IDN.quien='';idTab='a';vIdent()});
+ $('#idv').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>confirmBox('¿Borrar todas las escalas de '+b.dataset.dn+'?',()=>{S.ident=S.ident.filter(x=>x.alum!==b.dataset.dn);save();vIdent()}))}
+function printEl(el){const path=[];let n=el.parentElement;while(n&&n.id!=='main'){path.push(n);n=n.parentElement}
+ el.classList.add('printme');path.forEach(x=>x.classList.add('printpath'));document.body.classList.add('only');
+ const done=()=>{document.body.classList.remove('only');el.classList.remove('printme');path.forEach(x=>x.classList.remove('printpath'));removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ try{window.print()}catch(e){toast('Para imprimir, abre Recreo desde su dirección publicada');done()}}
 
 /* ---------- instalar (PWA) ---------- */
 let deferred=null;
