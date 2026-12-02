@@ -309,20 +309,9 @@ Añade una traducción a: {trad}` },
 { id:'emociones', cat:'convivencia', t:'Sesión de educación emocional', d:'Actividad para identificar, expresar y regular emociones.', man:45, ia:8, c:'c',
   f:['emo|Emoción o habilidad|text||La frustración'],
   p:`Diseña una sesión de educación emocional para {curso} sobre «{emo}»: cuento o situación de partida, actividad vivencial, estrategias de regulación adecuadas a la edad, rincón o recurso para el aula y cómo implicar a las familias.` },
-{ id:'conflicto', cat:'convivencia', t:'Plan ante un conflicto de aula', d:'Intervención educativa y restaurativa ante un conflicto.', man:40, ia:8, c:'c',
-  f:['conf|Describe el conflicto (sin nombres)|area||Un grupo excluye a una compañera en los juegos'],
-  p:`En {curso} hay este conflicto: {conf}
-Propón una intervención educativa con enfoque restaurativo: cómo hablar con cada parte, preguntas restaurativas, actividad con el grupo, medidas de protección si hacen falta, comunicación a familias y seguimiento. Indica cuándo habría que activar el protocolo del centro o derivar a orientación o jefatura de estudios.` },
 { id:'normas', cat:'convivencia', t:'Normas de aula consensuadas', d:'Proceso para crear normas con el grupo y un sistema de refuerzo positivo.', man:40, ia:6, c:'c',
   f:[],
   p:`Diseña el proceso para elaborar normas de aula consensuadas con el grupo de {curso}: asamblea, redacción en positivo, cartel visual, responsabilidades del alumnado y un sistema de refuerzo positivo grupal que no compare ni etiquete.` },
-{ id:'patio', cat:'convivencia', t:'Patio inclusivo', d:'Propuesta de juegos y organización del recreo.', man:60, ia:10, c:'',
-  f:['prob|Qué pasa ahora en el patio|area||El fútbol ocupa todo el espacio y hay niños que se quedan solos','rec|Espacios y materiales|text||Pista, arenero, porche'],
-  p:`Propón un plan de patio inclusivo para un CEIP.
-Situación actual: {prob}
-Espacios y materiales: {rec}
-Incluye: zonas de juego, rotaciones por días, juegos cooperativos y tradicionales, alumnado ayudante o patrulla de patio, cómo atender a quien se queda solo y cómo evaluar si funciona.` },
-
 /* ---------------- DOCUMENTOS Y GESTIÓN ---------------- */
 { id:'acta', cat:'gestion', t:'Acta de reunión', d:'Acta formal a partir de tus notas.', man:40, ia:6, c:'',
   f:['org|Órgano o reunión|sel|Equipo docente;Equipo de ciclo;Claustro;Consejo escolar;CCP;Reunión con familias;Coordinación con el EOA|','notas|Notas de la reunión (sin datos sensibles)|area||Pega aquí tus notas'],
