@@ -184,7 +184,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='recreo.v1';
 let S={profile:{},favs:[],history:[],custom:[],comp:[],ident:[],obs:[],dict:[],keepDict:false,theme:''};
 try{const r=localStorage.getItem(KEY)||localStorage.getItem('atajo.v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];if(!S.keepExNames&&S.exams)c.exams=S.exams.map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:''}))}));localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const fmt=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)};
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
@@ -220,13 +220,14 @@ rocket:'<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 15l-3-3c1-4 5-9 12-9 0 7-5 
 eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'};
 const ico=(k,s=20,fill='none')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||''}</svg>`;
 const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1}];
+const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Plantilla de respuestas, corrección automática del test, notas sobre 10, preguntas que más han costado y ayuda de la IA con el alumnado anonimizado.',man:180,ia:30,link:'#corregir',tool:1}];
 const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
@@ -236,13 +237,13 @@ function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;
 $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark';save();applyTheme()};
 
 /* ---------- navegación ---------- */
-const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['compactar','Compactación AACC','rocket'],['observacion','Observación en el aula','eye'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
+const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['compactar','Compactación AACC','rocket'],['observacion','Observación en el aula','eye'],['corregir','Corregir exámenes','check'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
 let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
  $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
- ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs}[v]||vHome)();
+ ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam}[v]||vHome)();
  scrollTo(0,0)}
 addEventListener('hashchange',nav);
 $('#menuBtn').onclick=()=>$('#side').classList.add('open');
@@ -846,6 +847,244 @@ function obPrompt(title,body,man,ia){const t={id:'obs-'+title,cat:'evaluar',t:ti
  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}`);
  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'evaluar',date:new Date().toISOString(),saved:man-ia,ctx:'Observación en el aula',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
+
+/* ---------- CORREGIR EXÁMENES ---------- */
+const QTIPOS=[['test','Tipo test'],['corta','Respuesta corta'],['desarrollo','Desarrollo o problema']];
+const QT=t=>(QTIPOS.find(x=>x[0]===t)||QTIPOS[0])[1];
+const NIVELES=[[9,'Sobresaliente'],[7,'Notable'],[6,'Bien'],[5,'Suficiente'],[0,'Insuficiente']];
+const nivelDe=n=>(NIVELES.find(x=>n>=x[0])||NIVELES[4])[1];
+const PENAS=[['0','No restar por error'],['0.25','Restar 1/4 del valor'],['0.33','Restar 1/3 del valor'],['0.5','Restar 1/2 del valor']];
+let EX=null,exTab='a',exIA='';
+const exCode=i=>'Alumno '+String(i+1).padStart(2,'0');
+const exHoy=()=>new Date().toISOString().slice(0,10);
+const blankE=()=>({id:'e'+Date.now(),titulo:'',curso:(S.profile.cursos||[])[0]||'',area:(S.profile.areas||[])[0]||'',fecha:exHoy(),pen:'0',crit:'',preg:[{tipo:'test',enun:'',clave:'',pts:1}],alum:[]});
+const exNum=v=>{if(v===undefined||v===null)return null;const s=String(v).trim().replace(',','.');if(s===''||isNaN(+s))return null;return +s};
+const exNorm=s=>fold(String(s||'')).toUpperCase().replace(/\s+/g,' ').trim();
+const exNom=a=>a.real||a.code;
+function exOk(q,resp){const r=exNorm(resp);if(!r||!String(q.clave||'').trim())return null;return String(q.clave).split('/').map(exNorm).filter(Boolean).includes(r)}
+function exPts(e,a,i){const q=e.preg[i],pts=+q.pts||0,man=exNum((a.p||[])[i]);
+ if(man!==null)return Math.max(Math.min(man,pts),q.tipo==='test'?-pts:0);
+ if(q.tipo==='desarrollo')return null;
+ const r=(a.r||[])[i];if(!exNorm(r))return q.tipo==='test'?0:null;
+ const ok=exOk(q,r);if(ok===null)return null;
+ return ok?pts:(q.tipo==='test'?-(+e.pen||0)*pts:0)}
+function exRes(e,a){let t=0,pend=0;const by=e.preg.map((q,i)=>{const v=exPts(e,a,i);if(v===null)pend++;else t+=v;return v});
+ const max=e.preg.reduce((s,q)=>s+(+q.pts||0),0);t=Math.max(0,Math.round(t*100)/100);
+ const nota=max?Math.round(t/max*1000)/100:0;return{by,t,max,nota,pend}}
+function exItems(e){return e.preg.map((q,i)=>{const pts=+q.pts||0;let sum=0,n=0;const opc={};
+ for(const a of e.alum){const v=exPts(e,a,i);if(v!==null){sum+=Math.max(v,0);n++}if(q.tipo==='test'){const r=exNorm((a.r||[])[i]);if(r&&exOk(q,r)===false)opc[r]=(opc[r]||0)+1}}
+ return{i,q,pct:n&&pts?Math.round(sum/(n*pts)*100):null,n,opc}})}
+const exLimpio=s=>String(s||'').replace(/[{}]/g,'');
+function exAnon(text,e){let out=String(text||'');
+ const nombres=[];for(const a of e.alum){if(!a.real)continue;nombres.push([a.real,a.code]);
+  a.real.split(/\s+/).filter(x=>x.length>2&&!/^(de|del|la|las|los|y)$/i.test(x)).forEach(p=>nombres.push([p,a.code]))}
+ nombres.sort((x,y)=>y[0].length-x[0].length);for(const[n,c]of nombres)out=out.replace(nameRe(n),c);
+ return anonymize(out).out}
+function exRestore(text,e){let out=String(text||'');
+ for(const a of e.alum.slice().sort((x,y)=>y.code.length-x.code.length))if(a.real)out=out.replace(new RegExp(reEsc(a.code)+'(?!\\d)','g'),a.real);
+ return restore(out)}
+function exSave(quiet){if(!S.exams)S.exams=[];const c=JSON.parse(JSON.stringify(EX));const i=S.exams.findIndex(x=>x.id===c.id);if(i>=0)S.exams[i]=c;else S.exams.push(c);save();if(!quiet)toast('Examen guardado en este dispositivo')}
+
+function vExam(){if(!S.exams)S.exams=[];if(!EX)EX=blankE();
+ const tabs=[['a','1 · El examen'],['b','2 · Alumnado y respuestas'],['c','3 · Resultados'],['d','4 · Ayuda de la IA'],['g','Guardados ('+S.exams.length+')']];
+ $('#main').innerHTML=`<p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Corregir exámenes</h1><p class="lead">Escribe la plantilla de respuestas una vez y la app corrige sola las preguntas tipo test. Las preguntas abiertas las puntúas tú o con ayuda de la IA, que solo verá códigos (Alumno 01, Alumno 02…), nunca nombres.</p>
+ <div class="tabs">${tabs.map(([k,n])=>`<button class="chip ${exTab===k?'on':''}" data-et="${k}">${n}</button>`).join('')}</div><div id="exv"></div>`;
+ $('#main').querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>{if(exTab!=='g'&&(EX.titulo||EX.alum.length))exSave(true);exTab=b.dataset.et;vExam()});
+ ({a:exA,b:exB,c:exC,d:exD,g:exG}[exTab]||exA)()}
+
+function exA(){const e=EX,cursos=S.profile.cursos&&S.profile.cursos.length?S.profile.cursos:CURSOS,areas=(S.profile.areas&&S.profile.areas.length?S.profile.areas:AREAS_PRI.concat(AREAS_INF));
+ const opt=(list,v)=>list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+ $('#exv').innerHTML=`<div class="panel"><h2 style="margin-top:0;font-size:18px">Datos del examen</h2><div class="row2">
+ <label class="f"><span>Título</span><input data-e="titulo" value="${esc(e.titulo)}" placeholder="Ej.: Control de fracciones"></label>
+ <label class="f"><span>Fecha</span><input type="date" data-e="fecha" value="${esc(e.fecha)}"></label>
+ <label class="f"><span>Curso</span><select data-e="curso">${cursos.map(x=>`<option value="${esc(x)}" ${x===e.curso?'selected':''}>${esc(cursoTxt(x))}</option>`).join('')}</select></label>
+ <label class="f"><span>Área</span><select data-e="area">${opt(areas,e.area)}</select></label>
+ <label class="f"><span>Preguntas tipo test mal contestadas</span><select data-e="pen">${PENAS.map(([v,n])=>`<option value="${v}" ${v===String(e.pen)?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <label class="f"><span>Criterios de evaluación que mide (opcional, ayuda a la IA)</span><textarea data-e="crit" rows="2" placeholder="Ej.: 2.1 Resuelve problemas con fracciones…">${esc(e.crit)}</textarea></label></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Preguntas y plantilla de respuestas</h2>
+ <p class="hint" style="font-size:15px;margin-top:0">En las de test escribe la letra correcta (A, B, C…). Si vale más de una respuesta, sepáralas con «/»: <b>B/C</b> o <b>5/cinco</b>. En las abiertas escribe la respuesta esperada o los criterios de corrección.</p>
+ <label class="f"><span>Atajo: clave del test de una vez (las letras seguidas, en orden)</span><div style="display:flex;gap:8px"><input id="exKey" placeholder="Ej.: ABDCA BBCAD" style="flex:1"><button type="button" class="btn g sm" id="exKeyB">Crear preguntas</button></div></label>
+ <div class="oscroll"><table class="og"><thead><tr><th>Nº</th><th>Tipo</th><th>Enunciado (breve)</th><th>Respuesta correcta o criterios</th><th>Puntos</th><th></th></tr></thead><tbody>
+ ${e.preg.map((q,i)=>`<tr><td class="c"><b>P${i+1}</b></td><td><select data-q="tipo" data-i="${i}" style="min-height:40px">${QTIPOS.map(([v,n])=>`<option value="${v}" ${v===q.tipo?'selected':''}>${n}</option>`).join('')}</select></td>
+  <td><input data-q="enun" data-i="${i}" value="${esc(q.enun)}" placeholder="Opcional"></td>
+  <td>${q.tipo==='desarrollo'?`<textarea data-q="clave" data-i="${i}" rows="2" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px">${esc(q.clave)}</textarea>`:`<input data-q="clave" data-i="${i}" value="${esc(q.clave)}" placeholder="${q.tipo==='test'?'B':'Respuesta esperada'}">`}</td>
+  <td><input type="number" step="0.25" min="0" inputmode="decimal" data-q="pts" data-i="${i}" value="${esc(q.pts)}" style="width:76px"></td>
+  <td><button type="button" class="btn g sm" data-qx="${i}" aria-label="Quitar P${i+1}">×</button></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="acts"><button type="button" class="btn g sm" data-add="test">+ Pregunta tipo test</button><button type="button" class="btn g sm" data-add="corta">+ Respuesta corta</button><button type="button" class="btn g sm" data-add="desarrollo">+ Desarrollo o problema</button></div>
+ <p class="hint" style="font-size:15px" id="exTot"></p>
+ <div class="acts"><button class="btn y" id="exSv">Guardar</button><button class="btn" id="exNx">Siguiente: alumnado →</button><button class="btn g" id="exNew">Empezar otro examen</button></div></div>`;
+ if(!e.curso)e.curso=$('#exv [data-e=curso]').value;if(!e.area)e.area=$('#exv [data-e=area]').value;
+ const tot=()=>{$('#exTot').textContent=`${e.preg.length} preguntas · ${e.preg.reduce((s,q)=>s+(+q.pts||0),0)} puntos en total (la nota se pasa a 10 automáticamente).`};tot();
+ $('#exv').querySelectorAll('[data-e]').forEach(el=>el.oninput=el.onchange=()=>{e[el.dataset.e]=el.value});
+ $('#exv').querySelectorAll('[data-q]').forEach(el=>{el.oninput=()=>{const q=e.preg[+el.dataset.i];q[el.dataset.q]=el.dataset.q==='pts'?el.value:el.value;tot()};if(el.dataset.q==='tipo')el.onchange=()=>{e.preg[+el.dataset.i].tipo=el.value;exA()}});
+ $('#exv').querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qx;e.preg.splice(i,1);e.alum.forEach(a=>{(a.r||[]).splice(i,1);(a.p||[]).splice(i,1)});if(!e.preg.length)e.preg.push({tipo:'test',enun:'',clave:'',pts:1});exA()});
+ $('#exv').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const last=e.preg[e.preg.length-1];e.preg.push({tipo:b.dataset.add,enun:'',clave:'',pts:b.dataset.add==='desarrollo'?2:(last?last.pts:1)});exA()});
+ $('#exKeyB').onclick=()=>{const ls=$('#exKey').value.toUpperCase().replace(/[^A-ZÑ]/g,'').split('');if(!ls.length){toast('Escribe las letras de la clave');return}
+  const vacio=e.preg.length===1&&!e.preg[0].clave&&!e.preg[0].enun;if(vacio)e.preg=[];const pts=e.preg.length?+e.preg[e.preg.length-1].pts||1:1;
+  ls.forEach(l=>e.preg.push({tipo:'test',enun:'',clave:l,pts}));exA();toast(ls.length+' preguntas tipo test creadas')};
+ $('#exSv').onclick=()=>exSave();
+ $('#exNx').onclick=()=>{exSave(true);exTab='b';vExam()};
+ $('#exNew').onclick=()=>confirmBox('¿Empezar un examen nuevo? El actual se queda en «Guardados».',()=>{if(EX.titulo||EX.alum.length)exSave(true);EX=blankE();exTab='a';vExam()})}
+
+function exB(){const e=EX;
+ $('#exv').innerHTML=`<p class="warn"><b>Privacidad.</b> Puedes escribir los nombres reales: se quedan en este dispositivo y la app los cambia por un código (Alumno 01, Alumno 02…) antes de preparar cualquier prompt. Si vas a fotografiar exámenes para la IA, tapa el nombre y escribe el código arriba (puedes imprimir la lista de códigos).</p>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Lista del alumnado</h2>
+ <label class="f"><span>Un nombre, iniciales o número de lista por línea</span><textarea id="exNames" rows="6" placeholder="Lucía Pérez\nMarcos Gil\n…">${esc(e.alum.map(a=>a.real||'').join('\n'))}</textarea></label>
+ <label class="opt"><input type="checkbox" id="exKeep" ${S.keepExNames?'checked':''}> Recordar los nombres en este dispositivo (solo si es tu equipo personal). Si no lo marcas, al cerrar Recreo se conservan los códigos y las notas, pero no los nombres.</label>
+ <div class="acts"><button class="btn y" id="exMk">Crear o actualizar la lista</button>${e.alum.length?'<button class="btn g" id="exCodes">Imprimir lista de códigos</button>':''}</div></div>
+ ${e.alum.length?`<div class="panel"><h2 style="margin-top:0;font-size:18px">Respuestas</h2>
+ <p class="hint" style="font-size:15px;margin-top:0">Test: escribe la letra que marcó (se pone en verde si acierta y en rojo si falla). Respuesta corta: escribe lo que contestó, o directamente los puntos en la columna «pts». Desarrollo: escribe los puntos que le das. Vacío = pendiente.</p>
+ <div class="oscroll"><table class="og"><thead><tr><th>Alumno/a</th>${e.preg.map((q,i)=>`<th class="v" title="${esc(QT(q.tipo))}${q.enun?': '+esc(q.enun):''}">P${i+1}<br><small>${q.tipo==='test'?esc(q.clave||'?'):QT(q.tipo).split(' ')[0]} · ${esc(q.pts)} p</small></th>`).join('')}<th>Nota</th></tr></thead><tbody>
+ ${e.alum.map((a,ai)=>`<tr><td><b>${esc(exNom(a))}</b><br><small>${esc(a.code)}</small></td>${e.preg.map((q,i)=>exCell(e,a,ai,q,i)).join('')}<td class="c"><b data-nt="${ai}"></b></td></tr>
+  <tr><td colspan="${e.preg.length+2}"><details ${a.txt?'open':''}><summary style="cursor:pointer;font-size:14px">Respuestas abiertas transcritas de ${esc(exNom(a))} (opcional, para que la IA ayude a corregir)</summary><textarea data-tx="${ai}" rows="3" style="width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px" placeholder="P3: … / P4: …">${esc(a.txt||'')}</textarea></details></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="acts"><button class="btn y" id="exSv">Guardar</button><button class="btn" id="exNx">Ver resultados →</button></div></div>`:''}`;
+ $('#exKeep').onchange=ev=>{S.keepExNames=ev.target.checked;save();toast(S.keepExNames?'Los nombres se guardarán en este dispositivo':'Los nombres se borrarán al cerrar')};
+ $('#exMk').onclick=()=>{const ls=$('#exNames').value.split('\n').map(x=>x.trim()).filter(Boolean);const old=e.alum;
+  e.alum=ls.map((n,i)=>{const prev=old.find(a=>a.real&&fold(a.real).toLowerCase()===fold(n).toLowerCase())||(!old[i]||old[i].real?null:old[i]);return Object.assign({r:[],p:[],txt:''},prev||{},{real:n})});
+  e.alum.forEach((a,i)=>a.code=exCode(i));exSave(true);exB();toast(e.alum.length+' alumnos/as en la lista')};
+ if(!e.alum.length)return;
+ const nota=ai=>{const r=exRes(e,e.alum[ai]);const el=$(`#exv [data-nt="${ai}"]`);if(el)el.textContent=(r.nota.toFixed(2).replace('.',','))+(r.pend?' *':'')};
+ e.alum.forEach((a,ai)=>nota(ai));
+ $('#exv').querySelectorAll('[data-ar]').forEach(el=>el.oninput=()=>{const a=e.alum[+el.dataset.a],i=+el.dataset.ar;a.r=a.r||[];a.r[i]=el.value;
+  const ok=exOk(e.preg[i],el.value);el.style.background=ok===true?'light-dark(#dcf3e2,#173d22)':ok===false?'light-dark(#fde0e3,#4a1820)':'';nota(+el.dataset.a)});
+ $('#exv').querySelectorAll('[data-ap]').forEach(el=>el.oninput=()=>{const a=e.alum[+el.dataset.a];a.p=a.p||[];a.p[+el.dataset.ap]=el.value;nota(+el.dataset.a)});
+ $('#exv').querySelectorAll('[data-tx]').forEach(el=>el.oninput=()=>{e.alum[+el.dataset.tx].txt=el.value});
+ $('#exv').querySelectorAll('[data-ar]').forEach(el=>el.oninput());
+ $('#exSv').onclick=()=>exSave();$('#exNx').onclick=()=>{exSave(true);exTab='c';vExam()};
+ $('#exCodes').onclick=()=>{const box=document.createElement('div');box.className='panel osheet';box.innerHTML=`<h2>${esc(e.titulo||'Examen')} · lista de códigos</h2><p class="hint">Uso interno del docente. No compartir.</p><table class="og"><thead><tr><th>Código</th><th>Alumno/a</th></tr></thead><tbody>${e.alum.map(a=>`<tr><td>${esc(a.code)}</td><td>${esc(a.real||'')}</td></tr>`).join('')}</tbody></table>`;$('#exv').appendChild(box);addEventListener('afterprint',()=>box.remove(),{once:true});printEl(box)}}
+function exCell(e,a,ai,q,i){const r=(a.r||[])[i]??'',p=(a.p||[])[i]??'';
+ if(q.tipo==='test')return `<td class="c"><input data-ar="${i}" data-a="${ai}" value="${esc(r)}" maxlength="6" aria-label="${esc(a.code)} P${i+1}" style="width:54px;text-align:center;text-transform:uppercase">${p!==''?`<br><small title="Puntos cargados desde la IA">${esc(p)} p</small>`:''}</td>`;
+ if(q.tipo==='corta')return `<td class="c"><input data-ar="${i}" data-a="${ai}" value="${esc(r)}" aria-label="${esc(a.code)} P${i+1} respuesta" style="width:110px"><br><input type="number" step="0.25" min="0" max="${esc(q.pts)}" inputmode="decimal" data-ap="${i}" data-a="${ai}" value="${esc(p)}" placeholder="pts" aria-label="${esc(a.code)} P${i+1} puntos" style="width:70px;margin-top:4px;text-align:center"></td>`;
+ return `<td class="c"><input type="number" step="0.25" min="0" max="${esc(q.pts)}" inputmode="decimal" data-ap="${i}" data-a="${ai}" value="${esc(p)}" placeholder="pts" aria-label="${esc(a.code)} P${i+1} puntos" style="width:70px;text-align:center"></td>`}
+
+function exStats(e){const rs=e.alum.map(a=>exRes(e,a));const notas=rs.map(r=>r.nota);const n=notas.length;
+ const media=n?Math.round(notas.reduce((s,x)=>s+x,0)/n*100)/100:0;const apr=notas.filter(x=>x>=5).length;
+ const dist=NIVELES.slice().reverse().map(([m,l])=>[l,rs.filter(r=>nivelDe(r.nota)===l).length]);
+ return{rs,n,media,apr,max:n?Math.max(...notas):0,min:n?Math.min(...notas):0,dist,pend:rs.reduce((s,r)=>s+r.pend,0)}}
+const n2=x=>(Math.round(x*100)/100).toString().replace('.',',');
+function exC(){const e=EX;if(!e.alum.length){$('#exv').innerHTML='<div class="panel"><p style="margin:0">Primero añade el alumnado y sus respuestas en la pestaña 2.</p></div>';return}
+ const st=exStats(e),it=exItems(e);
+ $('#exv').innerHTML=`<div class="panel osheet" id="exSheet"><h2 style="margin-top:0">${esc(e.titulo||'Examen')} · ${esc(cursoTxt(e.curso))} · ${esc(e.area)} · ${esc(e.fecha)}</h2>
+ <p style="font-size:15px">Media del grupo: <b>${n2(st.media)}</b> · Aprueban: <b>${st.apr} de ${st.n}</b> (${st.n?Math.round(st.apr/st.n*100):0} %) · Nota más alta: ${n2(st.max)} · más baja: ${n2(st.min)}${st.pend?` · <b>${st.pend} respuestas pendientes de puntuar</b> (marcadas con *)`:''}</p>
+ <p style="font-size:15px">${st.dist.map(([l,c])=>`${l}: <b>${c}</b>`).join(' · ')}</p>
+ <div class="oscroll"><table class="og"><thead><tr><th>Alumno/a</th>${e.preg.map((q,i)=>`<th class="c">P${i+1}<br><small>${esc(q.pts)} p</small></th>`).join('')}<th>Puntos</th><th>Nota /10</th><th>Calificación</th></tr></thead><tbody>
+ ${e.alum.map((a,ai)=>{const r=st.rs[ai];return `<tr><td><b>${esc(exNom(a))}</b></td>${r.by.map(v=>`<td class="c">${v===null?'*':n2(v)}</td>`).join('')}<td class="c">${n2(r.t)} / ${n2(r.max)}</td><td class="c"><b>${n2(r.nota)}</b></td><td>${nivelDe(r.nota)}</td></tr>`}).join('')}
+ </tbody></table></div>
+ <h3>Qué preguntas han costado más</h3>
+ <div>${it.map(x=>{const p=x.pct;const col=p===null?'var(--line)':p<50?'#d64550':p<70?'#e0a21a':'#2e9d4f';return `<div style="display:flex;gap:10px;align-items:center;margin:6px 0;font-size:14px"><span style="width:44px"><b>P${x.i+1}</b></span><span style="flex:1;background:var(--soft);border-radius:8px;height:22px;position:relative;overflow:hidden"><span style="position:absolute;inset:0 auto 0 0;width:${p||0}%;background:${col}"></span></span><span style="width:170px">${p===null?'sin datos':p+' % de acierto'}${p!==null&&p<50?' · <b>a repasar</b>':''}</span></div>${Object.keys(x.opc).length?`<div style="margin:-2px 0 8px 54px;font-size:13px;color:var(--mut)">Respuestas erróneas más elegidas: ${Object.entries(x.opc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} (${v})`).join(', ')}</div>`:''}`}).join('')}</div>
+ <p class="hint">Calificación según la nota sobre 10: Insuficiente (menos de 5), Suficiente (5), Bien (6), Notable (7–8) y Sobresaliente (9–10). Es una ayuda para el registro: la calificación final se decide con todos los instrumentos de evaluación.</p></div>
+ <div class="acts"><button class="btn y" id="exPr">Imprimir o guardar en PDF</button><button class="btn g" id="exCsv">Descargar para Excel (.csv)</button><button class="btn g" id="exCp">Copiar como texto</button><button class="btn" id="exGoIA">Pedir ayuda a la IA →</button></div>`;
+ $('#exPr').onclick=()=>printEl($('#exSheet'));
+ const rows=()=>{const h=['Alumno/a','Código',...e.preg.map((q,i)=>'P'+(i+1)),'Puntos','Máximo','Nota /10','Calificación'];return [h].concat(e.alum.map((a,ai)=>{const r=st.rs[ai];return [exNom(a),a.code,...r.by.map(v=>v===null?'':n2(v)),n2(r.t),n2(r.max),n2(r.nota),nivelDe(r.nota)]}))};
+ $('#exCsv').onclick=()=>download('notas_'+(e.titulo||'examen').replace(/\W+/g,'_')+'.csv','﻿'+rows().map(r=>r.map(c=>/[;"\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':c).join(';')).join('\r\n'),'text/csv');
+ $('#exCp').onclick=async()=>{if(await copy(rows().map(r=>r.join('\t')).join('\n')))toast('Copiado: se puede pegar en Excel o en un documento')};
+ $('#exGoIA').onclick=()=>{exTab='d';vExam()}}
+
+function exPregTxt(e,tipos,solucion){return e.preg.map((q,i)=>({q,i})).filter(x=>tipos.includes(x.q.tipo)).map(({q,i})=>`P${i+1} (${QT(q.tipo).toLowerCase()}, ${q.pts} ${+q.pts===1?'punto':'puntos'})${q.enun?': '+exLimpio(q.enun):''}${solucion&&q.clave?`\n   ${q.tipo==='test'?'Respuesta correcta':'Respuesta esperada o criterios'}: ${exLimpio(q.clave)}`:''}`).join('\n')}
+function exCab(e){return `Examen: «${exLimpio(e.titulo)||'examen'}»${e.area?' de '+e.area:''}${e.curso?' para '+cursoTxt(e.curso):''}.${e.crit?`\nCriterios de evaluación que mide: ${exLimpio(e.crit)}`:''}
+El alumnado aparece solo con un código (Alumno 01, Alumno 02…). Mantén esos códigos exactamente así y no inventes nombres.`}
+const exBloque=cols=>`Termina SIEMPRE con este bloque, sin nada después, para pegarlo en la app (una línea por alumno o alumna, separado por punto y coma, con punto decimal; si una respuesta no se puede valorar escribe «revisar»):
+PUNTOS
+Código;${cols.join(';')}
+Alumno 01;…`;
+function exPrompt(kind){const e=EX;let body='',t='',man=0,ia=0;
+ const abiertas=e.preg.map((q,i)=>({q,i})).filter(x=>x.q.tipo!=='test');
+ if(kind==='abiertas'){const con=e.alum.filter(a=>(a.txt||'').trim());
+  if(!abiertas.length){toast('Este examen no tiene preguntas abiertas');return}
+  if(!con.length){toast('Transcribe primero alguna respuesta abierta en la pestaña 2');return}
+  t='Corregir preguntas abiertas';man=90;ia=20;
+  body=`Ayúdame a corregir las preguntas abiertas de un examen.
+${exCab(e)}
+
+PREGUNTAS, CRITERIOS Y PUNTUACIÓN
+${exPregTxt(e,['corta','desarrollo'],true)}
+
+RESPUESTAS DEL ALUMNADO
+${con.map(a=>`— ${a.code}\n${exLimpio(exAnon(a.txt,e))}`).join('\n\n')}
+
+QUÉ NECESITO
+1. Una tabla por alumno o alumna con: pregunta, puntuación propuesta (puedes usar cuartos o medios puntos), justificación breve según los criterios y un consejo de mejora en lenguaje para el alumnado.
+2. Los errores o ideas erróneas que se repiten en el grupo.
+3. Señala las respuestas dudosas para que las revise yo: la puntuación final la decido yo.
+${exBloque(abiertas.map(x=>'P'+(x.i+1)))}`}
+ else if(kind==='fotos'){t='Corregir a partir de fotos';man=120;ia=30;
+  body=`Te adjunto las fotos de los exámenes de mi grupo. En cada examen el nombre está tapado y arriba aparece escrito un código (Alumno 01, Alumno 02…).
+${exCab(e)}
+
+PLANTILLA DE CORRECCIÓN
+${exPregTxt(e,['test','corta','desarrollo'],true)}${+e.pen?`\nEn las preguntas tipo test, cada respuesta incorrecta resta ${PENAS.find(x=>x[0]===String(e.pen))[1].replace('Restar ','').replace(' del valor','')} de su valor; en blanco no resta.`:''}
+
+QUÉ NECESITO
+1. Para cada examen: el código, la respuesta que lees en cada pregunta, la puntuación propuesta y una justificación breve en las abiertas.
+2. Si no lees bien una respuesta, no la adivines: escribe «revisar».
+3. Un resumen de los errores más frecuentes del grupo.
+4. Si en alguna foto se ve un nombre o un dato personal, no lo copies en tu respuesta.
+${exBloque(e.preg.map((q,i)=>'P'+(i+1)))}`}
+ else if(kind==='feed'){t='Comentario de mejora para cada alumno';man=60;ia=10;const st=exStats(e);
+  body=`Redacta un comentario de mejora (feedforward) para cada alumno o alumna a partir de sus resultados.
+${exCab(e)}
+
+PREGUNTAS
+${exPregTxt(e,['test','corta','desarrollo'],false)}
+
+RESULTADOS (puntos obtenidos por pregunta, nota sobre 10)
+${e.alum.map((a,ai)=>{const r=st.rs[ai];return `${a.code}: ${r.by.map((v,i)=>`P${i+1} ${v===null?'pendiente':n2(v)}/${e.preg[i].pts}`).join(', ')} · nota ${n2(r.nota)} (${nivelDe(r.nota)})`}).join('\n')}
+
+Para cada código: 2 o 3 frases dirigidas al alumno o alumna (qué ha conseguido, qué le conviene mejorar y un siguiente paso concreto), con tono positivo y vocabulario adecuado a su edad, y una frase breve para la familia. No uses etiquetas ni compares con otros compañeros.`}
+ else{t='Errores frecuentes y plan de repaso';man=90;ia=15;const it=exItems(e),st=exStats(e);
+  body=`Analiza los resultados de este examen y propón un plan de repaso.
+${exCab(e)}
+
+RESULTADOS POR PREGUNTA (porcentaje de acierto del grupo)
+${it.map(x=>`P${x.i+1} (${QT(x.q.tipo).toLowerCase()})${x.q.enun?' «'+exLimpio(x.q.enun)+'»':''}${x.q.clave&&x.q.tipo!=='desarrollo'?' · correcta: '+exLimpio(x.q.clave):''}: ${x.pct===null?'sin datos':x.pct+' %'}${Object.keys(x.opc).length?' · erróneas más elegidas: '+Object.entries(x.opc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} (${v})`).join(', '):''}`).join('\n')}
+Media del grupo: ${n2(st.media)} · Aprueban ${st.apr} de ${st.n}.
+
+QUÉ NECESITO
+1. Qué saberes o procedimientos no están consolidados y qué ideas erróneas pueden explicar las respuestas incorrectas más elegidas.
+2. Un plan de repaso de 2 o 3 sesiones con actividades visuales y manipulativas, agrupamientos flexibles según lo que necesita cada grupo y medidas DUA.
+3. Una propuesta de ampliación para quienes ya lo dominan.
+4. Una mini-prueba de 5 preguntas para comprobar después del repaso, con su solución.`}
+ exModal(t,body,man,ia)}
+function exModal(title,body,man,ia){const txt=build({rol:'docente experto/a en evaluación formativa y corrección de pruebas',p:body},{_c:EX.curso},true,true);
+ modal(`<h2>${esc(title)}</h2><p class="lead" style="margin-bottom:12px"><b>${man} → ${ia} min</b> <span class="save">−${fmt(man-ia)}</span></p><p class="warn" style="margin-bottom:10px">Revisa el texto antes de enviarlo: los nombres de tu lista ya están cambiados por códigos, pero si ves algún dato personal, bórralo aquí mismo.</p><textarea class="out" id="outT">${esc(txt)}</textarea>
+ <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}<p class="hint">Cuando la IA conteste, copia su respuesta y pégala en «Pegar la respuesta de la IA», en esta misma pestaña.</p>`);
+ let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:'tool-corregir',title,cat:'feedback',date:new Date().toISOString(),saved:man-ia,ctx:'Corregir exámenes',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
+ $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
+function exImport(text){const e=EX;const ls=String(text).split(/\r?\n/);let cols=null,n=0,rev=0;
+ for(const raw of ls){const l=raw.replace(/^[\s|*`>-]+|[\s|*`]+$/g,'').trim();if(!l)continue;const parts=l.split(/\s*[;|\t]\s*/);
+  if(/^c[oó]digo$/i.test(fold(parts[0]))||/^codigo$/i.test(fold(parts[0]))){cols=parts.slice(1).map(x=>{const m=x.match(/P\s*(\d+)/i);return m?+m[1]-1:-1});continue}
+  const m=parts[0].match(/Alumno\s*0*(\d+)/i);if(!m||!cols)continue;const a=e.alum.find(x=>x.code===exCode(+m[1]-1));if(!a)continue;a.p=a.p||[];
+  cols.forEach((qi,k)=>{if(qi<0||qi>=e.preg.length)return;const v=exNum(parts[k+1]);if(v===null){if(/revisar/i.test(parts[k+1]||''))rev++;return}a.p[qi]=String(Math.max(0,Math.min(v,+e.preg[qi].pts||0)));n++})}
+ return{n,rev,ok:!!cols}}
+function exD(){const e=EX;const nab=e.preg.filter(q=>q.tipo!=='test').length,ntx=e.alum.filter(a=>(a.txt||'').trim()).length;
+ $('#exv').innerHTML=`<p class="warn">Todo lo que se prepara aquí sale con códigos (Alumno 01…) en lugar de nombres, y además pasa por el anonimizador de Recreo (DNI, teléfonos, correos, fechas, direcciones y nombres de tu diccionario). La IA propone; la nota la decides tú.</p>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Elige qué ayuda necesitas</h2><div class="hist">
+ <div class="hi-row"><div><b>Corregir las preguntas abiertas</b><br><small>Usa las respuestas transcritas en la pestaña 2 (${ntx} de ${e.alum.length} alumnos/as) y tus criterios. ${nab?'':'Este examen no tiene preguntas abiertas.'}</small></div><button class="btn y sm" data-pk="abiertas">Preparar prompt</button></div>
+ <div class="hi-row"><div><b>Corregir a partir de fotos</b><br><small>Para IA que admite imágenes (Copilot, Gemini, ChatGPT, Claude). Antes de hacer las fotos, tapa el nombre y escribe el código en cada examen.</small></div><button class="btn y sm" data-pk="fotos">Preparar prompt</button></div>
+ <div class="hi-row"><div><b>Comentario de mejora para cada alumno</b><br><small>Feedforward individual a partir de las puntuaciones, con una frase para la familia.</small></div><button class="btn y sm" data-pk="feed">Preparar prompt</button></div>
+ <div class="hi-row"><div><b>Errores frecuentes y plan de repaso</b><br><small>Solo datos del grupo, sin alumnado: qué ha fallado, por qué y cómo repasarlo.</small></div><button class="btn y sm" data-pk="errores">Preparar prompt</button></div>
+ </div></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Pegar la respuesta de la IA</h2>
+ <label class="f"><span>Pega aquí lo que te ha contestado la IA</span><textarea id="exIA" rows="8" placeholder="La respuesta con los códigos Alumno 01, Alumno 02…">${esc(exIA)}</textarea></label>
+ <div class="acts"><button class="btn y" id="exRs">Ver con los nombres de mi lista</button><button class="btn g" id="exIm">Cargar los puntos en la tabla</button></div>
+ <p class="hint">«Cargar los puntos» lee el bloque PUNTOS del final y rellena la tabla. Después revisa y ajusta en la pestaña 2.</p><div id="exOut"></div></div>`;
+ $('#exv').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>exPrompt(b.dataset.pk));
+ $('#exIA').oninput=ev=>{exIA=ev.target.value};
+ $('#exRs').onclick=()=>{if(!exIA.trim()){toast('Pega primero la respuesta de la IA');return}const txt=exRestore(exIA,e);
+  $('#exOut').innerHTML=`<div class="panel osheet" id="exRes" style="margin-top:12px"><h3 style="margin-top:0">${esc(e.titulo||'Examen')}</h3><div class="pv" style="max-height:none">${esc(txt)}</div></div><div class="acts"><button class="btn g" id="exRc">Copiar</button><button class="btn g" id="exRp">Imprimir o guardar en PDF</button></div><p class="hint">Los nombres solo se han puesto en tu pantalla: no se ha enviado nada.</p>`;
+  $('#exRc').onclick=async()=>{if(await copy(txt))toast('Copiado con los nombres')};$('#exRp').onclick=()=>printEl($('#exRes'))};
+ $('#exIm').onclick=()=>{if(!exIA.trim()){toast('Pega primero la respuesta de la IA');return}const r=exImport(exIA);
+  if(!r.ok){toast('No encuentro el bloque PUNTOS con la línea «Código;P1;…»');return}exSave(true);
+  toast(r.n+' puntuaciones cargadas'+(r.rev?' · '+r.rev+' para revisar':''));exTab='b';vExam()}}
+
+function exG(){const L=S.exams;
+ $('#exv').innerHTML=L.length?`<div class="hist">${L.slice().reverse().map(x=>{const st=exStats(x);return `<div class="hi-row"><div><b>${esc(x.titulo||'Examen sin título')}</b><br><small>${esc(cursoTxt(x.curso))} · ${esc(x.area)} · ${esc(x.fecha)} · ${x.preg.length} preguntas · ${x.alum.length} alumnos/as${x.alum.length?' · media '+n2(st.media):''}</small></div><button class="btn g sm" data-xo="${x.id}">Abrir</button><button class="btn g sm" data-xd="${x.id}">Usar con otro grupo</button><button class="btn g sm" data-xx="${x.id}">Borrar</button></div>`}).join('')}</div>`:'<p class="hint" style="font-size:15px">Aún no has guardado ningún examen.</p>';
+ const pick=id=>JSON.parse(JSON.stringify(S.exams.find(x=>x.id===id)));
+ $('#exv').querySelectorAll('[data-xo]').forEach(b=>b.onclick=()=>{EX=pick(b.dataset.xo);exTab='c';vExam()});
+ $('#exv').querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{EX=pick(b.dataset.xd);EX.id='e'+Date.now();EX.fecha=exHoy();EX.alum=[];exIA='';exTab='b';vExam();toast('Mismo examen y plantilla, sin alumnado')});
+ $('#exv').querySelectorAll('[data-xx]').forEach(b=>b.onclick=()=>confirmBox('¿Borrar este examen y sus notas?',()=>{S.exams=S.exams.filter(x=>x.id!==b.dataset.xx);if(EX&&EX.id===b.dataset.xx)EX=null;save();vExam()}))}
 
 function printEl(el){const path=[];let n=el.parentElement;while(n&&n.id!=='main'){path.push(n);n=n.parentElement}
  el.classList.add('printme');path.forEach(x=>x.classList.add('printpath'));document.body.classList.add('only');
