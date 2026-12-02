@@ -1,6 +1,6 @@
 # Recreo · la IA que te devuelve el recreo
 
-App web instalable (PWA) para el profesorado del CEIP: perfil docente, 50 plantillas de prompts en 9 categorías con el ahorro de tiempo, favoritos, historial, plantillas propias compartibles, detección de altas capacidades (escalas para docentes y familias en la línea de Tourón) y compactación curricular (hoja de Renzulli y Reis), corrección de exámenes (plantilla de respuestas, test autocorregido, notas sobre 10, análisis de preguntas y ayuda de la IA con el alumnado anonimizado), registro de observación en el aula (lista de control, anecdótico A-B-C y frecuencia, imprimible en PDF) y anonimizador local de .docx / .xlsx / .csv / .txt.
+App web instalable (PWA) para el profesorado del CEIP: perfil docente, 50 plantillas de prompts en 9 categorías con el ahorro de tiempo, favoritos, historial, plantillas propias compartibles, detección de altas capacidades (escalas para docentes y familias en la línea de Tourón) y compactación curricular (hoja de Renzulli y Reis), corrección de exámenes escaneados (la app tapa el nombre y pone un código; varios formatos de pregunta; versiones adaptadas; corrección directa con Gemini con la clave de cada docente o con cualquier IA copiando el prompt; notas sobre 10 y análisis de preguntas), registro de observación en el aula (lista de control, anecdótico A-B-C y frecuencia, imprimible en PDF) y anonimizador local de .docx / .xlsx / .csv / .txt.
 
 ## Publicar en GitHub Pages
 1. Crea un repositorio público (por ejemplo `RECREO`) y sube **todos** estos archivos a la raíz.
@@ -12,3 +12,7 @@ Todas están en `plantillas.js`, explicadas al principio del archivo. Tras cambi
 
 ## Privacidad
 Todo (perfil, historial, diccionario de nombres) se guarda solo en el navegador de cada docente. El anonimizador no envía nada a internet. El diccionario de nombres no se guarda salvo que se marque la casilla, y nunca se incluye en las copias de seguridad.
+
+
+## Librerías incluidas (carpeta `lib/`)
+Se cargan solo al usar «Corregir exámenes»: PDF.js 3.11 (Mozilla, licencia Apache 2.0) para leer los PDF escaneados y jsPDF 2.5 (licencia MIT) para crear el PDF anonimizado.
