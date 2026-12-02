@@ -148,6 +148,33 @@ Incluye: 3 tareas de profundización (más complejidad, no más cantidad), un pe
   f:['barr|Barreras o dificultades que observas|area||Les cuesta mantener la atención en explicaciones largas; varios no leen fluido'],
   p:`En mi aula de {curso} ({area}) observo estas barreras: {barr}
 Propón medidas DUA concretas y realistas, organizadas por los tres principios (implicación, representación, acción y expresión), con un ejemplo práctico de cada una aplicado a {area}, y señala cuáles puedo empezar mañana sin preparar material.` },
+{ id:'neaula', cat:'inclusion', t:'Evaluación de las necesidades de mi aula', d:'Autoevaluación del aula en dos bloques (organización y DUA) e informe con necesidades y respuesta. Modelo de Ana Murcia a partir del Informe NEAULA de A. Márquez.', man:90, ia:15, c:'ca',
+  f:['grupo|Cómo es el grupo (sin nombres)|area||22 alumnos, 3 con apoyo de PT, varios con castellano en aprendizaje, grupo muy hablador','bien|Lo que ya funciona bien en mi aula|area||Trabajo cooperativo en matemáticas, rincón de lectura, buen clima','mejorar|Lo que me gustaría mejorar|area||Tiempos de las tareas, ruido en las transiciones, pocos textos adaptados','docencia|Docencia compartida en el aula|sel|No tengo;Con PT;Con AL;Con PT y AL;Con otro docente del centro;Con docente de un programa (Prepara-T+, PROA+…)|','foco|Dimensión en la que centrarse|sel|Todas;Espacios y tiempos;Materiales;Organización y docencia compartida;Metodologías;Gestión de aula;Compromiso y motivación;Presentación de la información;Expresión del alumnado|'],
+  p:`Ayúdame a evaluar las necesidades de mi aula de {curso} ({area}) con el modelo «Evaluación de las necesidades del aula» de Ana Murcia Asensio, adaptación del Informe NEAULA de Antonio Márquez.
+Cómo es el grupo: {grupo}
+Lo que ya funciona bien: {bien}
+Lo que me gustaría mejorar: {mejorar}
+Docencia compartida: {docencia}
+Dimensión en la que centrarse: {foco}
+
+El modelo tiene dos bloques:
+BLOQUE 1 · Aspectos estructurales y organizativos
+- Espacios y tiempos: uso educativo de los espacios del centro (aula, pasillos, patio), distribución que facilita la interacción, el espacio como motivación, flexibilidad de tiempos para proyectos o sesiones con varios docentes, ajuste de los tiempos a los ritmos del alumnado y comodidad del alumnado con la distribución.
+- Materiales: manipulativo, versátil (reto para todo el alumnado), lúdico, sensorial, digital, que promueva el razonamiento y la creatividad; elección del material según intereses o capacidades; expresión del aprendizaje con distintos materiales.
+- Organización: docencia compartida (con quién y de qué tipo) y si ayuda a dar los distintos niveles de apoyo (modelo RTI).
+- Metodologías: cuáles se usan (ABP, cooperativo, APS…).
+- Gestión de aula: relaciones entre el alumnado, ambiente que favorece la participación, herramientas para gestionar el ruido y el movimiento, colaboración entre docentes dentro del aula.
+BLOQUE 2 · Aspectos curriculares y de Diseño Universal (DUA)
+- Compromiso y motivación: anticipar la tarea, posibilidad de elegir actividades y espacios, motivación, actividades multinivel, abiertas y multimodales.
+- Presentación de la información: contenidos como reto, conocimientos previos, varios canales, cantidad de información ajustada, recursos para que el alumnado ajuste cómo accede, contenidos significativos y cercanos, textos en lectura fácil o con apoyos visuales.
+- Expresión del alumnado: varios canales (escrito, oral, gestual, visual), momentos de expresión en grupo, recursos TIC, altas expectativas para todo el alumnado, ayudas para guiar la expresión (organizadores gráficos, guías de pasos, rutinas de pensamiento, listas de comprobación, control del tiempo), ambiente que acoge distintos formatos.
+
+Dame, en este orden:
+1. CUESTIONARIO DE AUTOEVALUACIÓN listo para imprimir, con las dimensiones de los dos bloques (o solo la elegida, si no es «Todas»), ítems en forma de pregunta adaptados a {curso} y a {area}, y una escala graduada en tabla: «Sí» · «Sí, aunque me gustaría mejorarlo» · «Depende del tipo de actividad / del área / del momento» · «No, y considero necesario mejorarlo». Al final de cada dimensión, un hueco para «¿Qué apoyo me vendría bien?».
+2. PRIMERA LECTURA a partir de lo que te he contado: qué dimensiones parecen fuertes y cuáles necesitan mejora. Avisa de que es una autoevaluación y de que conviene contrastarla con observación en el aula.
+3. INFORME FINAL en tabla con tres filas (aspectos estructurales y organizativos · aspectos curriculares y DUA · otros) y tres columnas: necesidades detectadas · apoyo que me vendría bien · respuesta planificada.
+4. TRES MEDIDAS que pueda empezar la semana que viene con los recursos habituales de un centro público, cada una con un indicador sencillo para comprobar si funciona.
+No inventes datos del alumnado que no te haya dado.` },
 { id:'visual', cat:'inclusion', t:'Agenda visual y anticipación', d:'Secuencia de pasos con apoyos visuales y guion de anticipación.', man:40, ia:6, c:'c',
   f:['sit|Situación o rutina|text||Ir al comedor / excursión al teatro','pasos|Nº de pasos aproximado|num||6'],
   p:`Elabora una agenda visual para alumnado con TEA o necesidad de anticipación en {curso} para la situación: {sit}.
