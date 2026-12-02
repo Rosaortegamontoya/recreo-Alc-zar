@@ -75,11 +75,6 @@ Pregunta guía: {pregunta}
 Duración: {sem} semanas
 Producto final: {prod}
 Incluye: fases (lanzamiento, investigación, elaboración, difusión), cronograma, roles del alumnado en equipos cooperativos, criterios de evaluación de cada área implicada, evidencias, difusión a las familias y una rúbrica del producto final.` },
-{ id:'rincones', cat:'programar', t:'Rincones y propuestas de Infantil', d:'Rincones o ambientes con materiales, consignas y observación.', man:90, ia:12, c:'c',
-  f:['tema|Centro de interés|text||El otoño','nr|Nº de rincones|num||5'],
-  p:`Diseña {nr} rincones de trabajo para {curso} de Educación Infantil alrededor de «{tema}».
-Para cada rincón: nombre, área o áreas de Infantil que trabaja, materiales (preferiblemente reciclados o de bajo coste), consigna sencilla para el alumnado, cómo se adapta a distintos ritmos y qué observar para evaluar (2 o 3 indicadores).` },
-
 /* ---------------- MATERIALES ---------------- */
 { id:'fichas3', cat:'materiales', t:'Ficha en tres niveles', d:'La misma ficha en versión apoyo, estándar y avanzada.', man:90, ia:12, c:'ca',
   f:['cont|Contenido|text||Fracciones equivalentes','tipo|Tipo de ejercicios|text||Completar, unir y un problema'],
