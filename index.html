@@ -902,15 +902,30 @@ function gemLimpio(txt){let t=String(txt).replace(/^- Centro: .*$/m,'- Centro: u
 const GEM_NOMBRES=new Set('Aaron Adam Adrian Agustin Aitana Alba Alberto Alejandra Alejandro Alex Alexandra Alicia Alma Alonso Alvaro Amaia Amalia Amanda Amelia Ana Andrea Andres Angel Angela Antonia Antonio Ariadna Ariana Arturo Aurora Beatriz Bel Belen Blanca Bruno Candela Carla Carlos Carlota Carmen Carolina Catalina Cayetana Celia Claudia Cristian Cristina Daniel Daniela Dario David Diana Diego Dylan Elena Elia Elisa Eloy Elsa Emilio Emma Enrique Eric Erik Esther Eva Fatima Federico Felipe Fernando Francisco Gabriel Gabriela Gael Gema Gloria Gonzalo Guillermo Hector Hugo Ian Ignacio Ines Irene Isaac Isabel Ismael Ivan Izan Jaime Javier Jesus Joel Jordi Jorge Jose Josefa Juan Juana Julia Julian Julio Lara Laura Leire Leo Leonardo Lidia Lola Lorena Lorenzo Lucas Lucia Luis Luisa Luna Malak Manuel Manuela Marc Marcos Maria Mariana Marina Mario Marta Martin Martina Mateo Matias Mia Miguel Miriam Mohamed Monica Nahia Natalia Nerea Nicolas Noa Noelia Nora Nuria Olivia Oliver Omar Oscar Pablo Paola Patricia Pau Paula Pedro Pilar Rafael Ramon Raquel Raul Rayan Rebeca Ricardo Roberto Rocio Rodrigo Rosa Ruben Salma Samuel Sandra Santiago Sara Sergio Silvia Sofia Sonia Thiago Teresa Tomas Valentina Valeria Vega Veronica Victor Victoria Yasmin Youssef Zoe'.toLowerCase().split(' '));
 const gemSosp=(campos,todo)=>{const a=campos?suggestNames(campos):[];const b=suggestNames(todo).filter(c=>c.split(/\s+/).some(w=>GEM_NOMBRES.has(fold(w).toLowerCase())));return [...new Set(a.concat(b))].filter(n=>!/^(Alumno|Alumna|Persona)\b/.test(n)&&todo.includes(n))};
 const gemRest=t=>{const keep=A.map;A.map=Object.assign({},GG.map);const o=restore(t);A.map=keep;return o};
-async function gemStream(contents,onText){const key=gemKey();const model=await gemModel(key);
- for(let intento=0;intento<2;intento++){const r=await fetch(`${GEM_URL}/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents,generationConfig:{temperature:0.7}})});
-  if(r.status===429&&intento===0){onText(null,'Gemini está ocupado; vuelvo a intentarlo en 20 segundos…');await new Promise(ok=>setTimeout(ok,20000));continue}
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error(r.status===429?'Se ha superado el límite de uso gratuito de tu clave. Prueba dentro de un rato.':(m||'Error '+r.status))}
-  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',all='';
-  while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
-   while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;try{const j=JSON.parse(line.slice(5));const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t){all+=t;onText(all)}}catch(_){}}}
-  return{texto:all,model}}
- throw new Error('Gemini no responde ahora mismo.')}
+/* lista de modelos a probar, en orden: el elegido, el último que funcionó y después los gratuitos disponibles */
+async function gemLista(key){let L=(S.gemModelsK===key.slice(-6))?S.gemModels:null;
+ if(!L||!L.length){const r=await fetch(`${GEM_URL}?pageSize=200&key=${encodeURIComponent(key)}`).catch(()=>null);
+  if(r&&(r.status===400||r.status===401||r.status===403))throw new Error('clave');
+  if(r&&r.ok){const j=await r.json();L=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/^gemini/.test(n)&&!/embed|tts|image|live|audio/.test(n));S.gemModels=L.slice().sort();S.gemModelsK=key.slice(-6);save()}}
+ L=L||[];const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+ const rank=n=>(/-flash$/.test(n)?0:/-flash-lite$/.test(n)?1:/flash/.test(n)?2:/-pro$/.test(n)?3:4)+(/preview|exp|\d{3,}/.test(n)?5:0);
+ const ord=L.slice().sort((a,b)=>rank(a)-rank(b)||ver(b)-ver(a));
+ const hoy=new Date().toISOString().slice(0,10);return [...new Set([S.gemModelFix,S.gemDia===hoy?S.gemModel:null,...ord,'gemini-2.5-flash','gemini-2.5-flash-lite'].filter(Boolean))].slice(0,8)}
+/* llama a Gemini y, si un modelo falla (límite agotado, retirado o error del servidor), prueba con el siguiente */
+async function gemCall(metodo,body,onMsg){const key=gemKey();const L=await gemLista(key);let last='';
+ for(const [i,model] of L.entries()){let r;
+  try{r=await fetch(`${GEM_URL}/${model}:${metodo}${metodo.includes('?')?'&':'?'}key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(_){throw new Error('No hay conexión a internet.')}
+  if(r.ok){if(!S.gemModelFix){S.gemModel=model;S.gemModelK=key.slice(-6);S.gemDia=new Date().toISOString().slice(0,10);save()}return{r,model}}
+  let m='';try{m=(await r.json()).error.message||''}catch(_){}
+  if(r.status===401||r.status===403||(r.status===400&&/API key|api_key|key not valid|API_KEY/i.test(m)))throw new Error('clave');
+  last=r.status===429?'Se ha agotado el límite gratuito de los modelos disponibles. Prueba dentro de un rato o copia el prompt en otra IA.':(m||'Error '+r.status);
+  if(i<L.length-1&&onMsg)onMsg(`El modelo ${model} no responde (${r.status===429?'límite gratuito agotado':r.status===404?'no disponible':'error '+r.status}); probando con ${L[i+1]}…`)}
+ throw new Error(last||'Gemini no responde ahora mismo.')}
+async function gemStream(contents,onText){const{r,model}=await gemCall('streamGenerateContent?alt=sse',{contents,generationConfig:{temperature:0.7}},m=>onText(null,m));
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='',all='';
+ while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+  while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;try{const j=JSON.parse(line.slice(5));const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t){all+=t;onText(all)}}catch(_){}}}
+ return{texto:all,model}}
 function gemKeyForm(box,then){box.innerHTML=`<div class="panel" style="margin-top:12px"><h3 style="margin-top:0">Conecta tu clave de Gemini</h3>
  <p class="hint" style="font-size:15px;margin-top:0">Es gratuita y personal: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">consíguela en Google AI Studio</a> con tu cuenta de Google, cópiala y pégala aquí. Solo se hace una vez si marcas «Recordar».</p>
  <label class="f"><span>Clave de Gemini</span><input type="password" id="ggK" autocomplete="off" placeholder="AIza…"></label>
@@ -1023,7 +1038,7 @@ function vAjustes(){const k=S.gemKey||'';
   <div class="acts"><button class="btn y" id="ajSv">Guardar y comprobar</button>${k?'<button class="btn g" id="ajDel">Borrar la clave de este dispositivo</button>':''}</div>
   <p class="hint" id="ajSt" style="font-size:15px">${k&&S.gemModel?'Modelo en uso: '+esc(S.gemModel):''}</p>
   <label class="f" style="margin-top:8px"><span>Modelo</span><select id="ajM"><option value="">Automático (recomendado: el más reciente gratuito)</option>${S.gemModels?S.gemModels.map(m=>`<option ${S.gemModelFix===m?'selected':''}>${esc(m)}</option>`).join(''):''}</select></label>
-  <p class="hint">La lista de modelos aparece después de comprobar la clave. Si un modelo da error o se agota el límite gratuito, vuelve a «Automático».</p></div>
+  <p class="hint">La lista de modelos aparece después de comprobar la clave. Si el modelo elegido da error o se agota su límite gratuito, Recreo prueba solo con los otros modelos gratuitos disponibles y te avisa de cuál ha usado.</p></div>
  <div class="panel"><h2 style="margin-top:0;font-size:18px">Cómo conseguir la clave gratuita (2 minutos)</h2>
   <ol style="font-size:15px;line-height:1.6;margin:0;padding-left:20px">
    <li>Entra en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> con una cuenta de Google.</li>
@@ -1178,10 +1193,9 @@ Si el examen ya trae las soluciones, úsalas. Si no, propón tú la respuesta co
 function exLeerJSON(txt){const s=String(txt).replace(/```(?:json)?/g,'');const m=s.match(/\{[\s\S]*\}/);if(!m)throw new Error('json');const o=JSON.parse(m[0]);const ok=QTIPOS.map(x=>x[0]);
  const P=(o.preguntas||[]).map(q=>({tipo:ok.includes(q.tipo)?q.tipo:'corta',enun:String(q.enun||'').slice(0,200),clave:String(q.clave??''),acl:String(q.acl||''),pts:exNum(q.pts)||''})).filter(q=>q.enun||q.clave);
  if(!P.length)throw new Error('vacío');return{titulo:String(o.titulo||''),preg:P}}
-async function exImportGem(){const key=gemKey();const model=await gemModel(key);const conImg=!IMP.texto||IMP.texto.length<80;
+async function exImportGem(){const conImg=!IMP.texto||IMP.texto.length<80;
  const parts=[{text:exPromptImport(conImg)}];if(conImg)IMP.imgs.slice(0,8).forEach(d=>parts.push({inline_data:{mime_type:'image/jpeg',data:d}}));
- const r=await fetch(`${GEM_URL}/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}})});
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error(m||'Error '+r.status)}
+ const{r}=await gemCall('generateContent',{contents:[{role:'user',parts}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}},m=>{const x=$('#imSt');if(x)x.textContent=m});
  const j=await r.json();return exLeerJSON(((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join(''))}
 function exImportar(){const V=EX.vers[exVer];
  modal(`<h2>Importar un examen que ya tengo</h2><p class="lead" style="margin-bottom:10px">Sube el examen en blanco (o con soluciones) y Recreo crea las preguntas${EX.vers.length>1?` en la versión <b>${esc(V.n)}</b>`:''}. Después solo tienes que revisar.</p>
@@ -1491,9 +1505,7 @@ Reglas: incluye una entrada por cada pregunta de la plantilla (P1 a P${V.preg.le
 async function gemUno(key,model,g){const e=EX,a=e.alum[g.alum];const parts=[];
  for(let k=0;k<g.pages.length;k++){const cv=await exProc(g.pages[k],a.code,k===0,k+1,g.pages.length);parts.push({inline_data:{mime_type:'image/jpeg',data:cv.toDataURL('image/jpeg',.8).split(',')[1]}})}
  const body={contents:[{role:'user',parts:[{text:exPromptUno(e,a,g.pages.length)},...parts]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}};
- let r,tries=0;while(true){r=await fetch(`${GEM_URL}/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if((r.status===429||r.status===503)&&tries<3){tries++;await new Promise(ok=>setTimeout(ok,20000*tries));continue}break}
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error(r.status===429?'Se ha superado el límite de uso de la clave. Espera unos minutos y continúa.':(m||'Error '+r.status))}
+ const{r,model:usado}=await gemCall('generateContent',body,m=>{const x=$('#gmSt');if(x)x.textContent=m});model=usado;
  const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^```(?:json)?|```$/g,'').trim();
  let o;try{o=JSON.parse(txt)}catch(_){const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('respuesta no válida');o=JSON.parse(m[0])}
  const P=exP(e,a);a.p=[];let rev=0;
