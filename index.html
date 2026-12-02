@@ -398,7 +398,7 @@ function etapas(){const c=S.profile.cursos||[];const i=c.some(x=>x.includes('añ
 /* ---------- MIS GRUPOS (perfil del alumnado de cada clase, solo cifras) ---------- */
 const PERF_AL=[['tdah','TDAH'],['tea','TEA'],['aacc','Altas capacidades'],['dea','DEA (dislexia, discalculia, disgrafía)'],['tdl','Trastorno del lenguaje (TDL)'],['di','Discapacidad intelectual'],['sens','Discapacidad visual, auditiva o motora'],['ele','No domina el castellano'],['acs','Con adaptación curricular significativa'],['acc','Con adaptaciones de acceso o metodológicas']];
 const perfP=n=>n.replace(/^Con /,'').replace('No domina el castellano','desconocimiento del castellano').replace(/ \(.*\)/,'');
-const LETRAS=['A','B','C','D','Única'];
+const LETRAS=['A','B','C'];
 const grSort=G=>G.sort((a,b)=>CURSOS.indexOf(a.nivel)-CURSOS.indexOf(b.nivel)||LETRAS.indexOf(a.letra)-LETRAS.indexOf(b.letra));
 const grNom=g=>`${g.nivel||''}${g.letra?' '+g.letra:''}`.trim()||'Grupo';
 function grTxt(g){const L=PERF_AL.filter(([k])=>+((g.perf||{})[k])>0).map(([k,n])=>`${g.perf[k]} con ${perfP(n)}`);
