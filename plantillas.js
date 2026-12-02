@@ -153,6 +153,35 @@ Propón medidas DUA concretas y realistas, organizadas por los tres principios (
   p:`Elabora una agenda visual para alumnado con TEA o necesidad de anticipación en {curso} para la situación: {sit}.
 Dame {pasos} pasos con: frase muy corta en presente, pictograma sugerido (descríbelo para buscarlo en ARASAAC) y posibles imprevistos con su frase de anticipación. Añade una historia social breve sobre la situación.` },
 
+{ id:'estaciones-preparat', cat:'inclusion', t:'Estaciones en codocencia · Prepara-T+', d:'Sesión de estaciones visuales de repaso, consolidación y ampliación para dos docentes en el aula (programa Prepara-T+).', man:180, ia:20, c:'ca', rol:'especialista en codocencia, diseño inclusivo y refuerzo educativo del programa Prepara-T+ (VI Plan de Éxito Educativo)',
+  f:['tema|Tema o unidad ya trabajada|text||Fracciones y decimales','saberes|Saberes básicos tratados|area||Fracciones equivalentes, paso de fracción a decimal, problemas de dos pasos','dif|Dificultades detectadas en el grupo (sin nombres)|area||Comprensión lectora inferencial y resolución de problemas de varios pasos','pareja|Pareja de codocencia|sel|Docente Prepara-T+ y tutor/a;Docente Prepara-T+ y especialista de área;Docente Prepara-T+ y PT;Docente Prepara-T+ y AL|','dur|Duración (min)|num||60','nest|Nº de estaciones|sel|4;5;3|','div|Diversidad del grupo (sin datos identificativos)|area||Alumnado con desfase curricular, alumnado que necesita anticipación visual y alumnado que necesita más reto','esp|Espacio y recursos|text||Aula ordinaria, pizarra digital, 6 tablets y material manipulativo'],
+  p:`Diseña una sesión de ESTACIONES DE APRENDIZAJE EN CODOCENCIA dentro del programa Prepara-T+ (VI Plan de Éxito Educativo y Prevención del Abandono Educativo Temprano de Castilla-La Mancha, regulado por la Resolución de 5 de octubre de 2023, cofinanciado por el FSE+) para {curso}, área de {area}.
+Tema o unidad ya trabajada: {tema}
+Saberes básicos tratados: {saberes}
+Dificultades detectadas en el grupo: {dif}
+Pareja de codocencia: {pareja}
+Duración: {dur} minutos · Número de estaciones: {nest}
+Diversidad del grupo: {div}
+Espacio y recursos: {esp}
+
+La sesión sirve para REPASAR, CONSOLIDAR y AMPLIAR lo trabajado, con prioridad para las competencias instrumentales (comprensión lectora, expresión oral y escrita, razonamiento y resolución de problemas). El refuerzo se hace DENTRO del aula ordinaria y con todo el grupo, sin sacar al alumnado. Todas las actividades deben ser muy VISUALES: código de colores por estación, pictogramas tipo ARASAAC, organizadores gráficos, tarjetas de pasos, tableros, material manipulativo y rutinas de pensamiento visibles.
+
+Respeta además las medidas de inclusión a nivel de aula del Decreto 85/2018 y los principios del DUA (CAST 3.0). Si no conoces con seguridad la redacción literal de un criterio de evaluación, escribe «[comprobar en el Decreto 81/2022]».
+
+ESTRUCTURA OBLIGATORIA
+1. Ficha resumen (tabla): programa Prepara-T+, nivel, área, tema, duración, modelo de codocencia, competencias específicas, criterios de evaluación y descriptores del Perfil de salida.
+2. Modelo de codocencia y reparto de roles: la base es la enseñanza en estaciones, con momentos de enseñanza en equipo o alternativa si conviene. Define qué estación dirige el DOCENTE PREPARA-T+ (normalmente la de refuerzo intensivo o andamiaje) y por qué, qué dirige y observa el OTRO DOCENTE, y quién conduce el inicio y el cierre comunes.
+3. Organización del espacio: descripción o croquis en texto, con el color y el icono de cada estación.
+4. Estaciones. Para cada una: nombre, color e icono; nivel (REPASO / CONSOLIDACIÓN / AMPLIACIÓN); tipo (dirigida por docente Prepara-T+ / dirigida por el otro docente / autónoma); objetivo en lenguaje del alumnado («Hoy aprendo a…»); actividad en un máximo de 5 pasos, cada uno con su apoyo visual; material y cómo prepararlo en menos de 15 minutos; versión con más apoyo y versión con más reto; evidencia que deja el alumnado; tiempo y señal de rotación. La estación de AMPLIACIÓN plantea retos abiertos de pensamiento crítico y creativo, útiles también para el alumnado con alta capacidad o que termina antes.
+5. Secuencia temporal (tabla minuto a minuto), indicando quién conduce cada momento.
+6. Agrupamientos heterogéneos y flexibles, con criterios para reorganizarlos y opción de rotación fija o de itinerarios por nivel de dominio.
+7. Medidas de inclusión a nivel de aula: agenda visual, apoyos a la lectura, accesibilidad cognitiva y enriquecimiento.
+8. Evaluación formativa y seguimiento del programa: rúbrica o lista de cotejo de 3 niveles con iconos ligada a los criterios; autoevaluación visual del alumnado (semáforo, diana o termómetro); registro breve de seguimiento para el Prepara-T+ con indicadores de progreso del grupo en las competencias reforzadas, sin datos personales, útil para la memoria del programa y la coordinación con el equipo docente y el EOA.
+9. Coordinación de la pareja de codocencia: 5 acuerdos previos y 3 preguntas de reflexión conjunta tras la sesión.
+10. Material imprimible: textos de las tarjetas de instrucciones de cada estación, en lectura fácil y listos para copiar, indicando qué pictograma acompaña a cada paso.
+
+Las estaciones autónomas deben poder hacerse sin preguntar al docente. Prioriza materiales de bajo coste y reutilizables, y usa tablas cuando ayuden a leer de un vistazo.` },
+
 /* ---------------- EVALUAR ---------------- */
 { id:'rubrica', cat:'evaluar', t:'Rúbrica de evaluación', d:'Rúbrica analítica con niveles de desempeño ligada a criterios.', man:45, ia:8, c:'ca',
   f:['tarea|Tarea o producto|text||Exposición oral sobre un animal','crit|Criterios de evaluación o aspectos|area||Expresión oral, contenido, apoyo visual','niv|Nº de niveles|sel|4;3;5|'],
