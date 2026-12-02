@@ -332,7 +332,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
  modal(`<div class="hd" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span><span class="tag" style="margin:0;color:${c.col}">${esc(c.n)}</span></div>
  <h2>${esc(t.t)}</h2><p class="lead" style="margin-bottom:14px">${esc(t.d)} · <b>${t.man} → ${t.ia} min</b> <span class="save">−${fmt(t.man-t.ia)}</span></p>
- ${(p.grupos||[]).length?`<label class="f"><span>Grupo</span><select id="fld_grupo"><option value="">Ninguno / otro grupo</option>${p.grupos.map(g=>`<option value="${esc(g.id)}" ${g.id===S.lastGrupo?'selected':''}>${esc(grNom(g))}${g.n?' · '+esc(g.n)+' alumnos':''}${Object.keys(g.perf||{}).length?' · '+PERF_AL.filter(([k])=>(g.perf||{})[k]).map(([k,n])=>g.perf[k]+' '+perfP(n)).join(', '):''}</option>`).join('')}</select></label>`:''}
+ ${(p.grupos||[]).length?`<label class="f"><span>Grupo</span><select id="fld_grupo"><option value="">Ninguno / otro grupo</option>${p.grupos.map(g=>`<option value="${esc(g.id)}" ${g.id===S.lastGrupo?'selected':''}>${esc(grNom(g))}${g.n?' · '+esc(g.n)+' alumnos':''}${Object.keys(g.perf||{}).length?' · '+PERF_AL.filter(([k])=>(g.perf||{})[k]).map(([k,n])=>g.perf[k]+' '+perfC(n)).join(', '):''}</option>`).join('')}</select></label>`:''}
  <div class="row2">${hasC?`<label class="f"><span>Curso</span><select id="fld_curso">${cursos.map(x=>`<option value="${esc(x)}">${esc(cursoTxt(x))}</option>`).join('')}<option value="varios">Varios cursos / internivel</option></select></label>`:''}
  ${hasA?`<label class="f"><span>Área</span><select id="fld_area">${areas.map(x=>`<option>${esc(x)}</option>`).join('')}<option>Globalizado / varias áreas</option></select></label>`:''}</div>
  ${fs.map(fld).join('')}
@@ -396,16 +396,40 @@ function etapas(){const c=S.profile.cursos||[];const i=c.some(x=>x.includes('añ
 
 /* ---------- perfil ---------- */
 /* ---------- MIS GRUPOS (perfil del alumnado de cada clase, solo cifras) ---------- */
-const PERF_AL=[['tdah','TDAH'],['tea','TEA'],['aacc','Altas capacidades'],['dea','DEA (dislexia, discalculia, disgrafía)'],['tdl','Trastorno del lenguaje (TDL)'],['di','Discapacidad intelectual'],['sens','Discapacidad visual, auditiva o motora'],['ele','No domina el castellano'],['acs','Con adaptación curricular significativa'],['acc','Con adaptaciones de acceso o metodológicas']];
-const perfP=n=>n.replace(/^Con /,'').replace('No domina el castellano','desconocimiento del castellano').replace(/ \(.*\)/,'');
+/* Clasificación del alumnado con necesidad específica de apoyo educativo (art. 71.2 de la LOMLOE), aplicada en Castilla-La Mancha con el Decreto 85/2018 de inclusión educativa.
+   [clave, etiqueta, bloque, cómo se dice en el prompt] */
+const PERF_AL=[
+ ['di','Discapacidad intelectual','nee','necesidades educativas especiales por discapacidad intelectual'],
+ ['nfis','Discapacidad física o motora','nee','necesidades educativas especiales por discapacidad física o motora'],
+ ['nvis','Discapacidad visual','nee','necesidades educativas especiales por discapacidad visual'],
+ ['naud','Discapacidad auditiva','nee','necesidades educativas especiales por discapacidad auditiva'],
+ ['tea','Trastorno del espectro del autismo (TEA)','nee','necesidades educativas especiales por TEA'],
+ ['cond','Trastorno grave de conducta','nee','necesidades educativas especiales por trastorno grave de conducta'],
+ ['tgcl','Trastorno grave de la comunicación y del lenguaje','nee','necesidades educativas especiales por trastorno grave de la comunicación y del lenguaje'],
+ ['madur','Retraso madurativo','neae','retraso madurativo'],
+ ['tdl','Trastorno del desarrollo del lenguaje y la comunicación','neae','trastorno del desarrollo del lenguaje y la comunicación'],
+ ['tdah','Trastorno de atención (TDAH)','neae','trastorno de atención (TDAH)'],
+ ['dea','Trastorno de aprendizaje (dislexia, discalculia, disgrafía…)','neae','trastorno de aprendizaje (dislexia, discalculia, disgrafía…)'],
+ ['ele','Desconocimiento grave de la lengua de aprendizaje','neae','desconocimiento grave del castellano'],
+ ['vuln','Situación de vulnerabilidad socioeducativa','neae','situación de vulnerabilidad socioeducativa'],
+ ['aacc','Altas capacidades intelectuales','neae','altas capacidades intelectuales'],
+ ['tardia','Incorporación tardía al sistema educativo','neae','incorporación tardía al sistema educativo'],
+ ['hist','Condiciones personales o de historia escolar','neae','condiciones personales o de historia escolar que requieren apoyo'],
+ ['acs','Adaptación curricular significativa (medida extraordinaria)','med','adaptación curricular significativa (medida extraordinaria de inclusión)'],
+ ['acc','Medidas individualizadas: adaptaciones de acceso, metodológicas o de evaluación','med','medidas individualizadas de inclusión (adaptaciones de acceso, metodológicas o de evaluación)'],
+ ['sens','Discapacidad sensorial o motora (sin especificar)','old','discapacidad sensorial o motora']];
+const PERF_BLOQ={nee:'Necesidades educativas especiales (NEE)',neae:'Otras necesidades específicas de apoyo educativo',med:'Medidas de inclusión que reciben (Decreto 85/2018)'};
+const perfP=n=>{const x=PERF_AL.find(p=>p[1]===n);return x?x[3]:n};
+const PERF_CORTO={di:'DI',nfis:'D. motora',nvis:'D. visual',naud:'D. auditiva',tea:'TEA',cond:'T. conducta',tgcl:'T. com. y lenguaje',madur:'R. madurativo',tdl:'TDL',tdah:'TDAH',dea:'DEA',ele:'Idioma',vuln:'Vulnerabilidad',aacc:'AACC',tardia:'Inc. tardía',hist:'Hist. escolar',acs:'ACS',acc:'Med. individ.',sens:'D. sensorial'};
+const perfC=n=>{const x=PERF_AL.find(p=>p[1]===n);return x?PERF_CORTO[x[0]]:n};
 const LETRAS=['A','B','C'];
 const grSort=G=>G.sort((a,b)=>CURSOS.indexOf(a.nivel)-CURSOS.indexOf(b.nivel)||LETRAS.indexOf(a.letra)-LETRAS.indexOf(b.letra));
 const grNom=g=>`${g.nivel||''}${g.letra?' '+g.letra:''}`.trim()||'Grupo';
-function grTxt(g){const L=PERF_AL.filter(([k])=>+((g.perf||{})[k])>0).map(([k,n])=>`${g.perf[k]} con ${perfP(n)}`);
- return `- Mi grupo: ${cursoTxt(g.nivel||'')}${g.letra?', clase '+g.letra:''}${g.n?`, ${g.n} alumnos y alumnas`:''}.`+(L.length?`\n- Perfiles del alumnado del grupo (solo cifras): ${L.join('; ')}.`:'')+(g.otros?`\n- Otras características del grupo: ${g.otros}`:'')+(L.length||g.otros?'\n- Ten en cuenta estos perfiles en la propuesta: diseño universal (DUA) para todo el grupo y, cuando haga falta, ajustes concretos para cada perfil, según el Decreto 85/2018 de inclusión educativa.':'')}
+function grTxt(g){const L=PERF_AL.filter(([k])=>+((g.perf||{})[k])>0).map(([k,n,bl,pp])=>bl==='med'?`${g.perf[k]} con ${pp}`:`${g.perf[k]} con ${pp}`);
+ return `- Mi grupo: ${cursoTxt(g.nivel||'')}${g.letra?', clase '+g.letra:''}${g.n?`, ${g.n} alumnos y alumnas`:''}.`+(L.length?`\n- Alumnado con necesidad específica de apoyo educativo en el grupo (art. 71.2 LOMLOE; solo cifras): ${L.join('; ')}.`:'')+(g.otros?`\n- Otras características del grupo: ${g.otros}`:'')+(L.length||g.otros?'\n- Ten en cuenta estos perfiles en la propuesta: diseño universal (DUA) para todo el grupo y, cuando haga falta, ajustes concretos para cada perfil, según el Decreto 85/2018 de inclusión educativa.':'')}
 function grPanel(){const G=S.profile.grupos||[];
  return `<div class="panel" id="grP"><h2 style="margin-top:0">Mis grupos y su alumnado</h2>
- <p class="hint" style="font-size:15px;margin-top:0">Añade cada clase en la que das clase y cuántos alumnos o alumnas hay de cada perfil. Al abrir una ficha eliges el grupo y la IA lo tiene en cuenta. <b>Solo cifras, nunca nombres.</b></p>
+ <p class="hint" style="font-size:15px;margin-top:0">Añade cada clase en la que das clase y cuántos alumnos o alumnas hay de cada tipo de necesidad específica de apoyo educativo. Al abrir una ficha eliges el grupo y la IA lo tiene en cuenta. <b>Solo cifras, nunca nombres.</b></p>
  <details ${(S.profile.grupos||[]).length?'':'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:500">Añadir varios grupos a la vez</summary>
  <p class="hint" style="font-size:14px">Marca las clases en las que das clase (por ejemplo, 5º A, 5º B y 5º C) y pulsa «Añadir los marcados».</p>
  <div class="oscroll"><table class="og" style="width:auto"><thead><tr><th>Nivel</th>${LETRAS.map(l=>`<th class="c">${l}</th>`).join('')}</tr></thead><tbody>${CURSOS.map(c=>`<tr><td>${esc(cursoTxt(c))}</td>${LETRAS.map(l=>{const ya=(S.profile.grupos||[]).some(g=>g.nivel===c&&g.letra===l);return `<td class="c"><input type="checkbox" data-qc="${esc(c)}|${l}" ${ya?'checked disabled':''} aria-label="${esc(c)} ${l}" style="width:20px;height:20px"></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
@@ -415,8 +439,9 @@ function grPanel(){const G=S.profile.grupos||[];
   <label class="f" style="margin:0;flex:0 0 120px"><span>Grupo</span><select data-gk="letra" data-gi="${gi}"><option value="">—</option>${LETRAS.map(l=>`<option ${l===g.letra?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="f" style="margin:0;flex:0 0 130px"><span>Nº de alumnos</span><input type="number" min="1" data-gk="n" data-gi="${gi}" value="${esc(g.n||'')}"></label>
   <button type="button" class="btn g sm" data-gx="${gi}">Quitar grupo</button></div>
-  <p style="margin:12px 0 6px;font-weight:500;font-size:15px">¿Cuántos hay de cada perfil? <span class="hint">(deja en blanco si no hay)</span></p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px">${PERF_AL.map(([k,n])=>`<label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="number" min="0" inputmode="numeric" data-gp="${k}" data-gi="${gi}" value="${esc((g.perf||{})[k]||'')}" style="width:64px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center"> ${esc(n)}</label>`).join('')}</div>
+  <p style="margin:12px 0 2px;font-weight:500;font-size:15px">¿Cuántos hay de cada tipo? <span class="hint">(clasificación del art. 71.2 de la LOMLOE que aplica Castilla-La Mancha; deja en blanco si no hay)</span></p>
+  ${Object.keys(PERF_BLOQ).map(bl=>`<p style="margin:12px 0 6px;font-size:14px;font-weight:700;color:var(--mut)">${esc(PERF_BLOQ[bl])}</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px">${PERF_AL.filter(x=>x[2]===bl).map(([k,n])=>`<label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="number" min="0" inputmode="numeric" data-gp="${k}" data-gi="${gi}" value="${esc((g.perf||{})[k]||'')}" style="width:64px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;flex:none"> ${esc(n)}</label>`).join('')}</div>`).join('')}
+  ${(g.perf||{}).sens?`<p class="hint">Dato anterior: ${g.perf.sens} con discapacidad sensorial o motora. Pásalo a su tipo (física, visual o auditiva) y deja en blanco este: <label><input type="number" min="0" data-gp="sens" data-gi="${gi}" value="${esc(g.perf.sens)}" style="width:56px"></label></p>`:''}
   <label class="f" style="margin:10px 0 0"><span>Otras características (sin nombres)</span><input data-gk="otros" data-gi="${gi}" value="${esc(g.otros||'')}" placeholder="Ej.: grupo muy participativo, ritmos lectores muy diversos, 2 de incorporación tardía"></label></div>`).join('')}
  <div class="acts"><button type="button" class="btn y" id="grAdd">+ Añadir grupo</button></div></div>`}
 function grBind(){const G=()=>S.profile.grupos||(S.profile.grupos=[]);
