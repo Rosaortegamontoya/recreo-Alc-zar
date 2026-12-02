@@ -227,7 +227,7 @@ const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
+const TOOLS=[{id:'tool-compactar',cat:'inclusion',t:'Compactación curricular (altas capacidades)',d:'Comprueba lo que ya domina el alumno o alumna, quita la práctica que no necesita y dedica ese tiempo a enriquecimiento. Modelo de Renzulli y Reis, con hoja imprimible.',man:120,ia:25,link:'#compactar',tool:1},{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
 const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
@@ -237,10 +237,10 @@ function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;
 $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark';save();applyTheme()};
 
 /* ---------- navegación ---------- */
-const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['compactar','Compactación AACC','rocket'],['observacion','Observación en el aula','eye'],['corregir','Corregir exámenes','check'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
+const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
 let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
- $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
+ $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v||(id==='inicio'&&['compactar','observacion','corregir','deteccion'].includes(v))?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
  ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam}[v]||vHome)();
