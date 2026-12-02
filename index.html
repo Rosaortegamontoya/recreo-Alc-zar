@@ -121,6 +121,11 @@ td input{width:100%;border:1px solid var(--line);background:var(--bg);border-rad
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .warn{border-left:4px solid var(--acc);background:var(--soft);padding:12px 14px;border-radius:0 12px 12px 0;margin:0 0 16px;font-size:15px}
 table.comp td{vertical-align:top;width:33%;border:1px solid var(--line)}table.comp th{background:var(--soft);border:1px solid var(--line)}table.comp p{margin:0 0 8px}table.comp ul{margin:0 0 8px;padding-left:18px}
+.oscroll{overflow-x:auto;margin-top:10px}
+table.og td,table.og th{border:1px solid var(--line);padding:6px;font-size:14px;vertical-align:top}table.og th{background:var(--soft);text-align:left}table.og th.v{font-size:12px;min-width:90px;font-weight:600}table.og td.c{text-align:center;vertical-align:middle}
+table.og .cell{width:44px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:20px;font-weight:700;color:var(--ink,inherit)}table.og .cell.vC{background:light-dark(#dcf3e2,#173d22)}table.og .cell.vP{background:light-dark(#fff1c2,#4a3a05)}table.og .cell.vN{background:light-dark(#fde0e3,#4a1820)}
+table.og.sh td{height:26px}table.og.sh.tall td{height:78px}table.og.sh.mid td{height:62px}table.og.sh td.c{font-size:16px;font-weight:700}
+@media print{.osheet{font-size:12px}.osheet table.og td,.osheet table.og th{border:1px solid #777!important;background:#fff!important;color:#000!important}.osheet table.og th{background:#eee!important}.osheet tr{break-inside:avoid}}
 @media print{.side,.top,.toast,.acts,.modal{display:none!important}body.only main>*:not(.printme):not(.printpath),body.only .printpath>*:not(.printme):not(.printpath){display:none!important}body,main{background:#fff!important;color:#000!important}.app{display:block}main{padding:0;max-width:none}.printme .panel,.printme.panel{border:0;padding:0}table.comp{font-size:12px}.sheet h3{break-after:avoid}.pt tr{break-inside:avoid}}
 .item{border-top:1px solid var(--line);padding:10px 0}.item p{margin:0 0 8px}
 .nine{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;max-width:520px}
@@ -177,7 +182,7 @@ table.comp td{vertical-align:top;width:33%;border:1px solid var(--line)}table.co
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='recreo.v1';
-let S={profile:{},favs:[],history:[],custom:[],comp:[],ident:[],dict:[],keepDict:false,theme:''};
+let S={profile:{},favs:[],history:[],custom:[],comp:[],ident:[],obs:[],dict:[],keepDict:false,theme:''};
 try{const r=localStorage.getItem(KEY)||localStorage.getItem('atajo.v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const fmt=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')};
@@ -206,6 +211,7 @@ tutoria:'<path d="M4 5h16v10H9l-5 4z"/>',
 convivencia:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
 gestion:'<path d="M3 6h6l2 2h10v11H3z"/>',
 orientacion:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>',
 shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
 star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
@@ -220,7 +226,7 @@ const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1}];
+const TOOLS=[{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1}];
 const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
@@ -230,13 +236,13 @@ function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;
 $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark';save();applyTheme()};
 
 /* ---------- navegación ---------- */
-const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['compactar','Compactación AACC','rocket'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
+const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['compactar','Compactación AACC','rocket'],['observacion','Observación en el aula','eye'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
 let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
  $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
- ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent}[v]||vHome)();
+ ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs}[v]||vHome)();
  scrollTo(0,0)}
 addEventListener('hashchange',nav);
 $('#menuBtn').onclick=()=>$('#side').classList.add('open');
@@ -704,6 +710,143 @@ function idList(){const names=[...new Set(S.ident.map(x=>x.alum))];
  $('#idv').querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>perfil(b.dataset.pf,'#perf2'));
  $('#idv').querySelectorAll('[data-addf]').forEach(b=>b.onclick=()=>{const a=S.ident.find(x=>x.alum===b.dataset.addf);IDN=blankI();IDN.alum=a.alum;IDN.curso=a.curso;IDN.inf=S.ident.some(x=>x.alum===a.alum&&x.inf==='familia')?'docente':'familia';IDN.quien='';idTab='a';vIdent()});
  $('#idv').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>confirmBox('¿Borrar todas las escalas de '+b.dataset.dn+'?',()=>{S.ident=S.ident.filter(x=>x.alum!==b.dataset.dn);save();vIdent()}))}
+/* ---------- REGISTRO DE OBSERVACIÓN EN EL AULA ---------- */
+const OTIPOS=[['lista','Lista de control del grupo','Varios alumnos o alumnas × indicadores. Marcas si lo consigue, está en proceso o aún no.'],['anec','Registro anecdótico (A-B-C)','Un alumno o alumna. Anotas hechos concretos: qué pasó antes, qué hizo y qué pasó después.'],['frec','Registro de frecuencia','Una conducta concreta. Cuentas cuántas veces aparece en cada sesión de la semana.']];
+const OIND={
+'Atención y trabajo':['Inicia la tarea sin ayuda','Mantiene la atención en la tarea','Sigue instrucciones de varios pasos','Termina la tarea en el tiempo previsto','Organiza su material y su espacio'],
+'Participación y comunicación':['Participa en las actividades de grupo','Respeta el turno de palabra','Expresa sus ideas con claridad','Escucha a los compañeros y compañeras','Pide ayuda cuando la necesita'],
+'Convivencia e interacción':['Respeta las normas del aula','Colabora en el trabajo en equipo','Resuelve los conflictos sin agresividad','Acepta las correcciones','Juega o se relaciona con sus iguales'],
+'Autonomía y emociones':['Tolera la frustración','Se adapta a los cambios de rutina','Muestra iniciativa','Reconoce y expresa sus emociones','Trabaja de forma autónoma']};
+const OVAL={C:['✓','Lo consigue'],P:['~','En proceso'],N:['✗','Aún no']};
+const ODIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const OFRANJAS='1ª sesión, 2ª sesión, 3ª sesión, Recreo, 4ª sesión, 5ª sesión';
+let OB=null,obTab='a';
+const blankO=(tipo='lista')=>({id:'o'+Date.now(),tipo,titulo:'',curso:(S.profile.cursos||[])[0]||'',area:(S.profile.areas||[])[0]||'',obs:S.profile.nombre||'',fecha:new Date().toISOString().slice(0,10),periodo:'',contexto:'',
+ alumnos:[],inds:OIND['Atención y trabajo'].slice(),vals:{},
+ alum:'',conducta:'',rows:[{f:'',h:'',ctx:'',a:'',b:'',c:'',i:''}],
+ franjas:OFRANJAS,dias:ODIAS.map(d=>({d,f:'',n:[]})),notas:''});
+const oFr=o=>o.franjas.split(',').map(x=>x.trim()).filter(Boolean);
+const oTipo=t=>OTIPOS.find(x=>x[0]===t)||OTIPOS[0];
+const oCnt=(o,ia)=>{let s=0;for(const al of o.alumnos)if(o.vals[al+'|'+ia]==='C')s++;return s};
+function vObs(){if(!S.obs)S.obs=[];if(!OB)OB=blankO();
+ $('#main').innerHTML=`<p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Registro de observación en el aula</h1><p class="lead">Elige el tipo de registro, ajústalo a tu grupo y rellénalo en el móvil o imprímelo en blanco para llevarlo en papel. Todo se puede guardar en PDF.</p>
+ <div class="tabs"><button class="chip ${obTab==='a'?'on':''}" data-ot="a">Preparar y rellenar</button><button class="chip ${obTab==='c'?'on':''}" data-ot="c">Registros guardados (${S.obs.length})</button></div><div id="obv"></div>`;
+ $('#main').querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{obTab=b.dataset.ot;vObs()});
+ (obTab==='c'?obList:obFill)()}
+function obList(){$('#obv').innerHTML=S.obs.length?`<div class="hist">${S.obs.slice().reverse().map(o=>`<div class="hi-row"><div><b>${esc(o.titulo||oTipo(o.tipo)[1])}</b><br><small>${esc(oTipo(o.tipo)[1])} · ${esc(o.tipo==='lista'?o.alumnos.length+' alumnos/as':o.alum||'—')} · ${esc(cursoTxt(o.curso))} · ${esc(o.fecha)}</small></div><button class="btn g sm" data-op="${o.id}">Abrir</button><button class="btn g sm" data-du="${o.id}">Duplicar</button><button class="btn g sm" data-del="${o.id}">Borrar</button></div>`).join('')}</div>`:'<p class="hint" style="font-size:15px">Aún no has guardado ningún registro.</p>';
+ const pick=id=>JSON.parse(JSON.stringify(S.obs.find(x=>x.id===id)));
+ $('#obv').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{OB=pick(b.dataset.op);obTab='a';vObs()});
+ $('#obv').querySelectorAll('[data-du]').forEach(b=>b.onclick=()=>{OB=pick(b.dataset.du);OB.id='o'+Date.now();OB.fecha=new Date().toISOString().slice(0,10);OB.vals={};OB.rows=[{f:'',h:'',ctx:'',a:'',b:'',c:'',i:''}];OB.dias=ODIAS.map(d=>({d,f:'',n:[]}));OB.notas='';obTab='a';vObs();toast('Copia creada con la misma estructura y sin datos')});
+ $('#obv').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('¿Borrar este registro?',()=>{S.obs=S.obs.filter(x=>x.id!==b.dataset.del);if(OB&&OB.id===b.dataset.del)OB=null;save();vObs()}))}
+function obFill(){const o=OB,cursos=S.profile.cursos&&S.profile.cursos.length?S.profile.cursos:CURSOS,areas=(S.profile.areas&&S.profile.areas.length?S.profile.areas:AREAS_PRI.concat(AREAS_INF)).concat(['Recreo','Varias áreas']);
+ const opt=(list,v)=>list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+ $('#obv').innerHTML=`<p class="warn">Usa siempre seudónimo, iniciales o número de lista. Anota hechos que se ven y se oyen, no juicios: «se levanta 4 veces en 10 minutos» mejor que «es muy inquieto». Se guarda solo en este dispositivo.</p>
+ <form id="obf"><div class="panel"><h2 style="margin-top:0;font-size:18px">1 · Tipo de registro</h2>
+ <div class="opts">${OTIPOS.map(([v,n,d])=>`<label class="opt"><input type="radio" name="tipo" value="${v}" ${o.tipo===v?'checked':''}><span><b>${n}</b><br><small>${d}</small></span></label>`).join('')}</div></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">2 · Datos</h2><div class="row2">
+ <label class="f"><span>Título del registro</span><input name="titulo" value="${esc(o.titulo)}" placeholder="Ej.: Trabajo autónomo en Matemáticas"></label>
+ <label class="f"><span>Quién observa</span><input name="obs" value="${esc(o.obs)}" placeholder="Tutora, PT, orientadora…"></label>
+ <label class="f"><span>Curso</span><select name="curso">${cursos.map(x=>`<option value="${esc(x)}" ${x===o.curso?'selected':''}>${esc(cursoTxt(x))}</option>`).join('')}</select></label>
+ <label class="f"><span>Área o momento</span><select name="area">${opt(areas,o.area)}</select></label>
+ <label class="f"><span>Fecha</span><input type="date" name="fecha" value="${esc(o.fecha)}"></label>
+ <label class="f"><span>Periodo de observación</span><input name="periodo" value="${esc(o.periodo)}" placeholder="Ej.: del 12 al 23 de enero"></label></div>
+ <label class="f"><span>Contexto (actividad, agrupamiento, apoyos presentes)</span><input name="contexto" value="${esc(o.contexto)}" placeholder="Ej.: trabajo individual en mesa, con codocencia de PT"></label>
+ ${o.tipo!=='lista'?`<div class="row2"><label class="f"><span>Alumno o alumna (seudónimo)</span><input name="alum" value="${esc(o.alum)}" placeholder="Ej.: Alumno B"></label>
+ <label class="f"><span>${o.tipo==='frec'?'Conducta que se cuenta (definición observable)':'Qué quieres observar'}</span><input name="conducta" value="${esc(o.conducta)}" placeholder="${o.tipo==='frec'?'Ej.: se levanta de la silla sin permiso':'Ej.: reacción ante las tareas de escritura'}"></label></div>`:''}</div>
+ <div class="panel" id="obBody"></div>
+ <div class="panel"><label class="f"><span>Observaciones y conclusiones</span><textarea name="notas" placeholder="Qué se repite, en qué momentos va mejor o peor, qué ayudas funcionan…">${esc(o.notas)}</textarea></label>
+ <div class="acts"><button type="submit" class="btn y">Guardar registro</button><button type="button" class="btn" id="oAn">Prompt: analizar el registro</button>${o.tipo==='lista'?'<button type="button" class="btn g" id="oInd">Prompt: indicadores para mi grupo</button>':''}<button type="button" class="btn g" id="oNew">Empezar otro</button></div></div>
+ </form>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">3 · Imprimir o guardar en PDF</h2><p class="hint" style="font-size:15px;margin-top:0">Se imprime en horizontal (A4). En el cuadro de impresión elige «Guardar como PDF» si lo quieres en archivo.</p>
+ <div class="acts"><button class="btn y" id="oPrB">Plantilla en blanco para rellenar a mano</button><button class="btn g" id="oPrF">Registro rellenado</button><button class="btn g" id="oCp">Copiar como texto</button></div></div>
+ <div id="obPrint"></div>`;
+ const f=$('#obf');
+ const read=()=>{const fd=new FormData(f);for(const k of['titulo','obs','curso','area','fecha','periodo','contexto','notas'])o[k]=(fd.get(k)||'').trim();
+  if(o.tipo!=='lista'){o.alum=(fd.get('alum')||'').trim();o.conducta=(fd.get('conducta')||'').trim()}
+  const al=f.querySelector('[name=alumnos]'),ind=f.querySelector('[name=inds]'),fr=f.querySelector('[name=franjas]');
+  if(al)o.alumnos=[...new Set(al.value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(ind)o.inds=ind.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(fr)o.franjas=fr.value};
+ const body=()=>{const b=$('#obBody');
+  if(o.tipo==='lista'){b.innerHTML=`<h2 style="margin-top:0;font-size:18px">Alumnado e indicadores</h2><div class="row2">
+   <label class="f"><span>Alumnado (un seudónimo o número por línea)</span><textarea name="alumnos" rows="7" placeholder="1\n2\n3\n… o Alumna A, Alumno B…">${esc(o.alumnos.join('\n'))}</textarea></label>
+   <label class="f"><span>Indicadores observables (uno por línea)</span><textarea name="inds" rows="7">${esc(o.inds.join('\n'))}</textarea></label></div>
+   <p class="hint" style="font-size:15px;margin:0 0 6px">Cargar un bloque de indicadores:</p><div class="checks">${Object.keys(OIND).map(k=>`<button type="button" class="chip" data-pre="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+   <div class="acts"><button type="button" class="btn g sm" id="oApl">Aplicar cambios a la tabla</button><span class="hint" style="margin:0">Toca cada casilla para cambiarla: vacía → ✓ lo consigue → ~ en proceso → ✗ aún no.</span></div>
+   <div class="oscroll" id="oGrid"></div>`;
+   const grid=()=>{$('#oGrid').innerHTML=o.alumnos.length&&o.inds.length?`<table class="og"><thead><tr><th>Alumno/a</th>${o.inds.map((x,i)=>`<th class="v" title="${esc(x)}">${i+1}. ${esc(x)}</th>`).join('')}</tr></thead><tbody>${o.alumnos.map(a=>`<tr><td><b>${esc(a)}</b></td>${o.inds.map((x,i)=>{const v=o.vals[a+'|'+i]||'';return `<td class="c"><button type="button" class="cell v${v}" data-a="${esc(a)}" data-i="${i}" aria-label="${esc(a)}, ${esc(x)}: ${v?OVAL[v][1]:'sin marcar'}">${v?OVAL[v][0]:''}</button></td>`}).join('')}</tr>`).join('')}
+    <tr><td><small>Lo consiguen</small></td>${o.inds.map((x,i)=>`<td class="c"><small>${oCnt(o,i)}/${o.alumnos.length}</small></td>`).join('')}</tr></tbody></table>`:'<p class="hint" style="font-size:15px">Escribe el alumnado y los indicadores y pulsa «Aplicar cambios a la tabla». Si solo quieres la plantilla en papel, puedes dejar el alumnado vacío: saldrán 25 filas numeradas.</p>';
+    $('#oGrid').querySelectorAll('[data-a]').forEach(c=>c.onclick=()=>{const k=c.dataset.a+'|'+c.dataset.i,nx={'':'C',C:'P',P:'N',N:''}[o.vals[k]||''];if(nx)o.vals[k]=nx;else delete o.vals[k];grid()})};
+   grid();
+   $('#oApl').onclick=()=>{read();grid();toast('Tabla actualizada')};
+   b.querySelectorAll('[data-pre]').forEach(x=>x.onclick=()=>{f.querySelector('[name=inds]').value=OIND[x.dataset.pre].join('\n');read();o.vals={};grid();toast('Indicadores cargados')})}
+  else if(o.tipo==='anec'){b.innerHTML=`<h2 style="margin-top:0;font-size:18px">Anotaciones</h2><p class="hint" style="font-size:15px;margin-top:0"><b>A</b> antecedente: qué pasaba justo antes · <b>B</b> conducta: qué hizo o dijo, tal cual · <b>C</b> consecuencia: qué pasó después y cómo respondió el entorno.</p><div id="oRows"></div><div class="acts"><button type="button" class="btn g sm" id="oAdd">Añadir anotación</button></div>`;
+   const rows=()=>{$('#oRows').innerHTML=o.rows.map((r,i)=>`<div class="hi-row" style="align-items:flex-start;margin-bottom:10px;display:block">
+    <div class="row2"><label class="f"><span>Fecha</span><input type="date" data-k="f" data-i="${i}" value="${esc(r.f)}"></label><label class="f"><span>Hora o sesión</span><input data-k="h" data-i="${i}" value="${esc(r.h)}" placeholder="10:15 · Lengua"></label></div>
+    <label class="f"><span>Situación o actividad</span><input data-k="ctx" data-i="${i}" value="${esc(r.ctx)}" placeholder="Dictado en gran grupo"></label>
+    <label class="f"><span>A · Antes</span><textarea data-k="a" data-i="${i}" rows="2">${esc(r.a)}</textarea></label>
+    <label class="f"><span>B · Conducta observada</span><textarea data-k="b" data-i="${i}" rows="2">${esc(r.b)}</textarea></label>
+    <label class="f"><span>C · Después</span><textarea data-k="c" data-i="${i}" rows="2">${esc(r.c)}</textarea></label>
+    <label class="f"><span>Interpretación o actuación (opcional)</span><textarea data-k="i" data-i="${i}" rows="2">${esc(r.i)}</textarea></label>
+    <button type="button" class="btn g sm" data-rr="${i}">Quitar esta anotación</button></div>`).join('');
+    $('#oRows').querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{o.rows[+el.dataset.i][el.dataset.k]=el.value});
+    $('#oRows').querySelectorAll('[data-rr]').forEach(x=>x.onclick=()=>{o.rows.splice(+x.dataset.rr,1);if(!o.rows.length)o.rows.push({f:'',h:'',ctx:'',a:'',b:'',c:'',i:''});rows()})};
+   rows();$('#oAdd').onclick=()=>{o.rows.push({f:o.fecha,h:'',ctx:'',a:'',b:'',c:'',i:''});rows()}}
+  else{b.innerHTML=`<h2 style="margin-top:0;font-size:18px">Recuento por sesiones</h2>
+   <label class="f"><span>Sesiones o franjas (separadas por comas)</span><input name="franjas" value="${esc(o.franjas)}"></label>
+   <div class="acts" style="margin-top:0"><button type="button" class="btn g sm" id="oApl">Aplicar franjas</button></div><div class="oscroll" id="oFq"></div>`;
+   const fq=()=>{const fr=oFr(o);$('#oFq').innerHTML=`<table class="og"><thead><tr><th>Día</th>${fr.map(x=>`<th>${esc(x)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${o.dias.map((d,di)=>`<tr><td><b>${esc(d.d)}</b><br><input type="date" data-df="${di}" value="${esc(d.f)}" style="min-height:36px;font-size:13px"></td>${fr.map((x,fi)=>`<td class="c"><input type="number" min="0" inputmode="numeric" data-d="${di}" data-fi="${fi}" value="${d.n[fi]??''}" aria-label="${esc(d.d)}, ${esc(x)}" style="width:64px;text-align:center"></td>`).join('')}<td class="c"><b data-td="${di}"></b></td></tr>`).join('')}
+    <tr><td><small>Total</small></td>${fr.map((x,fi)=>`<td class="c"><b data-tf="${fi}"></b></td>`).join('')}<td class="c"><b id="oTT"></b></td></tr></tbody></table>`;
+    const tots=()=>{const sum=a=>a.reduce((x,v)=>x+(+v||0),0);o.dias.forEach((d,di)=>$('#oFq [data-td="'+di+'"]').textContent=sum(d.n.slice(0,fr.length)));fr.forEach((x,fi)=>$('#oFq [data-tf="'+fi+'"]').textContent=sum(o.dias.map(d=>d.n[fi])));$('#oTT').textContent=sum(o.dias.map(d=>sum(d.n.slice(0,fr.length))))};tots();
+    $('#oFq').querySelectorAll('[data-d]').forEach(el=>el.oninput=()=>{o.dias[+el.dataset.d].n[+el.dataset.fi]=el.value===''?'':+el.value;tots()});
+    $('#oFq').querySelectorAll('[data-df]').forEach(el=>el.onchange=()=>{o.dias[+el.dataset.df].f=el.value})};
+   fq();$('#oApl').onclick=()=>{read();fq()}}};
+ body();
+ f.onchange=e=>{if(e.target.name==='tipo'){read();o.tipo=e.target.value;obFill()}};
+ f.onsubmit=e=>{e.preventDefault();read();const nueva=!S.obs.some(x=>x.id===o.id);S.obs=S.obs.filter(x=>x.id!==o.id).concat(JSON.parse(JSON.stringify(o)));
+  if(nueva){S.history.push({id:Date.now(),tpl:'tool-observacion',title:'Registro de observación',cat:'evaluar',date:new Date().toISOString(),saved:45,ctx:oTipo(o.tipo)[1]+(o.titulo?' · '+o.titulo:''),prompt:'(Registro de observación guardado en Recreo)'})}
+  save();toast(nueva?'Registro guardado. Te has ganado unos 45 min de recreo':'Registro actualizado')};
+ $('#oNew').onclick=()=>confirmBox('Se vaciará el formulario (lo guardado no se borra).',()=>{OB=blankO(o.tipo);obFill()});
+ $('#oAn').onclick=()=>{read();obPrompt('Analizar registro de observación',`Analiza este registro de observación en el aula:\n\n${obTxt(o)}\n\nQuiero:\n1. Un resumen objetivo de lo observado (sin etiquetas ni diagnósticos).\n2. Los patrones que se repiten: momentos, actividades o agrupamientos en los que va mejor y peor${o.tipo!=='lista'?' y, con los datos A-B-C, qué función parece cumplir la conducta (hipótesis, no conclusión)':' y qué indicadores necesitan más trabajo en el grupo'}.\n3. Entre 4 y 6 medidas concretas para el aula ordinaria desde el DUA (organización, ayudas visuales, anticipación, refuerzo, agrupamientos), indicando quién las aplica.\n4. Qué debería seguir observando y durante cuánto tiempo antes de valorar los cambios.\n5. Si los datos lo aconsejan, cómo plantear la consulta con el equipo docente y la familia.`,60,10)};
+ const ib=$('#oInd');if(ib)ib.onclick=()=>{read();obPrompt('Indicadores de observación',`Propón entre 8 y 10 indicadores observables para una lista de control del alumnado de ${cursoTxt(o.curso)} en ${o.area}${o.contexto?` (contexto: ${o.contexto})`:''}${o.titulo?`, centrada en «${o.titulo}»`:''}.\nCada indicador debe describir una conducta que se ve o se oye, en frases cortas que empiecen por un verbo en presente (por ejemplo, «Sigue instrucciones de dos pasos»), sin juicios de valor y adaptada a la edad. Relaciónalos, cuando sea posible, con las competencias clave y los criterios de evaluación del Decreto 81/2022 de Castilla-La Mancha${etapaDe(o.curso)==='inf'?' (o del Decreto 80/2022 de Educación Infantil)':''}, sin inventar códigos. Dame al final la lista limpia, un indicador por línea, para copiarla.`,30,5)};
+ $('#oPrB').onclick=()=>{read();obSheet(true)};$('#oPrF').onclick=()=>{read();obSheet(false)};
+ $('#oCp').onclick=async()=>{read();if(await copy(obTxt(o)))toast('Registro copiado')}}
+function obTxt(o){const cab=`REGISTRO DE OBSERVACIÓN · ${oTipo(o.tipo)[1]}${o.titulo?' · '+o.titulo:''}\nCurso: ${cursoTxt(o.curso)} · Área o momento: ${o.area} · Observa: ${o.obs}\nFecha: ${o.fecha}${o.periodo?' · Periodo: '+o.periodo:''}${o.contexto?'\nContexto: '+o.contexto:''}`;
+ let t='';
+ if(o.tipo==='lista')t=`Alumnado: ${o.alumnos.length} · Escala: ✓ lo consigue, ~ en proceso, ✗ aún no, vacío sin observar\n\n`+o.inds.map((x,i)=>`${i+1}. ${x} — lo consiguen ${oCnt(o,i)} de ${o.alumnos.length}`).join('\n')+'\n\n'+o.alumnos.map(a=>`${a}: `+o.inds.map((x,i)=>`${i+1}${(OVAL[o.vals[a+'|'+i]]||['·'])[0]}`).join(' ')).join('\n');
+ else if(o.tipo==='anec')t=`Alumno/a: ${o.alum}${o.conducta?' · Foco: '+o.conducta:''}\n\n`+o.rows.filter(r=>r.a||r.b||r.c).map((r,i)=>`${i+1}) ${[r.f,r.h,r.ctx].filter(Boolean).join(' · ')}\n   A (antes): ${r.a}\n   B (conducta): ${r.b}\n   C (después): ${r.c}${r.i?'\n   Interpretación/actuación: '+r.i:''}`).join('\n');
+ else{const fr=oFr(o);t=`Alumno/a: ${o.alum} · Conducta: ${o.conducta}\n\nDía | ${fr.join(' | ')} | Total\n`+o.dias.map(d=>`${d.d}${d.f?' ('+d.f+')':''} | ${fr.map((x,i)=>d.n[i]===''||d.n[i]==null?'—':d.n[i]).join(' | ')} | ${d.n.slice(0,fr.length).reduce((a,b)=>a+(+b||0),0)}`).join('\n')}
+ return cab+'\n\n'+t+(o.notas?'\n\nObservaciones: '+o.notas:'')}
+function obSheet(blank){const o=OB,fr=oFr(o),B=v=>blank?'':esc(v);
+ const head=`<h2 style="margin:0 0 4px">${esc(o.titulo||'Registro de observación en el aula')}</h2><p style="margin:0 0 10px;font-size:13px">${esc(oTipo(o.tipo)[1])}${S.profile.centro?' · '+esc(S.profile.centro):''}<br>
+ Curso: <b>${esc(cursoTxt(o.curso))}</b> · Área o momento: <b>${esc(o.area)}</b> · Observa: ${!o.obs?'____________':esc(o.obs)} · Fecha / periodo: ${blank?'____________________':esc(o.fecha+(o.periodo?' · '+o.periodo:''))}
+ ${o.contexto?`<br>Contexto: ${esc(o.contexto)}`:''}${o.tipo!=='lista'?`<br>Alumno/a: ${blank&&!o.alum?'____________________':`<b>${esc(o.alum)}</b>`} · ${o.tipo==='frec'?'Conducta':'Foco'}: ${o.conducta?esc(o.conducta):'______________________________'}`:''}</p>`;
+ let body='';
+ if(o.tipo==='lista'){const al=o.alumnos.length?o.alumnos:Array.from({length:25},(_,i)=>String(i+1));
+  body=`<table class="og sh"><thead><tr><th style="width:150px">Alumno/a</th>${o.inds.map((x,i)=>`<th class="v">${i+1}. ${esc(x)}</th>`).join('')}</tr></thead><tbody>${al.map(a=>`<tr><td>${esc(a)}</td>${o.inds.map((x,i)=>`<td class="c">${blank?'':(OVAL[o.vals[a+'|'+i]]||[''])[0]}</td>`).join('')}</tr>`).join('')}
+  ${!blank&&o.alumnos.length?`<tr><td><small>Lo consiguen</small></td>${o.inds.map((x,i)=>`<td class="c"><small>${oCnt(o,i)}/${o.alumnos.length}</small></td>`).join('')}</tr>`:''}</tbody></table>
+  <p style="font-size:12px;margin:6px 0">Clave: <b>✓</b> lo consigue · <b>~</b> en proceso · <b>✗</b> aún no · en blanco: sin observar</p>`}
+ else if(o.tipo==='anec'){const rs=blank?Array.from({length:5},()=>({})):o.rows.filter(r=>r.a||r.b||r.c||r.ctx);
+  body=`<table class="og sh tall"><thead><tr><th style="width:12%">Fecha y hora</th><th style="width:15%">Situación o actividad</th><th>A · Antes</th><th>B · Conducta observada</th><th>C · Después</th><th style="width:17%">Interpretación o actuación</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${B([r.f,r.h].filter(Boolean).join(' · '))}</td><td>${B(r.ctx)}</td><td>${B(r.a)}</td><td>${B(r.b)}</td><td>${B(r.c)}</td><td>${B(r.i)}</td></tr>`).join('')}</tbody></table>
+  <p style="font-size:12px;margin:6px 0">Anota hechos que se ven y se oyen, con las palabras exactas cuando sea posible. Deja la interpretación para la última columna.</p>`}
+ else{const tot=d=>d.n.slice(0,fr.length).reduce((a,b)=>a+(+b||0),0);
+  body=`<table class="og sh mid"><thead><tr><th style="width:150px">Día y fecha</th>${fr.map(x=>`<th>${esc(x)}</th>`).join('')}<th style="width:70px">Total</th></tr></thead><tbody>${o.dias.map(d=>`<tr><td><b>${esc(d.d)}</b> ${blank?'___/___':esc(d.f)}</td>${fr.map((x,i)=>`<td class="c">${blank||d.n[i]===''||d.n[i]==null?'':esc(d.n[i])}</td>`).join('')}<td class="c">${blank?'':tot(d)}</td></tr>`).join('')}
+  <tr><td><b>Total</b></td>${fr.map((x,i)=>`<td class="c">${blank?'':o.dias.reduce((a,d)=>a+(+d.n[i]||0),0)}</td>`).join('')}<td class="c">${blank?'':o.dias.reduce((a,d)=>a+tot(d),0)}</td></tr></tbody></table>
+  <p style="font-size:12px;margin:6px 0">Haz una raya ( | ) en la casilla cada vez que aparezca la conducta. Anota abajo los episodios más llamativos: qué pasó antes y qué pasó después.</p>`}
+ const notas=blank||!o.notas?`<h3 style="font-size:14px;margin:10px 0 4px">Observaciones</h3><div style="border:1px solid #999;height:${o.tipo==='lista'?60:90}px;border-radius:6px"></div>`:`<h3 style="font-size:14px;margin:10px 0 4px">Observaciones</h3><p style="font-size:13px;margin:0">${esc(o.notas)}</p>`;
+ $('#obPrint').innerHTML=`<div class="panel osheet" id="obP">${head}${body}${notas}<p class="hint" style="font-size:11px">Registro de uso interno del centro. Datos con seudónimo; trátese conforme a la normativa de protección de datos.</p></div>
+ <div class="acts"><button class="btn y" id="oGo">Imprimir o guardar en PDF</button></div>`;
+ $('#oGo').onclick=()=>printLand($('#obP'));
+ $('#obPrint').scrollIntoView({behavior:'smooth'});printLand($('#obP'))}
+function printLand(el){const st=document.createElement('style');st.textContent='@page{size:A4 landscape;margin:12mm}';document.head.appendChild(st);
+ const off=()=>{st.remove();removeEventListener('afterprint',off)};addEventListener('afterprint',off);printEl(el)}
+function obPrompt(title,body,man,ia){const t={id:'obs-'+title,cat:'evaluar',t:title,man,ia};
+ const p=S.profile;const txt=`Actúa como orientador/a educativo/a y docente experto/a en observación sistemática en el aula en Castilla-La Mancha (LOMLOE, Decreto 85/2018 de inclusión educativa, DUA).\n${p.centro?`Centro: ${p.centro}${p.localidad?', '+p.localidad:''}.\n`:''}${p.rol?`Soy ${p.rol}.\n`:''}\nTAREA\n${body}\n\nCONDICIONES\n- No hagas diagnósticos ni pongas etiquetas: describe y propón.\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
+ modal(`<h2>${esc(title)}</h2><p class="lead" style="margin-bottom:12px"><b>${man} → ${ia} min</b> <span class="save">−${fmt(man-ia)}</span></p><textarea class="out" id="outT">${esc(txt)}</textarea>
+ <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}`);
+ let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'evaluar',date:new Date().toISOString(),saved:man-ia,ctx:'Observación en el aula',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
+ $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
+
 function printEl(el){const path=[];let n=el.parentElement;while(n&&n.id!=='main'){path.push(n);n=n.parentElement}
  el.classList.add('printme');path.forEach(x=>x.classList.add('printpath'));document.body.classList.add('only');
  const done=()=>{document.body.classList.remove('only');el.classList.remove('printme');path.forEach(x=>x.classList.remove('printpath'));removeEventListener('afterprint',done)};addEventListener('afterprint',done);
