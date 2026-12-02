@@ -200,7 +200,7 @@ const ROLES=['Tutor/a de Infantil','Tutor/a de Primaria','Especialista de Inglé
 const IAS={'Copilot':'https://copilot.microsoft.com/',Gemini:'https://gemini.google.com/app',ChatGPT:'https://chatgpt.com/',Claude:'https://claude.ai/new',NotebookLM:'https://notebooklm.google.com/','Le Chat (Mistral)':'https://chat.mistral.ai/chat',Perplexity:'https://www.perplexity.ai/',DeepSeek:'https://chat.deepseek.com/'};
 const iaOrder=()=>{const f=S.profile.ia;return f&&IAS[f]?[f,...Object.keys(IAS).filter(k=>k!==f)]:Object.keys(IAS)};
 const iaBar=()=>`<div class="gembar" style="margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn y" data-gemgen>✦ Generar aquí con Gemini</button><span class="hint" style="margin:0">Sin salir de Recreo. Antes de enviar se quitan los datos personales y el nombre del centro.${gemKey()?'':' Necesitas tu clave gratuita.'}</span></div><div id="gemOut"></div><div class="iabar"><span class="hint" style="margin:0">Copiar y abrir en:</span>${iaOrder().map((k,i)=>`<a class="btn ${i===0&&S.profile.ia?'':'g'} sm" data-ia href="${IAS[k]}" target="_blank" rel="noopener">${esc(k)}</a>`).join('')}</div><p class="hint">Funciona con cualquier IA: si usas otra, pulsa «Copiar prompt» y pégalo allí.</p>`;
-const bindIA=(log)=>{document.querySelectorAll('#dlg [data-ia]').forEach(a=>a.onclick=async()=>{await copy($('#outT').value);log()});document.querySelectorAll('#dlg [data-gemgen]').forEach(b=>b.onclick=()=>gemGen(log))};
+const bindIA=(log)=>{document.querySelectorAll('#dlg [data-ia],#main [data-ia]').forEach(a=>a.onclick=async()=>{await copy($('#outT').value);log()});document.querySelectorAll('#dlg [data-gemgen],#main [data-gemgen]').forEach(b=>b.onclick=()=>gemGen(log))};
 
 const ICONS={
 programar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -228,7 +228,7 @@ const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const TOOLS=[{id:'tool-compactar',cat:'inclusion',t:'Compactación curricular (altas capacidades)',d:'Comprueba lo que ya domina el alumno o alumna, quita la práctica que no necesita y dedica ese tiempo a enriquecimiento. Modelo de Renzulli y Reis, con hoja imprimible.',man:120,ia:25,link:'#compactar',tool:1},{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
+const TOOLS=[{id:'tool-lecfacil',cat:'inclusion',t:'Adaptar un texto a lectura fácil',d:'Pega, sube o fotografía un texto y obtén su versión en lectura fácil lista para imprimir, con glosario de pictogramas y preguntas de comprensión.',man:40,ia:5,link:'#lecturafacil',tool:1},{id:'tool-compactar',cat:'inclusion',t:'Compactación curricular (altas capacidades)',d:'Comprueba lo que ya domina el alumno o alumna, quita la práctica que no necesita y dedica ese tiempo a enriquecimiento. Modelo de Renzulli y Reis, con hoja imprimible.',man:120,ia:25,link:'#compactar',tool:1},{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
 const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
@@ -241,10 +241,10 @@ $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(pre
 const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
 let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
- $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v||(id==='inicio'&&['compactar','observacion','corregir','deteccion'].includes(v))?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
+ $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v||(id==='inicio'&&['compactar','observacion','corregir','deteccion','lecturafacil'].includes(v))?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
- ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam}[v]||vHome)();
+ ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam,lecturafacil:vLF}[v]||vHome)();
  scrollTo(0,0)}
 addEventListener('hashchange',nav);
 $('#menuBtn').onclick=()=>$('#side').classList.add('open');
@@ -310,7 +310,7 @@ function vHist(){const st=stats();
  const c=$('#clrH');if(c)c.onclick=()=>confirmBox('¿Vaciar todo el historial? También se pondrán a cero los minutos ahorrados.',()=>{S.history=[];save();vHist()})}
 
 /* ---------- modal genérico ---------- */
-function modal(html){if(typeof DLGIMG!=='undefined')DLGIMG=[];$('#dlg').innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;$('#modal').classList.add('show');$('#dlg .x').onclick=closeM}
+function modal(html){if(typeof DLGIMG!=='undefined')DLGIMG=[];if(typeof GG!=='undefined')GG.css='';$('#dlg').innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;$('#modal').classList.add('show');$('#dlg .x').onclick=closeM}
 function closeM(){$('#modal').classList.remove('show')}
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeM()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
@@ -885,7 +885,7 @@ function obPrompt(title,body,man,ia){const t={id:'obs-'+title,cat:'evaluar',t:ti
  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
 
 /* ---------- GEMINI: generar dentro de Recreo (protegido con el anonimizador) ---------- */
-let GG={hist:[],map:{},txt:'',log:null,busy:false};
+let GG={hist:[],map:{},txt:'',log:null,busy:false,css:''};
 function mdHTML(md){const L=String(md).replace(/\r/g,'').split('\n');let out='',i=0;
  const inl=s=>esc(s).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
  const isLi=x=>/^\s*([-*•]|\d+[.)])\s+/.test(x),isTb=x=>/^\s*\|.*\|\s*$/.test(x);
@@ -903,7 +903,7 @@ function mdHTML(md){const L=String(md).replace(/\r/g,'').split('\n');let out='',
 /* prepara el texto que sale hacia Gemini: sin centro ni localidad, anonimizado y con aviso de posibles nombres */
 function gemLimpio(txt){let t=String(txt).replace(/^- Centro: .*$/m,'- Centro: un centro público de Educación Infantil y Primaria de Castilla-La Mancha.');
  const p=S.profile||{};[p.centro,p.localidad,p.nombre].filter(x=>x&&x.trim().length>2).forEach(x=>{t=t.replace(new RegExp(reEsc(x.trim()),'gi'),x===p.nombre?'[docente]':'[centro]')});
- const r=anonymize(t);Object.assign(GG.map,A.map);const campos=[...document.querySelectorAll('#dlg input:not([type=password]):not([type=checkbox]),#dlg textarea:not(#outT)')].map(x=>x.value).join('\n');return{texto:r.out,n:r.count,sospechosos:gemSosp(campos,r.out)}}
+ const r=anonymize(t);Object.assign(GG.map,A.map);const campos=[...document.querySelectorAll('#dlg input:not([type=password]):not([type=checkbox]),#dlg textarea:not(#outT),#main .lf input:not([type=checkbox]):not([type=file])')].map(x=>x.value).join('\n');return{texto:r.out,n:r.count,sospechosos:gemSosp(campos,r.out)}}
 const GEM_NOMBRES=new Set('Aaron Adam Adrian Agustin Aitana Alba Alberto Alejandra Alejandro Alex Alexandra Alicia Alma Alonso Alvaro Amaia Amalia Amanda Amelia Ana Andrea Andres Angel Angela Antonia Antonio Ariadna Ariana Arturo Aurora Beatriz Bel Belen Blanca Bruno Candela Carla Carlos Carlota Carmen Carolina Catalina Cayetana Celia Claudia Cristian Cristina Daniel Daniela Dario David Diana Diego Dylan Elena Elia Elisa Eloy Elsa Emilio Emma Enrique Eric Erik Esther Eva Fatima Federico Felipe Fernando Francisco Gabriel Gabriela Gael Gema Gloria Gonzalo Guillermo Hector Hugo Ian Ignacio Ines Irene Isaac Isabel Ismael Ivan Izan Jaime Javier Jesus Joel Jordi Jorge Jose Josefa Juan Juana Julia Julian Julio Lara Laura Leire Leo Leonardo Lidia Lola Lorena Lorenzo Lucas Lucia Luis Luisa Luna Malak Manuel Manuela Marc Marcos Maria Mariana Marina Mario Marta Martin Martina Mateo Matias Mia Miguel Miriam Mohamed Monica Nahia Natalia Nerea Nicolas Noa Noelia Nora Nuria Olivia Oliver Omar Oscar Pablo Paola Patricia Pau Paula Pedro Pilar Rafael Ramon Raquel Raul Rayan Rebeca Ricardo Roberto Rocio Rodrigo Rosa Ruben Salma Samuel Sandra Santiago Sara Sergio Silvia Sofia Sonia Thiago Teresa Tomas Valentina Valeria Vega Veronica Victor Victoria Yasmin Youssef Zoe'.toLowerCase().split(' '));
 const gemSosp=(campos,todo)=>{const a=campos?suggestNames(campos):[];const b=suggestNames(todo).filter(c=>c.split(/\s+/).some(w=>GEM_NOMBRES.has(fold(w).toLowerCase())));return [...new Set(a.concat(b))].filter(n=>!/^(Alumno|Alumna|Persona)\b/.test(n)&&todo.includes(n))};
 const gemRest=t=>{const keep=A.map;A.map=Object.assign({},GG.map);const o=restore(t);A.map=keep;return o};
@@ -950,15 +950,75 @@ async function gemRun(){const box=$('#gemOut');if(!box||GG.busy)return;GG.busy=t
    <label class="f" style="margin-top:12px"><span>¿Quieres cambiar algo?</span><div style="display:flex;gap:8px"><input id="ggMore" placeholder="Ej.: hazlo más corto, añade una versión en lectura fácil, pon las soluciones al final" style="flex:1"><button class="btn g sm" id="ggGo">Pedir cambio</button></div></label>
    <p class="hint">Revisa siempre el resultado antes de usarlo en clase.</p>`;
   $('#ggCp').onclick=async()=>{if(await copy(GG.txt))toast('Copiado')};
-  $('#ggDoc').onclick=()=>download('recreo_'+new Date().toISOString().slice(0,10)+'.doc',gemDoc(GG.txt),'application/msword');
-  $('#ggPr').onclick=()=>gemPrint(GG.txt);
+  $('#ggDoc').onclick=()=>download('recreo_'+new Date().toISOString().slice(0,10)+'.doc',gemDoc(GG.txt,GG.css),'application/msword');
+  $('#ggPr').onclick=()=>gemPrint(GG.txt,GG.css);
   const more=()=>{const v=$('#ggMore').value.trim();if(!v)return;const L=gemLimpio(v);GG.hist.push({role:'user',parts:[{text:L.texto}]});GG.busy=false;gemRun()};
   $('#ggGo').onclick=more;$('#ggMore').onkeydown=ev=>{if(ev.key==='Enter')more()}}
  catch(x){$('#ggSt').textContent='';res.innerHTML=`<p class="warn">${esc(x.message==='clave'?'La clave no es válida. Revísala en «Mi perfil».':x.message)}</p>`;if(x.message==='clave'){delete S.gemKey;GEM.key='';save()}}
  GG.busy=false}
 const GEM_CSS='body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.45;color:#000}h1,h2,h3,h4{color:#1a1f2b}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #777;padding:5px;vertical-align:top}th{background:#eee}';
-const gemDoc=t=>`<html><head><meta charset="utf-8"><style>${GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`;
-function gemPrint(t){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recreo</title><style>${GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se ha podido imprimir')}setTimeout(()=>f.remove(),1500)},300)}
+const gemDoc=(t,css)=>`<html><head><meta charset="utf-8"><style>${css||GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`;
+function gemPrint(t,css){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recreo</title><style>${css||GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se ha podido imprimir')}setTimeout(()=>f.remove(),1500)},300)}
+
+/* ---------- LECTURA FÁCIL (herramienta) ---------- */
+const LF_CSS='body{font-family:Arial,Verdana,sans-serif;font-size:16pt;line-height:1.6;color:#000;max-width:17cm}h1,h2,h3{font-size:20pt;margin:18pt 0 8pt}p,li{margin:0 0 10pt}b{font-weight:700}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:6pt;vertical-align:top;font-size:14pt}th{background:#eee}';
+let LF={texto:'',curso:'',perfil:'Dificultad lectora o dislexia',glos:true,preg:true,clave:true,idioma:''};
+function lfPrompt(){const c=LF.curso||(S.profile.cursos||[])[0]||'';
+ return build({rol:'especialista en accesibilidad cognitiva y lectura fácil',p:`Adapta este texto a LECTURA FÁCIL para alumnado de ${c?cursoTxt(c):'Educación Primaria'} con ${LF.perfil.toLowerCase()}.
+
+PAUTAS DE LECTURA FÁCIL (sigue la norma UNE 153101 EX de Lectura Fácil)
+- Frases cortas: una idea por frase y cada frase en una línea nueva.
+- Orden sencillo: sujeto, verbo y complemento. Voz activa y tiempo presente siempre que se pueda.
+- Palabras frecuentes y concretas. Sin metáforas, ironías, dobles negaciones ni abreviaturas.
+- Usa siempre la misma palabra para lo mismo. Los números, en cifras.
+- Lo más importante, primero. Párrafos de 2 a 4 frases con un subtítulo claro antes de cada parte.
+- Las enumeraciones, en listas con guiones, no separadas por comas.
+- Destaca en negrita solo las palabras clave.
+- Mantén todos los contenidos esenciales: adapta la forma, no quites lo que hay que aprender.${LF.clave?'\n- Conserva los términos propios del tema (no los sustituyas): explícalos en el glosario.':''}
+
+ENTREGA
+1. TÍTULO claro.
+2. TEXTO EN LECTURA FÁCIL siguiendo las pautas.${LF.glos?'\n3. GLOSARIO en tabla: palabra · explicación sencilla en una frase · palabra para buscar su pictograma en ARASAAC.':''}${LF.preg?'\n'+(LF.glos?4:3)+'. 4 o 5 PREGUNTAS DE COMPRENSIÓN muy sencillas (de elegir, de verdadero o falso y una para contestar con sus palabras), con las soluciones al final.':''}${LF.idioma?`\n- Añade al final el texto adaptado y el glosario traducidos a ${LF.idioma}, para que lo lea con su familia.`:''}
+- Al final, en 3 o 4 líneas, qué has cambiado y por qué, y recuerda que conviene validar el texto con algún lector o lectora del perfil indicado.
+
+TEXTO ORIGINAL
+"""
+${LF.texto||'(el texto está en las imágenes adjuntas)'}
+"""`},{_c:c},false,true)}
+function vLF(){DLGIMG=[];if(!LF.curso)LF.curso=(S.profile.cursos||[])[0]||'';const cursos=S.profile.cursos&&S.profile.cursos.length?S.profile.cursos:CURSOS;
+ const perfiles=['Dificultad lectora o dislexia','Discapacidad intelectual','TEA','TDAH','Alumnado que no domina el castellano','Desfase curricular','Todo el grupo (texto más accesible)'];
+ $('#main').innerHTML=`<div class="lf"><p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Adaptar un texto a lectura fácil</h1><p class="lead">Pega, sube o fotografía un texto del libro o tuyo y obtén la versión en lectura fácil lista para imprimir: frases cortas, una idea por línea, glosario con pictogramas y preguntas de comprensión.</p>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">1 · El texto</h2>
+  <div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">Subir Word, PDF o foto<input type="file" id="lfF" multiple accept=".docx,.pdf,.txt,image/jpeg,image/png,image/webp" hidden></label><span class="hint" id="lfSt" style="margin:0;align-self:center">O pega el texto abajo. Sin datos del alumnado.</span></div>
+  <div data-thumbs="lfT" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
+  <textarea id="lfT" rows="10" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px" placeholder="Ej.: La fotosíntesis es el proceso mediante el cual las plantas…">${esc(LF.texto)}</textarea></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">2 · Para quién</h2><div class="row2">
+  <label class="f"><span>Curso</span><select id="lfC">${cursos.map(x=>`<option value="${esc(x)}" ${x===LF.curso?'selected':''}>${esc(cursoTxt(x))}</option>`).join('')}</select></label>
+  <label class="f"><span>Perfil</span><select id="lfP">${perfiles.map(x=>`<option ${x===LF.perfil?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
+  <div class="checks" style="flex-direction:column;align-items:flex-start">
+   <label style="border-radius:12px"><input type="checkbox" id="lfG" ${LF.glos?'checked':''}> Glosario con pictogramas (ARASAAC)</label>
+   <label style="border-radius:12px"><input type="checkbox" id="lfQ" ${LF.preg?'checked':''}> Preguntas de comprensión sencillas con soluciones</label>
+   <label style="border-radius:12px"><input type="checkbox" id="lfK" ${LF.clave?'checked':''}> Conservar los términos propios del tema (explicados en el glosario)</label></div>
+  <label class="f" style="margin-top:12px"><span>Traducir también para la familia a… (opcional)</span><input id="lfI" value="${esc(LF.idioma)}" placeholder="Ej.: árabe"></label></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">3 · Adaptar</h2>
+  <div class="acts" style="margin-top:0"><button class="btn y" id="lfGo">Preparar la adaptación</button></div><div id="lfOut"></div></div></div>`;
+ const rd=()=>{LF.texto=$('#lfT').value.trim();LF.curso=$('#lfC').value;LF.perfil=$('#lfP').value;LF.glos=$('#lfG').checked;LF.preg=$('#lfQ').checked;LF.clave=$('#lfK').checked;LF.idioma=$('#lfI').value.trim()};
+ $('#main').querySelectorAll('#lfT,#lfC,#lfP,#lfG,#lfQ,#lfK,#lfI').forEach(el=>el.onchange=rd);
+ $('#lfF').onchange=async ev=>{const st=$('#lfSt');let nimg=0,txt='';st.textContent='Leyendo…';
+  try{for(const g of ev.target.files){const n=g.name.toLowerCase();
+   if(/^image\//.test(g.type)){DLGIMG.push({name:g.name,b64:await exImgB64(g)});nimg++}
+   else if(n.endsWith('.pdf')){const r=await exPdfTexto(await g.arrayBuffer());if(r.texto.trim().length>80)txt+=(txt?'\n\n':'')+r.texto;else{r.imgs.slice(0,4).forEach((b,k)=>DLGIMG.push({name:g.name+' (pág. '+(k+1)+')',b64:b}));nimg+=Math.min(4,r.imgs.length)}}
+   else if(n.endsWith('.docx'))txt+=(txt?'\n\n':'')+await readDocx(await g.arrayBuffer());else txt+=(txt?'\n\n':'')+await g.text()}
+   if(txt.trim()){const r=anonymize(txt);$('#lfT').value=($('#lfT').value?$('#lfT').value+'\n\n':'')+r.out}
+   drawThumbsPage();st.textContent=(nimg?`${nimg} imagen(es) adjunta(s): la IA leerá el texto de la foto. `:'')+(txt.trim()?'Texto cargado. ':'')+'Comprueba que no salgan nombres ni caras del alumnado.'}
+  catch(_){st.textContent='No he podido leer el archivo. Usa Word, PDF, JPG o PNG.'}ev.target.value=''};
+ const drawThumbsPage=()=>{const b=$('#main [data-thumbs="lfT"]');b.innerHTML=DLGIMG.map((m,i)=>`<span style="position:relative;display:inline-block"><img src="data:image/jpeg;base64,${m.b64}" alt="${esc(m.name)}" style="height:90px;border:1px solid var(--line);border-radius:8px"><button type="button" data-rmi="${i}" aria-label="Quitar imagen" style="position:absolute;top:2px;right:2px;border:0;border-radius:6px;background:#fff;width:24px;height:24px">×</button></span>`).join('');b.querySelectorAll('[data-rmi]').forEach(x=>x.onclick=()=>{DLGIMG.splice(+x.dataset.rmi,1);drawThumbsPage()})};
+ $('#lfGo').onclick=()=>{rd();if(!LF.texto&&!DLGIMG.length){toast('Pega, sube o fotografía primero el texto');return}
+  const t=getT('tool-lecfacil');$('#lfOut').innerHTML=`<details style="margin:8px 0"><summary style="cursor:pointer;font-size:15px">Ver y retocar el prompt</summary><textarea class="out" id="outT">${esc(lfPrompt())}</textarea></details>
+   <div class="acts"><button class="btn g" id="cp">Copiar prompt</button></div>${iaBar()}${DLGIMG.length?'<p class="warn" style="margin-top:10px">Si usas otra IA, adjunta también la foto o las imágenes del texto.</p>':''}`;
+  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:LF.perfil,prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
+  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};GG.css=LF_CSS;bindIA(log);$('#lfOut').scrollIntoView({behavior:'smooth',block:'start'})};
+ drawThumbsPage()}
 
 /* ---------- CORREGIR EXÁMENES ---------- */
 /* tipo, nombre, corto, modo (auto: se corrige sola · semi: sola si coincide · man: la puntúa el docente), etiqueta de la clave, ejemplo de clave, ejemplo de respuesta del alumno */

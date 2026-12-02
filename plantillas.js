@@ -112,14 +112,6 @@ Incluye: ideas clave en frases cortas, un esquema o mapa conceptual en texto, vo
 Extensión adecuada a la edad, frases sencillas y un final abierto a la conversación. Después añade 5 preguntas para la asamblea o el debate y una actividad plástica o dramática.` },
 
 /* ---------------- INCLUSIÓN Y DUA ---------------- */
-{ id:'lecfacil', cat:'inclusion', t:'Adaptar un texto a lectura fácil', d:'Transforma un texto en una versión accesible.', man:30, ia:5, c:'c',
-  f:['perfil|Para quién|sel|Dificultades lectoras o dislexia;Discapacidad intelectual leve;TEA;TDAH;Alumnado recién llegado (español como lengua nueva);Desfase curricular|','texto|Texto original (sin datos personales)|area||Pega aquí el texto'],
-  p:`Adapta este texto a lectura fácil para alumnado de {curso} con {perfil}.
-Pautas: frases cortas, una idea por frase, vocabulario frecuente, sin metáforas, destaca palabras clave en negrita, añade un pequeño glosario y propón dónde iría un pictograma o imagen de apoyo. Mantén los contenidos esenciales.
-Texto:
-"""
-{texto}
-"""` },
 { id:'examen-nee', dest:1, cat:'inclusion', t:'Adaptar un examen', d:'Sube tu examen y obtén la versión adaptada lista para imprimir, con solucionario, tabla de cambios y medidas de aplicación. Mismo nivel de exigencia, otra forma de acceder.', man:60, ia:10, c:'ca',
   f:['perfil|¿Para qué perfil?|sel|Dificultad de atención (TDAH);Dislexia o dificultad lectora;TEA;Desconocimiento del castellano;Dificultades de aprendizaje generales;Discapacidad intelectual (con plan de trabajo);Discapacidad visual o motora;Varios perfiles (los describo abajo)|','nivel|Tipo de adaptación|sel|De acceso y formato: mismos criterios y contenidos;De contenidos según su plan de trabajo (adaptación curricular)|','det|Qué necesita y qué le funciona (sin nombres)|area||Se pierde en enunciados largos, lee despacio, rinde mejor con ejemplos y si le leen las preguntas','crit|Criterios o contenidos imprescindibles (para adaptación de contenidos)|area||Los de su plan de trabajo: suma y resta con llevadas, problemas de una operación','apoyos|Apoyos que puede tener durante la prueba|text||Lectura de enunciados por el docente, más tiempo, tabla de multiplicar','ex|Examen original|doc||Pega aquí el examen o cárgalo desde Word o PDF (sin datos de alumnado)'],
   p:`Adapta este examen de {area} para {curso}.
