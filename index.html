@@ -152,6 +152,7 @@ table.og.sh td{height:26px}table.og.sh.tall td{height:78px}table.og.sh.mid td{he
 }
 @media(max-width:600px){.row2{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.md h2,.md h3,.md h4{margin:14px 0 6px}.md table{border-collapse:collapse;margin:8px 0;font-size:14px}.md td,.md th{border:1px solid var(--line);padding:6px;vertical-align:top}.md th{background:var(--soft)}.md p,.md li{font-size:15px;line-height:1.5}.md pre{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -198,8 +199,8 @@ const AREAS_APO=['Apoyo de Pedagogía Terapéutica','Apoyo de Audición y Lengua
 const ROLES=['Tutor/a de Infantil','Tutor/a de Primaria','Especialista de Inglés','Especialista de Educación Física','Especialista de Música','Especialista de Religión','Pedagogía Terapéutica (PT)','Audición y Lenguaje (AL)','Orientación educativa','Equipo directivo','Otro'];
 const IAS={'Copilot':'https://copilot.microsoft.com/',Gemini:'https://gemini.google.com/app',ChatGPT:'https://chatgpt.com/',Claude:'https://claude.ai/new',NotebookLM:'https://notebooklm.google.com/','Le Chat (Mistral)':'https://chat.mistral.ai/chat',Perplexity:'https://www.perplexity.ai/',DeepSeek:'https://chat.deepseek.com/'};
 const iaOrder=()=>{const f=S.profile.ia;return f&&IAS[f]?[f,...Object.keys(IAS).filter(k=>k!==f)]:Object.keys(IAS)};
-const iaBar=()=>`<div class="iabar"><span class="hint" style="margin:0">Copiar y abrir en:</span>${iaOrder().map((k,i)=>`<a class="btn ${i===0&&S.profile.ia?'':'g'} sm" data-ia href="${IAS[k]}" target="_blank" rel="noopener">${esc(k)}</a>`).join('')}</div><p class="hint">Funciona con cualquier IA: si usas otra, pulsa «Copiar prompt» y pégalo allí.</p>`;
-const bindIA=(log)=>document.querySelectorAll('#dlg [data-ia]').forEach(a=>a.onclick=async()=>{await copy($('#outT').value);log()});
+const iaBar=()=>`<div class="gembar" style="margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn y" data-gemgen>✦ Generar aquí con Gemini</button><span class="hint" style="margin:0">Sin salir de Recreo. Antes de enviar se quitan los datos personales y el nombre del centro.${gemKey()?'':' Necesitas tu clave gratuita.'}</span></div><div id="gemOut"></div><div class="iabar"><span class="hint" style="margin:0">Copiar y abrir en:</span>${iaOrder().map((k,i)=>`<a class="btn ${i===0&&S.profile.ia?'':'g'} sm" data-ia href="${IAS[k]}" target="_blank" rel="noopener">${esc(k)}</a>`).join('')}</div><p class="hint">Funciona con cualquier IA: si usas otra, pulsa «Copiar prompt» y pégalo allí.</p>`;
+const bindIA=(log)=>{document.querySelectorAll('#dlg [data-ia]').forEach(a=>a.onclick=async()=>{await copy($('#outT').value);log()});document.querySelectorAll('#dlg [data-gemgen]').forEach(b=>b.onclick=()=>gemGen(log))};
 
 const ICONS={
 programar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -293,8 +294,9 @@ function vFavs(){const list=S.favs.map(getT).filter(Boolean);
 /* ---------- vista historial ---------- */
 function vHist(){const st=stats();
  $('#main').innerHTML=`<h1>Historial</h1><p class="lead">Llevas <b>${st.n}</b> prompts y unas <b>${fmt(st.t)}</b> ahorradas. Puedes volver a copiar cualquiera.</p>
- ${S.history.length?`<div class="acts" style="margin-bottom:14px"><button class="btn g sm" id="clrH">Vaciar historial</button></div><div class="hist">${S.history.slice().reverse().map(h=>{const c=cat(h.cat);return `<div class="hi-row"><span class="ic" style="background:${c.col}">${ico(h.cat)}</span><div><b>${esc(h.title)}</b><br><small>${new Date(h.date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${esc(h.ctx||'')}</small></div><span class="save">−${fmt(h.saved)}</span><button class="btn g sm" data-cp="${h.id}">Copiar</button><button class="btn g sm" data-rm="${h.id}" aria-label="Borrar">Borrar</button></div>`}).join('')}</div>`:'<div class="empty">Cuando copies tu primer prompt aparecerá aquí con el tiempo ahorrado.</div>'}`;
+ ${S.history.length?`<div class="acts" style="margin-bottom:14px"><button class="btn g sm" id="clrH">Vaciar historial</button></div><div class="hist">${S.history.slice().reverse().map(h=>{const c=cat(h.cat);return `<div class="hi-row"><span class="ic" style="background:${c.col}">${ico(h.cat)}</span><div><b>${esc(h.title)}</b><br><small>${new Date(h.date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${esc(h.ctx||'')}</small></div><span class="save">−${fmt(h.saved)}</span>${h.res?`<button class="btn y sm" data-vr="${h.id}">Ver resultado</button>`:''}<button class="btn g sm" data-cp="${h.id}">Copiar</button><button class="btn g sm" data-rm="${h.id}" aria-label="Borrar">Borrar</button></div>`}).join('')}</div>`:'<div class="empty">Cuando copies tu primer prompt aparecerá aquí con el tiempo ahorrado.</div>'}`;
  $('#main').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const h=S.history.find(x=>x.id==b.dataset.cp);if(h&&await copy(h.prompt))toast('Prompt copiado')});
+ $('#main').querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{const h=S.history.find(x=>x.id==b.dataset.vr);if(!h)return;modal(`<h2>${esc(h.title)}</h2><p class="hint">Generado con Gemini · ${new Date(h.date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})}</p><div class="md" style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)">${mdHTML(h.res)}</div><div class="acts"><button class="btn y sm" id="hvC">Copiar</button><button class="btn g sm" id="hvD">Descargar Word</button><button class="btn g sm" id="hvP">Imprimir o PDF</button></div>`);$('#hvC').onclick=async()=>{if(await copy(h.res))toast('Copiado')};$('#hvD').onclick=()=>download('recreo_'+h.date.slice(0,10)+'.doc',gemDoc(h.res),'application/msword');$('#hvP').onclick=()=>gemPrint(h.res)});
  $('#main').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.history=S.history.filter(x=>x.id!=b.dataset.rm);save();vHist()});
  const c=$('#clrH');if(c)c.onclick=()=>confirmBox('¿Vaciar todo el historial? También se pondrán a cero los minutos ahorrados.',()=>{S.history=[];save();vHist()})}
 
@@ -383,9 +385,16 @@ function vPerfil(){const p=S.profile;
   <label class="f"><span>Recursos del aula</span><input name="recursos" value="${esc(p.recursos)}" placeholder="Ej.: panel digital, 6 tabletas, biblioteca de aula"></label>
   <label class="f"><span>Mis preferencias de formato</span><textarea name="prefs" placeholder="Ej.: usa tablas, frases cortas, letra para imprimir en A4, incluye soluciones al final">${esc(p.prefs)}</textarea></label>
   <div class="acts"><button class="btn y" type="submit">Guardar perfil</button></div></div></form>
+ <div class="panel"><h2 style="margin-top:0">Conexión con Gemini (opcional)</h2><p class="hint" style="font-size:15px">Con tu clave gratuita de Gemini puedes generar los materiales dentro de Recreo con el botón «Generar aquí con Gemini» y corregir exámenes escaneados sin copiar ni pegar. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Conseguir mi clave</a>.</p>
+  <p class="hint" style="font-size:15px">Privacidad: antes de enviar, Recreo pasa el texto por el anonimizador, quita el nombre del centro, de la localidad y el tuyo, y te pregunta si encuentra posibles nombres. Según las condiciones de Google, con claves gratuitas lo enviado puede usarse para mejorar sus productos: no escribas nunca datos reales del alumnado.</p>
+  <label class="f"><span>Clave de Gemini</span><input type="password" id="pgK" autocomplete="off" value="${esc(S.gemKey||'')}" placeholder="AIza…"></label>
+  <div class="acts"><button class="btn g" id="pgSv">Guardar en este dispositivo</button><button class="btn g" id="pgTest">Comprobar</button>${S.gemKey?'<button class="btn g" id="pgDel">Borrar la clave</button>':''}</div><p class="hint" id="pgSt"></p></div>
  <div class="panel"><h2 style="margin-top:0">Copia de seguridad</h2><p class="hint" style="font-size:15px">Tus datos viven en este navegador. Para pasarlos a otro dispositivo, exporta y luego importa.</p>
   <div class="acts"><button class="btn g" id="exp">Exportar mis datos</button><label class="btn g" style="cursor:pointer">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
  $('#pf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const np={};for(const k of['nombre','rol','centro','localidad','nAl','ia','grupo','recursos','prefs'])np[k]=(fd.get(k)||'').trim();np.cursos=fd.getAll('cursos');np.areas=fd.getAll('areas');S.profile=np;save();toast('Perfil guardado');location.hash='#inicio'};
+ $('#pgSv').onclick=()=>{const k=$('#pgK').value.trim();if(!k){toast('Pega tu clave');return}S.gemKey=k;GEM.key=k;delete S.gemModel;save();toast('Clave guardada en este dispositivo');vPerfil()};
+ $('#pgTest').onclick=async()=>{const k=$('#pgK').value.trim()||gemKey();if(!k){toast('Pega tu clave');return}$('#pgSt').textContent='Comprobando…';try{delete S.gemModel;const m=await gemModel(k);$('#pgSt').textContent='Funciona. Modelo: '+m}catch(_){$('#pgSt').textContent='La clave no es válida o no tiene acceso a Gemini.'}};
+ const pd=$('#pgDel');if(pd)pd.onclick=()=>{delete S.gemKey;delete S.gemModel;GEM.key='';save();toast('Clave borrada');vPerfil()};
  $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[],gemKey:'',exams:(S.exams||[]).map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}))}),null,1);download('recreo-copia.json',d,'application/json')};
  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());S=Object.assign(S,d);save();toast('Datos importados');nav()}catch(_){toast('Ese archivo no es una copia de Recreo')}}}
 
@@ -847,6 +856,82 @@ function obPrompt(title,body,man,ia){const t={id:'obs-'+title,cat:'evaluar',t:ti
  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}`);
  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'evaluar',date:new Date().toISOString(),saved:man-ia,ctx:'Observación en el aula',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
+
+/* ---------- GEMINI: generar dentro de Recreo (protegido con el anonimizador) ---------- */
+let GG={hist:[],map:{},txt:'',log:null,busy:false};
+function mdHTML(md){const L=String(md).replace(/\r/g,'').split('\n');let out='',i=0;
+ const inl=s=>esc(s).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
+ const isLi=x=>/^\s*([-*•]|\d+[.)])\s+/.test(x),isTb=x=>/^\s*\|.*\|\s*$/.test(x);
+ while(i<L.length){const l=L[i];let m;
+  if(/^\s*```/.test(l)){const c=[];i++;while(i<L.length&&!/^\s*```/.test(L[i]))c.push(L[i++]);i++;out+=`<pre>${esc(c.join('\n'))}</pre>`;continue}
+  if(isTb(l)&&i+1<L.length&&/^\s*\|?\s*:?-{2,}/.test(L[i+1])){const row=x=>x.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());const hd=row(l);i+=2;const rows=[];while(i<L.length&&isTb(L[i]))rows.push(row(L[i++]));
+   out+=`<table><thead><tr>${hd.map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;continue}
+  if((m=l.match(/^\s*(#{1,6})\s+(.*)/))){const n=Math.min(6,m[1].length+1);out+=`<h${n}>${inl(m[2])}</h${n}>`;i++;continue}
+  if(isLi(l)){const ord=/^\s*\d/.test(l);const it=[];while(i<L.length&&(isLi(L[i])||(L[i].trim()&&/^\s{2,}/.test(L[i])&&it.length))){if(isLi(L[i]))it.push(L[i].replace(/^\s*([-*•]|\d+[.)])\s+/,''));else it[it.length-1]+=' '+L[i].trim();i++}
+   out+=`<${ord?'ol':'ul'}>${it.map(x=>`<li>${inl(x).replace(/^\[ \]\s*/,'☐ ').replace(/^\[x\]\s*/i,'☑ ')}</li>`).join('')}</${ord?'ol':'ul'}>`;continue}
+  if(/^\s*(---+|\*\*\*+)\s*$/.test(l)){out+='<hr>';i++;continue}
+  if(!l.trim()){i++;continue}
+  const p=[];while(i<L.length&&L[i].trim()&&!/^\s*(#{1,6}\s|```)/.test(L[i])&&!isLi(L[i])&&!isTb(L[i]))p.push(L[i++]);if(!p.length)p.push(L[i++]);out+=`<p>${p.map(inl).join('<br>')}</p>`}
+ return out}
+/* prepara el texto que sale hacia Gemini: sin centro ni localidad, anonimizado y con aviso de posibles nombres */
+function gemLimpio(txt){let t=String(txt).replace(/^- Centro: .*$/m,'- Centro: un centro público de Educación Infantil y Primaria de Castilla-La Mancha.');
+ const p=S.profile||{};[p.centro,p.localidad,p.nombre].filter(x=>x&&x.trim().length>2).forEach(x=>{t=t.replace(new RegExp(reEsc(x.trim()),'gi'),x===p.nombre?'[docente]':'[centro]')});
+ const r=anonymize(t);Object.assign(GG.map,A.map);const campos=[...document.querySelectorAll('#dlg input:not([type=password]):not([type=checkbox]),#dlg textarea:not(#outT)')].map(x=>x.value).join('\n');return{texto:r.out,n:r.count,sospechosos:gemSosp(campos,r.out)}}
+const GEM_NOMBRES=new Set('Aaron Adam Adrian Agustin Aitana Alba Alberto Alejandra Alejandro Alex Alexandra Alicia Alma Alonso Alvaro Amaia Amalia Amanda Amelia Ana Andrea Andres Angel Angela Antonia Antonio Ariadna Ariana Arturo Aurora Beatriz Bel Belen Blanca Bruno Candela Carla Carlos Carlota Carmen Carolina Catalina Cayetana Celia Claudia Cristian Cristina Daniel Daniela Dario David Diana Diego Dylan Elena Elia Elisa Eloy Elsa Emilio Emma Enrique Eric Erik Esther Eva Fatima Federico Felipe Fernando Francisco Gabriel Gabriela Gael Gema Gloria Gonzalo Guillermo Hector Hugo Ian Ignacio Ines Irene Isaac Isabel Ismael Ivan Izan Jaime Javier Jesus Joel Jordi Jorge Jose Josefa Juan Juana Julia Julian Julio Lara Laura Leire Leo Leonardo Lidia Lola Lorena Lorenzo Lucas Lucia Luis Luisa Luna Malak Manuel Manuela Marc Marcos Maria Mariana Marina Mario Marta Martin Martina Mateo Matias Mia Miguel Miriam Mohamed Monica Nahia Natalia Nerea Nicolas Noa Noelia Nora Nuria Olivia Oliver Omar Oscar Pablo Paola Patricia Pau Paula Pedro Pilar Rafael Ramon Raquel Raul Rayan Rebeca Ricardo Roberto Rocio Rodrigo Rosa Ruben Salma Samuel Sandra Santiago Sara Sergio Silvia Sofia Sonia Thiago Teresa Tomas Valentina Valeria Vega Veronica Victor Victoria Yasmin Youssef Zoe'.toLowerCase().split(' '));
+const gemSosp=(campos,todo)=>{const a=campos?suggestNames(campos):[];const b=suggestNames(todo).filter(c=>c.split(/\s+/).some(w=>GEM_NOMBRES.has(fold(w).toLowerCase())));return [...new Set(a.concat(b))].filter(n=>!/^(Alumno|Alumna|Persona)\b/.test(n)&&todo.includes(n))};
+const gemRest=t=>{const keep=A.map;A.map=Object.assign({},GG.map);const o=restore(t);A.map=keep;return o};
+async function gemStream(contents,onText){const key=gemKey();const model=await gemModel(key);
+ for(let intento=0;intento<2;intento++){const r=await fetch(`${GEM_URL}/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents,generationConfig:{temperature:0.7}})});
+  if(r.status===429&&intento===0){onText(null,'Gemini está ocupado; vuelvo a intentarlo en 20 segundos…');await new Promise(ok=>setTimeout(ok,20000));continue}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error(r.status===429?'Se ha superado el límite de uso gratuito de tu clave. Prueba dentro de un rato.':(m||'Error '+r.status))}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',all='';
+  while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+   while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;try{const j=JSON.parse(line.slice(5));const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t){all+=t;onText(all)}}catch(_){}}}
+  return{texto:all,model}}
+ throw new Error('Gemini no responde ahora mismo.')}
+function gemKeyForm(box,then){box.innerHTML=`<div class="panel" style="margin-top:12px"><h3 style="margin-top:0">Conecta tu clave de Gemini</h3>
+ <p class="hint" style="font-size:15px;margin-top:0">Es gratuita y personal: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">consíguela en Google AI Studio</a> con tu cuenta de Google, cópiala y pégala aquí. Solo se hace una vez si marcas «Recordar».</p>
+ <label class="f"><span>Clave de Gemini</span><input type="password" id="ggK" autocomplete="off" placeholder="AIza…"></label>
+ <label class="opt"><input type="checkbox" id="ggR" checked> Recordar la clave en este dispositivo (solo en tu equipo personal)</label>
+ <div class="acts"><button class="btn y" id="ggOk">Conectar y generar</button></div></div>`;
+ $('#ggOk').onclick=()=>{const k=$('#ggK').value.trim();if(!k){toast('Pega tu clave');return}GEM.key=k;if($('#ggR').checked){S.gemKey=k;save()}then()}}
+function gemGen(log){GG.log=log;const box=$('#gemOut');if(!box)return;
+ if(!gemKey()){gemKeyForm(box,()=>gemGen(log));return}
+ GG.hist=[];GG.map={};const L=gemLimpio($('#outT').value);
+ const enviar=(texto)=>{GG.hist=[{role:'user',parts:[{text:texto}]}];gemRun()};
+ if(L.sospechosos.length){box.innerHTML=`<div class="panel" style="margin-top:12px;border:2px solid var(--acc)"><h3 style="margin-top:0">Antes de enviar: ¿son nombres de personas?</h3>
+  <p style="font-size:15px">He encontrado estas palabras que podrían ser nombres. Si lo son, márcalas y las cambio por un código antes de que salgan de tu ordenador.</p>
+  <div class="checks">${L.sospechosos.map((n,i)=>`<label><input type="checkbox" data-sn="${i}" checked> ${esc(n)}</label>`).join('')}</div>
+  <div class="acts"><button class="btn y" id="snOk">Cambiar las marcadas y generar</button><button class="btn g" id="snCancel">Cancelar</button></div></div>`;
+  $('#snCancel').onclick=()=>{box.innerHTML=''};
+  $('#snOk').onclick=()=>{box.querySelectorAll('[data-sn]').forEach(c=>{if(c.checked)addName(L.sospechosos[+c.dataset.sn],null,true)});const L2=gemLimpio($('#outT').value);enviar(L2.texto)};return}
+ enviar(L.texto)}
+async function gemRun(){const box=$('#gemOut');if(!box||GG.busy)return;GG.busy=true;
+ const enviado=GG.hist[GG.hist.length-1].parts[0].text;
+ if(GG.hist.length===1)box.innerHTML=`<div class="panel" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Resultado de Gemini</h3><span class="hint" id="ggSt" style="margin:0">Generando…</span></div>
+  <details style="margin:8px 0"><summary style="cursor:pointer;font-size:14px;color:var(--mut)">Ver exactamente lo que se ha enviado (sin datos personales)</summary><pre id="ggSent" style="white-space:pre-wrap;font-size:13px;max-height:240px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px"></pre></details>
+  <div class="md" id="gemRes" style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);max-height:60vh;overflow:auto"></div>
+  <div id="ggAct"></div></div>`;
+ else{$('#ggSt').textContent='Aplicando el cambio…';$('#ggAct').innerHTML=''}
+ $('#ggSent').textContent=GG.hist.filter(x=>x.role==='user').map(x=>x.parts[0].text).join('\n\n— — —\n\n');
+ const res=$('#gemRes');
+ try{const r=await gemStream(GG.hist,(t,msg)=>{if(msg){$('#ggSt').textContent=msg;return}res.innerHTML=mdHTML(gemRest(t));res.scrollTop=res.scrollHeight});
+  GG.hist.push({role:'model',parts:[{text:r.texto}]});GG.txt=gemRest(r.texto);res.innerHTML=mdHTML(GG.txt);res.scrollTop=0;
+  $('#ggSt').textContent='Hecho con '+r.model;
+  if(GG.log){GG.log();const h=S.history[S.history.length-1];if(h){h.res=GG.txt.slice(0,30000);h.ia='Gemini';save();toast('Generado. Te has ganado unos '+fmt(h.saved)+' de recreo')}}
+  $('#ggAct').innerHTML=`<div class="acts"><button class="btn y sm" id="ggCp">Copiar</button><button class="btn g sm" id="ggDoc">Descargar Word</button><button class="btn g sm" id="ggPr">Imprimir o PDF</button></div>
+   <label class="f" style="margin-top:12px"><span>¿Quieres cambiar algo?</span><div style="display:flex;gap:8px"><input id="ggMore" placeholder="Ej.: hazlo más corto, añade una versión en lectura fácil, pon las soluciones al final" style="flex:1"><button class="btn g sm" id="ggGo">Pedir cambio</button></div></label>
+   <p class="hint">Revisa siempre el resultado antes de usarlo en clase.</p>`;
+  $('#ggCp').onclick=async()=>{if(await copy(GG.txt))toast('Copiado')};
+  $('#ggDoc').onclick=()=>download('recreo_'+new Date().toISOString().slice(0,10)+'.doc',gemDoc(GG.txt),'application/msword');
+  $('#ggPr').onclick=()=>gemPrint(GG.txt);
+  const more=()=>{const v=$('#ggMore').value.trim();if(!v)return;const L=gemLimpio(v);GG.hist.push({role:'user',parts:[{text:L.texto}]});GG.busy=false;gemRun()};
+  $('#ggGo').onclick=more;$('#ggMore').onkeydown=ev=>{if(ev.key==='Enter')more()}}
+ catch(x){$('#ggSt').textContent='';res.innerHTML=`<p class="warn">${esc(x.message==='clave'?'La clave no es válida. Revísala en «Mi perfil».':x.message)}</p>`;if(x.message==='clave'){delete S.gemKey;GEM.key='';save()}}
+ GG.busy=false}
+const GEM_CSS='body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.45;color:#000}h1,h2,h3,h4{color:#1a1f2b}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #777;padding:5px;vertical-align:top}th{background:#eee}';
+const gemDoc=t=>`<html><head><meta charset="utf-8"><style>${GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`;
+function gemPrint(t){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recreo</title><style>${GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se ha podido imprimir')}setTimeout(()=>f.remove(),1500)},300)}
 
 /* ---------- CORREGIR EXÁMENES ---------- */
 /* tipo, nombre, corto, modo (auto: se corrige sola · semi: sola si coincide · man: la puntúa el docente), etiqueta de la clave, ejemplo de clave, ejemplo de respuesta del alumno */
