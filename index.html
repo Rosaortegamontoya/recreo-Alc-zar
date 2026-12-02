@@ -851,7 +851,7 @@ function obPrompt(title,body,man,ia){const t={id:'obs-'+title,cat:'evaluar',t:ti
 /* ---------- CORREGIR EXÁMENES ---------- */
 /* tipo, nombre, corto, modo (auto: se corrige sola · semi: sola si coincide · man: la puntúa el docente), etiqueta de la clave, ejemplo de clave, ejemplo de respuesta del alumno */
 const QTIPOS=[
- ['test','Tipo test (una respuesta correcta)','Test','auto','Letra correcta','B','B'],
+ ['test','Tipo test (una respuesta correcta)','Test','auto','Letra de la respuesta correcta (A, B, C…)','B','B'],
  ['multiple','Elección múltiple (varias correctas)','Múltiple','auto','Letras correctas','A, C','AC'],
  ['vf','Verdadero o falso','V/F','auto','V o F (si hay varias afirmaciones, una por cada una: VFFV)','VFFV','VFFV'],
  ['relacion','Relacionar o unir con flechas','Relacionar','auto','Parejas correctas','1-B, 2-C, 3-A','1B 2C 3A'],
@@ -1032,7 +1032,7 @@ function exA(){const e=EX,cursos=S.profile.cursos&&S.profile.cursos.length?S.pro
 
  ${P.length===1&&!P[0].clave&&!P[0].enun&&!e.titulo?`<div class="panel" id="exStart" style="border:2px solid var(--acc)"><h2 style="margin-top:0;font-size:18px">¿Cómo quieres empezar?</h2><div class="hist">
  <div class="hi-row"><div><b>Tengo el examen hecho</b><br><small>Súbelo en Word, PDF o foto (o pega el texto) y Recreo crea las preguntas por ti.</small></div><button type="button" class="btn y" data-imp>Importar examen</button></div>
- <div class="hi-row"><div><b>Es un test o un verdadero/falso</b><br><small>Escribe la clave de respuestas seguida (ABDCA o VFFVV) y ya está.</small></div><button type="button" class="btn g" id="exGoKey">Escribir la clave</button></div>
+ <div class="hi-row"><div><b>Es un test o un verdadero/falso</b><br><small>Escribe seguidas las respuestas correctas, en orden: por ejemplo BADCA (la 1 es la b, la 2 la a…). Recreo crea las preguntas solo.</small></div><button type="button" class="btn g" id="exGoKey">Escribir la clave</button></div>
  <div class="hi-row"><div><b>Lo creo pregunta a pregunta</b><br><small>Añade cada pregunta con su formato y sus puntos.</small></div><button type="button" class="btn g" id="exGoMan">Empezar</button></div></div></div>`:''}
  <div class="panel"><h2 style="margin-top:0;font-size:18px">Preguntas</h2>
  <div class="acts" style="margin-top:0;margin-bottom:12px"><button type="button" class="btn g sm" data-imp>Importar examen (Word, PDF, foto)</button><button type="button" class="btn g sm" id="exRep">Repartir puntos</button></div>
@@ -1042,7 +1042,10 @@ function exA(){const e=EX,cursos=S.profile.cursos&&S.profile.cursos.length?S.pro
  <label class="f"><span>Qué se ha adaptado (lo leerá la IA)</span><input id="exVnota" value="${esc(V.nota||'')}" placeholder="Ej.: enunciados en lectura fácil, menos preguntas, sin penalizar ortografía"></label></div>
  ${exVer>0?'<div class="acts" style="margin-top:0;margin-bottom:12px"><button type="button" class="btn g sm" id="exVdel">Borrar esta versión</button></div>':''}`:''}
  <p class="hint" style="font-size:15px;margin-top:0">Elige el formato de cada pregunta, sus puntos y la respuesta correcta o los criterios. En «Aclaraciones» explica cómo quieres que se corrija (puntuación parcial, qué es imprescindible, qué no se tiene en cuenta…). Si vale más de una respuesta, sepáralas con «/». Si corriges con la IA a partir del escaneo, basta con el formato, los puntos y tus criterios: la IA lee las preguntas del examen.</p>
- <label class="f"><span>Atajo: crear varias preguntas cerradas de una vez</span><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="exKeyT" style="flex:0 0 auto;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px"><option value="test">Test: letras</option><option value="vf">Verdadero/falso: V y F</option></select><input id="exKey" placeholder="Ej.: ABDCA o VFFVV" style="flex:1;min-width:160px"><button type="button" class="btn g sm" id="exKeyB">Crear preguntas</button></div></label>
+ <div class="panel" id="exKeyBox" style="background:var(--soft);padding:16px;margin-bottom:16px"><h3 style="margin:0 0 6px;font-size:16px">Atajo para test y verdadero/falso: escribe la clave</h3>
+ <p style="margin:0 0 8px;font-size:15px">La <b>clave</b> es la <b>respuesta correcta de cada pregunta, en orden</b>, escrita seguida. Si en la pregunta 1 la buena es la <b>b</b>, en la 2 la <b>a</b> y en la 3 la <b>d</b>, escribe <b>BAD</b>. Recreo crea una pregunta por cada letra.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="exKeyT" aria-label="Tipo de preguntas" style="flex:0 0 auto;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px"><option value="test">Tipo test (letras A, B, C…)</option><option value="vf">Verdadero o falso (V y F)</option></select><input id="exKey" aria-label="Clave de respuestas" placeholder="Ej.: BADCA" style="flex:1;min-width:160px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:18px;letter-spacing:2px;text-transform:uppercase"><button type="button" class="btn y sm" id="exKeyB">Crear preguntas</button></div>
+ <p class="hint" id="exKeyPv" style="font-size:15px;margin-top:8px">Puedes dejar espacios para no perderte (BADCA BBCAD): no cuentan.</p></div>
  <div class="hist">${P.map((q,i)=>{const I=QI(q.tipo);return `<div class="hi-row" style="display:block">
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
    <b style="font-size:18px;min-width:42px">P${i+1}</b>
@@ -1070,12 +1073,16 @@ function exA(){const e=EX,cursos=S.profile.cursos&&S.profile.cursos.length?S.pro
  $('#exv').querySelectorAll('[data-q]').forEach(el=>{el.oninput=()=>{P[+el.dataset.i][el.dataset.q]=el.value;tot()};if(el.dataset.q==='tipo')el.onchange=()=>{P[+el.dataset.i].tipo=el.value;exA()}});
  $('#exv').querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qx;P.splice(i,1);e.alum.filter(a=>(a.v||0)===exVer).forEach(a=>{(a.r||[]).splice(i,1);(a.p||[]).splice(i,1)});if(!P.length)P.push({tipo:'test',enun:'',clave:'',pts:1});exA()});
  $('#exAdd').onclick=()=>{const t=$('#exAddT').value,last=P[P.length-1];P.push({tipo:t,enun:'',clave:'',acl:'',pts:QI(t)[3]==='man'?2:(last?last.pts:1)});exA()};
+ const kpv=()=>{const t=$('#exKeyT').value;let ls=$('#exKey').value.toUpperCase().replace(/[^A-ZÑ]/g,'').split('');if(t==='vf')ls=ls.filter(x=>x==='V'||x==='F');
+  $('#exKey').placeholder=t==='vf'?'Ej.: VFFVV':'Ej.: BADCA';
+  $('#exKeyPv').innerHTML=ls.length?'Se crearán <b>'+ls.length+' preguntas</b>: '+ls.slice(0,12).map((l,i)=>'P'+(i+1)+' → <b>'+(t==='vf'?(l==='V'?'Verdadero':'Falso'):l)+'</b>').join(' · ')+(ls.length>12?' …':''):'Puedes dejar espacios para no perderte (BADCA BBCAD): no cuentan.'};
+ $('#exKey').oninput=kpv;$('#exKeyT').onchange=kpv;
  $('#exKeyB').onclick=()=>{const t=$('#exKeyT').value;let ls=$('#exKey').value.toUpperCase().replace(/[^A-ZÑ]/g,'').split('');if(t==='vf')ls=ls.filter(x=>x==='V'||x==='F');if(!ls.length){toast(t==='vf'?'Escribe V y F seguidas':'Escribe las letras de la clave');return}
-  const vacio=P.length===1&&!P[0].clave&&!P[0].enun;if(vacio)P=[];const pts=P.length?+P[P.length-1].pts||1:1;
+  const vacio=P.length===1&&!P[0].clave&&!P[0].enun;if(vacio)P.length=0;const pts=P.length?+P[P.length-1].pts||1:1;
   ls.forEach(l=>P.push({tipo:t,enun:'',clave:l,acl:'',pts}));exA();toast(ls.length+' preguntas creadas')};
  const sp=$('#exStart');if(sp)$('#exv').prepend(sp);
  $('#exv').querySelectorAll('[data-imp]').forEach(b=>b.onclick=exImportar);
- const gk=$('#exGoKey');if(gk)gk.onclick=()=>{$('#exKey').scrollIntoView({behavior:'smooth',block:'center'});$('#exKey').focus()};
+ const gk=$('#exGoKey');if(gk)gk.onclick=()=>{$('#exKeyBox').scrollIntoView({behavior:'smooth',block:'center'});$('#exKey').focus()};
  const gm=$('#exGoMan');if(gm)gm.onclick=()=>{$('[data-e=titulo]').focus();$('#exAdd').scrollIntoView({behavior:'smooth',block:'center'})};
  $('#exRep').onclick=()=>{modal(`<h2>Repartir puntos</h2><p>Reparte un total entre las ${P.length} preguntas a partes iguales (redondeado a cuartos de punto). Después puedes ajustar las que valgan más.</p><label class="f"><span>Total de puntos del examen</span><input type="number" id="rpT" value="10" min="1" step="0.5"></label><div class="acts"><button class="btn y" id="rpOk">Repartir</button></div>`);
   $('#rpOk').onclick=()=>{const t=+$('#rpT').value||10;P.forEach(q=>q.pts=0);exRepartir(P,t);closeM();exA();toast('Puntos repartidos: '+t+' en total')}};
