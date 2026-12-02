@@ -312,12 +312,6 @@ Finalidad: {obj}
 Incluye: relación con el currículo, horario, ratio de acompañantes, medidas de seguridad y de accesibilidad, actividades antes, durante y después, presupuesto aproximado y texto de autorización para las familias.` },
 
 /* ---------------- EOA Y ORIENTACIÓN ---------------- */
-{ id:'demanda', cat:'orientacion', t:'Demanda al Equipo de Orientación', d:'Describe lo que observas de forma objetiva para derivar al EOA.', man:30, ia:5, c:'c',
-  f:['alum|Seudónimo|text||Alumno C','obs|Lo que observas|area||Le cuesta seguir instrucciones, se levanta mucho','medidas|Medidas ya aplicadas|area||Cambio de sitio, refuerzo en lectura'],
-  p:`Ayúdame a redactar la demanda de intervención al Equipo de Orientación y Apoyo sobre {alum}, de {curso}.
-Observaciones: {obs}
-Medidas ya aplicadas: {medidas}
-Redáctalo de forma objetiva (conductas observables, frecuencia, contexto), sin etiquetas ni diagnósticos, indicando puntos fuertes, áreas afectadas, medidas ordinarias aplicadas y su resultado, y qué se espera de la intervención.` },
 { id:'observacion', cat:'orientacion', t:'Registro de observación en el aula', d:'Plantilla para observar conductas, atención o interacción.', man:40, ia:6, c:'c',
   f:['foco|Qué observar|text||Atención y participación en clase'],
   p:`Diseña un registro de observación sistemática en el aula de {curso} centrado en: {foco}.
