@@ -258,10 +258,10 @@ function stats(){const now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);d0.s
 
 /* ---------- tarjetas ---------- */
 function cardHTML(t){const c=cat(t.cat),fav=S.favs.includes(t.id);
- return `<article class="card"><button class="open" data-open="${esc(t.id)}" aria-label="Abrir ${esc(t.t)}"></button>
+ return `<article class="card${t.dest?' dest':''}"${t.dest?' style="border:2px solid var(--acc);box-shadow:0 0 0 4px rgb(255 211 77 / .25)"':''}><button class="open" data-open="${esc(t.id)}" aria-label="Abrir ${esc(t.t)}"></button>
  <div class="hd"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span>
  <button class="star ${fav?'on':''}" data-fav="${esc(t.id)}" aria-label="${fav?'Quitar de':'Añadir a'} favoritos" aria-pressed="${fav}">${ico('star',20,fav?'currentColor':'none')}</button>
- <span class="tag" style="color:${c.col}">${t.tool?'Herramienta':esc(c.n)}</span></div>
+ <span class="tag" style="color:${c.col}">${t.dest?'<b style="color:#8a5a00">★ Recomendada</b>':t.tool?'Herramienta':esc(c.n)}</span></div>
  <h3>${esc(t.t)}</h3><p>${esc(t.d)}</p>
  <div class="time"><span>${ico('clock',15)} ${t.man} → <b>${t.ia} min</b></span><span class="save">−${fmt(t.man-t.ia)}</span></div></article>`}
 function bindCards(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openT(b.dataset.open));
@@ -287,7 +287,7 @@ function drawGrid(){const all=allT().filter(t=>!oculta(t)),norm=s=>s.normalize('
  $('#chips').innerHTML=`<button class="chip ${filt.cat?'':'on'}" data-c="">Para ti · ${ess.length}</button>`+CATS.map(c=>{const n=all.filter(t=>t.cat===c.id).length;return n?`<button class="chip ${filt.cat===c.id?'on':''}" data-c="${c.id}"><i style="background:${c.col}"></i>${esc(c.n)} · ${n}</button>`:''}).join('');
  $('#chips').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{filt.cat=b.dataset.c;drawGrid()});
  const q=norm(filt.q);const portada=!filt.cat&&!q;
- const list=(portada?ess:all).filter(t=>(!filt.cat||t.cat===filt.cat)&&(!q||norm(t.t+' '+t.d+' '+cat(t.cat).n).includes(q)));
+ const list=(portada?ess:all).filter(t=>(!filt.cat||t.cat===filt.cat)&&(!q||norm(t.t+' '+t.d+' '+cat(t.cat).n).includes(q))).sort((a,b)=>(b.dest?1:0)-(a.dest?1:0));
  $('#grid').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">No hay plantillas con esa búsqueda.</div>';bindCards($('#grid'));
  const ex=all.filter(esExtra),mo=$('#more');
  if(!portada||!ex.length){mo.innerHTML='';return}
@@ -324,6 +324,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  const fld=f=>{const id='fld_'+f.k;
   if(f.t==='sel')return `<label class="f"><span>${esc(f.l)}</span><select id="${id}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
   if(f.t==='area')return `<label class="f"><span>${esc(f.l)}</span><textarea id="${id}" placeholder="${esc(f.ph)}"></textarea></label>`;
+  if(f.t==='doc')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">Cargar desde Word o PDF<input type="file" data-doc="${id}" accept=".docx,.pdf,.txt" hidden></label><span class="hint" style="margin:0;align-self:center" data-docst="${id}">O pega el texto abajo.</span></div><textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%;min-height:180px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></div>`;
   return `<label class="f"><span>${esc(f.l)}</span><input id="${id}" ${f.t==='num'?'type="number" min="1" inputmode="numeric"':''} placeholder="${esc(f.ph)}"></label>`};
  const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
  modal(`<div class="hd" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span><span class="tag" style="margin:0;color:${c.col}">${esc(c.n)}</span></div>
@@ -337,6 +338,11 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  <div class="acts"><button class="btn y" id="gen">Generar prompt</button></div>
  <div id="res"></div>`);
  $('#goAnon').onclick=closeM;
+ $('#dlg').querySelectorAll('[data-doc]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const id=inp.dataset.doc,st=$('#dlg [data-docst="'+id+'"]');st.textContent='Leyendo '+f.name+'…';
+  try{const n=f.name.toLowerCase();let t='';if(n.endsWith('.docx'))t=await readDocx(await f.arrayBuffer());else if(n.endsWith('.pdf'))t=(await exPdfTexto(await f.arrayBuffer())).texto;else t=await f.text();
+   if(!t.trim()){st.textContent='No he encontrado texto: si es un escaneo, cópialo a mano o usa «Corregir exámenes → Importar».';return}
+   const r=anonymize(t);$('#'+id).value=r.out;st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
+  catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx) o PDF.'}});
  $('#gen').onclick=()=>{const v={};fs.forEach(f=>v[f.k]=($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;

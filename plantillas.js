@@ -9,7 +9,8 @@
      c    'ca' = pide curso y área · 'c' = solo curso · '' = nada
      rol  (opcional) cómo debe actuar la IA
      f    campos: "clave|Etiqueta|tipo|opciones separadas por ;|ejemplo"
-          tipos: text, area (texto largo), num, sel (desplegable)
+          tipos: text, area (texto largo), doc (texto largo que se puede cargar desde Word o PDF), num, sel (desplegable)
+     dest (opcional) 1 = ficha recomendada: sale la primera y destacada
      p    cuerpo del prompt. {clave} se sustituye por lo escrito.
           Si una línea solo tiene campos vacíos, se elimina sola.
    ============================================================ */
@@ -122,15 +123,40 @@ Texto:
 """
 {texto}
 """` },
-{ id:'examen-nee', cat:'inclusion', t:'Adaptar un examen', d:'Mismo examen con medidas de acceso y de formato.', man:45, ia:8, c:'ca',
-  f:['perfil|Necesidades|text||TDAH y dificultad en lectura','med|Medidas a aplicar|area||Enunciados cortos, una pregunta por página, ejemplo resuelto','ex|Examen original|area||Pega aquí el examen'],
-  p:`Adapta este examen de {area} ({curso}) para alumnado con: {perfil}.
-Medidas que quiero aplicar: {med}
-Mantén los mismos criterios de evaluación (es una adaptación de acceso, no de contenidos), señala qué has cambiado y por qué, y propón el tiempo extra recomendado.
-Examen:
+{ id:'examen-nee', dest:1, cat:'inclusion', t:'Adaptar un examen', d:'Sube tu examen y obtén la versión adaptada lista para imprimir, con solucionario, tabla de cambios y medidas de aplicación. Mismo nivel de exigencia, otra forma de acceder.', man:60, ia:10, c:'ca',
+  f:['perfil|¿Para qué perfil?|sel|Dificultad de atención (TDAH);Dislexia o dificultad lectora;TEA;Desconocimiento del castellano;Dificultades de aprendizaje generales;Discapacidad intelectual (con plan de trabajo);Discapacidad visual o motora;Varios perfiles (los describo abajo)|','nivel|Tipo de adaptación|sel|De acceso y formato: mismos criterios y contenidos;De contenidos según su plan de trabajo (adaptación curricular)|','det|Qué necesita y qué le funciona (sin nombres)|area||Se pierde en enunciados largos, lee despacio, rinde mejor con ejemplos y si le leen las preguntas','crit|Criterios o contenidos imprescindibles (para adaptación de contenidos)|area||Los de su plan de trabajo: suma y resta con llevadas, problemas de una operación','apoyos|Apoyos que puede tener durante la prueba|text||Lectura de enunciados por el docente, más tiempo, tabla de multiplicar','ex|Examen original|doc||Pega aquí el examen o cárgalo desde Word o PDF (sin datos de alumnado)'],
+  p:`Adapta este examen de {area} para {curso}.
+Perfil: {perfil}
+Tipo de adaptación: {nivel}
+Qué necesita y qué le funciona: {det}
+Criterios o contenidos imprescindibles: {crit}
+Apoyos durante la prueba: {apoyos}
+
+EXAMEN ORIGINAL
 """
 {ex}
-"""` },
+"""
+
+REGLAS DE LA ADAPTACIÓN
+- Si es de acceso y formato: NO cambies lo que se evalúa. Mantén los mismos criterios de evaluación, los mismos contenidos y la misma exigencia cognitiva; cambia solo cómo se presenta la prueba y cómo se responde. Conserva todas las preguntas; si reduces alguna, justifícalo.
+- Si es de contenidos (adaptación curricular): ajusta las preguntas a los criterios o contenidos imprescindibles indicados y a su nivel de competencia, sin infantilizar el formato.
+- Adapta TODAS las preguntas, sin resumir el examen.
+- Aplica solo las medidas que tengan sentido para el perfil indicado:
+  · Atención: una o dos tareas por bloque, instrucciones numeradas y cortas, palabra clave en negrita, casilla para marcar al terminar cada bloque, pausas previstas.
+  · Dislexia o dificultad lectora: letra sin serifa de 14 pt, interlineado 1,5, frases cortas en voz activa, sin dobles negaciones, opción de lectura en voz alta, no penalizar la ortografía salvo que sea lo que se evalúa.
+  · TEA: lenguaje literal, sin ironías ni preguntas ambiguas, estructura previsible, ejemplo resuelto, apoyo visual y cuánto espacio debe ocupar cada respuesta.
+  · Desconocimiento del castellano: vocabulario clave con pictogramas, glosario sencillo, frases simples y permitir responder señalando, dibujando o completando.
+  · Dificultades de aprendizaje o discapacidad intelectual: andamiaje paso a paso, ejemplos, apoyos visuales y formatos de respuesta más guiados (completar, relacionar, elegir).
+  · Visual o motora: tamaño de letra, contraste, más espacio y respuestas que se marquen en lugar de escribir.
+- Si cambias el formato de una pregunta (por ejemplo, de desarrollo a preguntas guiadas o de respuesta abierta a elección), di si eso altera lo que se evalúa.
+- No inventes diagnósticos ni datos.
+
+ENTREGA, EN ESTE ORDEN
+1. EXAMEN ADAPTADO listo para imprimir: encabezado con espacio para el nombre y la fecha, instrucciones numeradas, una tarea por bloque, espacio amplio para responder y, para las palabras clave, el pictograma que hay que buscar en ARASAAC.
+2. SOLUCIONARIO Y PUNTUACIÓN sobre 10: para cada pregunta, su formato (test, verdadero/falso, relacionar, completar huecos, ordenar, respuesta corta, desarrollo o problema), la respuesta correcta o los criterios de corrección y los puntos. Así se puede importar en «Corregir exámenes» de Recreo como versión adaptada.
+3. TABLA DE CAMBIOS: pregunta original · pregunta adaptada · qué se ha cambiado y por qué · criterio de evaluación que mantiene.
+4. MEDIDAS DE APLICACIÓN: tiempo extra recomendado, lugar, lectura de enunciados, materiales permitidos y cómo anticipárselo al alumno o alumna.
+5. CÓMO REGISTRARLO: en qué documento dejar constancia de la medida (registro de medidas de inclusión del aula o plan de trabajo, según el Decreto 85/2018 de inclusión educativa).` },
 { id:'pt-acnee', cat:'inclusion', t:'Plan de trabajo del alumno (ACNEAE)', d:'Borrador del plan de trabajo con objetivos, medidas y seguimiento.', man:120, ia:15, c:'ca',
   f:['alum|Seudónimo o iniciales|text||Alumno A','ref|Nivel de competencia curricular|text||Lectoescritura de 1º, matemáticas de 2º','nec|Necesidades y punto de partida|area||Dificultad en atención sostenida y en comprensión lectora','med|Medidas y profesionales|area||Apoyo de PT 3 sesiones, AL 2 sesiones'],
   p:`Redacta el borrador del plan de trabajo de {alum}, de {curso}, para el área de {area}, conforme al Decreto 85/2018 de inclusión educativa de Castilla-La Mancha.
