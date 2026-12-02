@@ -278,13 +278,22 @@ function vHome(){const p=S.profile,st=stats();
   <div class="stat"><span>Total acumulado</span><b>${fmt(st.t)}</b></div>
   <div class="stat"><span>Prompts usados</span><b>${st.n}</b></div></div>
  <label class="search">${ico('search',18)}<input id="q" type="search" placeholder="Buscar plantilla… (rúbrica, familias, TEA, acta…)" value="${esc(filt.q)}" aria-label="Buscar plantilla"></label>
- <div class="chips" id="chips"></div><div class="grid" id="grid"></div>`;
+ <div class="chips" id="chips"></div><div class="grid" id="grid"></div><div id="more"></div>`;
  const q=$('#q');q.oninput=()=>{filt.q=q.value;drawGrid()};drawGrid()}
-function drawGrid(){const all=allT(),norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
- $('#chips').innerHTML=`<button class="chip ${filt.cat?'':'on'}" data-c="">Todas · ${all.length}</button>`+CATS.map(c=>{const n=all.filter(t=>t.cat===c.id).length;return n?`<button class="chip ${filt.cat===c.id?'on':''}" data-c="${c.id}"><i style="background:${c.col}"></i>${esc(c.n)} · ${n}</button>`:''}).join('');
+const esExtra=t=>{const g=(typeof EXTRA!=='undefined')&&EXTRA[t.id];if(!g||t.mine||S.favs.includes(t.id))return false;return !((EXTRA_ROL[S.profile.rol]||[]).includes(g))};
+const oculta=t=>t.id==='rincones'&&(S.profile.cursos||[]).length>0&&!S.profile.cursos.some(c=>c.includes('años'));
+function drawGrid(){const all=allT().filter(t=>!oculta(t)),norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ const ess=all.filter(t=>!esExtra(t));
+ $('#chips').innerHTML=`<button class="chip ${filt.cat?'':'on'}" data-c="">Para ti · ${ess.length}</button>`+CATS.map(c=>{const n=all.filter(t=>t.cat===c.id).length;return n?`<button class="chip ${filt.cat===c.id?'on':''}" data-c="${c.id}"><i style="background:${c.col}"></i>${esc(c.n)} · ${n}</button>`:''}).join('');
  $('#chips').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{filt.cat=b.dataset.c;drawGrid()});
- const q=norm(filt.q);const list=all.filter(t=>(!filt.cat||t.cat===filt.cat)&&(!q||norm(t.t+' '+t.d+' '+cat(t.cat).n).includes(q)));
- $('#grid').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">No hay plantillas con esa búsqueda.</div>';bindCards($('#grid'))}
+ const q=norm(filt.q);const portada=!filt.cat&&!q;
+ const list=(portada?ess:all).filter(t=>(!filt.cat||t.cat===filt.cat)&&(!q||norm(t.t+' '+t.d+' '+cat(t.cat).n).includes(q)));
+ $('#grid').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">No hay plantillas con esa búsqueda.</div>';bindCards($('#grid'));
+ const ex=all.filter(esExtra),mo=$('#more');
+ if(!portada||!ex.length){mo.innerHTML='';return}
+ if(!filt.more){mo.innerHTML=`<div class="acts" style="justify-content:center;margin:22px 0"><button class="btn g" id="moreB">Ver más herramientas (${ex.length})</button></div><p class="hint" style="text-align:center">Fichas de uso puntual, de altas capacidades, del EOA y del equipo directivo. También aparecen al buscar.</p>`;$('#moreB').onclick=()=>{filt.more=true;drawGrid()};return}
+ mo.innerHTML=Object.keys(EXTRA_N).map(g=>{const L=ex.filter(t=>EXTRA[t.id]===g);return L.length?`<h2 style="font-size:18px;margin:26px 0 10px">${esc(EXTRA_N[g])}</h2><div class="grid">${L.map(cardHTML).join('')}</div>`:''}).join('')+`<div class="acts" style="justify-content:center;margin:22px 0"><button class="btn g" id="moreB">Ocultar estas herramientas</button></div>`;
+ $('#moreB').onclick=()=>{filt.more=false;drawGrid();scrollTo(0,0)};bindCards(mo)}
 
 /* ---------- vista favoritos ---------- */
 function vFavs(){const list=S.favs.map(getT).filter(Boolean);

@@ -28,6 +28,12 @@ const CATS = [
 
 const ROL_EOA = 'orientador/a educativo/a de un Equipo de Orientación y Apoyo (EOA) de un CEIP';
 
+/* Fichas que no salen en la pantalla de inicio (se ven con «Ver más herramientas», al buscar o al elegir su categoría).
+   Según la función del perfil, algunos grupos pasan a la pantalla de inicio. */
+const EXTRA={sda:'punt',trimestre:'punt',inicial:'punt',memoria:'dir',acta:'dir',correo:'dir',normativa:'dir',apoyos:'eoa',neaula:'eoa','estaciones-preparat':'prog',aacc:'aacc','tool-deteccion':'aacc','tool-compactar':'aacc'};
+const EXTRA_N={punt:'De uso puntual (una o dos veces al curso)',aacc:'Altas capacidades',eoa:'EOA y especialistas',dir:'Equipo directivo y coordinación',prog:'Programas (Prepara-T+)'};
+const EXTRA_ROL={'Orientación educativa':['eoa','aacc','prog'],'Pedagogía Terapéutica (PT)':['eoa','aacc'],'Audición y Lenguaje (AL)':['eoa'],'Equipo directivo':['dir','punt']};
+
 const PLANTILLAS = [
 /* ---------------- PROGRAMAR ---------------- */
 { id:'sda', cat:'programar', t:'Situación de aprendizaje completa', d:'SdA LOMLOE con competencias, criterios, saberes, sesiones, DUA y evaluación.', man:180, ia:30, c:'ca',
@@ -125,13 +131,6 @@ Examen:
 """
 {ex}
 """` },
-{ id:'perfil', cat:'inclusion', t:'Personalizar un recurso según perfil', d:'Prompt para NotebookLM u otra IA que ajusta un recurso a TDAH, dislexia, TEA, AACC, DI o ELE.', man:25, ia:3, c:'ca',
-  f:['perfil|Perfil|sel|TDAH;Dislexia;TEA;Altas capacidades;Discapacidad intelectual leve;Español como lengua nueva (ELE)|','rec|Qué recurso es|text||Unidad de los ecosistemas del libro'],
-  p:`Voy a darte el recurso «{rec}» de {area} para {curso}. Personalízalo para alumnado con {perfil}:
-- Explica qué barreras puede encontrar este alumnado en el recurso.
-- Reescribe o reorganiza el contenido aplicando pautas específicas para {perfil}.
-- Propón apoyos visuales, organizativos y de evaluación.
-- Mantén los aprendizajes esenciales y señala lo que se puede priorizar.` },
 { id:'pt-acnee', cat:'inclusion', t:'Plan de trabajo del alumno (ACNEAE)', d:'Borrador del plan de trabajo con objetivos, medidas y seguimiento.', man:120, ia:15, c:'ca',
   f:['alum|Seudónimo o iniciales|text||Alumno A','ref|Nivel de competencia curricular|text||Lectoescritura de 1º, matemáticas de 2º','nec|Necesidades y punto de partida|area||Dificultad en atención sostenida y en comprensión lectora','med|Medidas y profesionales|area||Apoyo de PT 3 sesiones, AL 2 sesiones'],
   p:`Redacta el borrador del plan de trabajo de {alum}, de {curso}, para el área de {area}, conforme al Decreto 85/2018 de inclusión educativa de Castilla-La Mancha.
@@ -144,10 +143,6 @@ Estructura: punto de partida, competencias y criterios de evaluación priorizado
   p:`Diseña actividades de enriquecimiento curricular para alumnado con altas capacidades de {curso}, en {area}, sobre «{tema}».
 Intereses: {int}
 Incluye: 3 tareas de profundización (más complejidad, no más cantidad), un pequeño proyecto de investigación, una propuesta de pensamiento creativo y cómo compartir el resultado con el grupo. Indica cómo evaluarlas.` },
-{ id:'dua-aula', cat:'inclusion', t:'Medidas DUA para mi aula', d:'Pautas concretas por principio DUA a partir de las barreras que observas.', man:60, ia:10, c:'ca',
-  f:['barr|Barreras o dificultades que observas|area||Les cuesta mantener la atención en explicaciones largas; varios no leen fluido'],
-  p:`En mi aula de {curso} ({area}) observo estas barreras: {barr}
-Propón medidas DUA concretas y realistas, organizadas por los tres principios (implicación, representación, acción y expresión), con un ejemplo práctico de cada una aplicado a {area}, y señala cuáles puedo empezar mañana sin preparar material.` },
 { id:'material-dua', cat:'inclusion', t:'Material DUA listo para usar', d:'Crea el material de una actividad en varios formatos (visual, lectura fácil, manipulativo) con opciones para responder y niveles de reto.', man:120, ia:15, c:'ca',
   f:['tema|Tema o contenido|text||El ciclo del agua','obj|Qué deben aprender|area||Nombrar y ordenar las fases del ciclo del agua y explicar una con sus palabras','tipo|Tipo de material|sel|Ficha de trabajo;Tarjetas o láminas visuales;Presentación para la pizarra digital;Juego o actividad manipulativa;Texto con actividades de comprensión;Pack completo (varios de los anteriores)|','barr|Barreras o diversidad del grupo (sin nombres)|area||Dos alumnos con dificultad lectora, una alumna con TEA que necesita anticipación, varios que acaban pronto'],
   p:`Elabora un material completo siguiendo el Diseño Universal para el Aprendizaje (DUA, pautas de CAST 3.0) para {curso}, área de {area}.
@@ -227,30 +222,27 @@ ESTRUCTURA OBLIGATORIA
 Las estaciones autónomas deben poder hacerse sin preguntar al docente. Prioriza materiales de bajo coste y reutilizables, y usa tablas cuando ayuden a leer de un vistazo.` },
 
 /* ---------------- EVALUAR ---------------- */
-{ id:'rubrica', cat:'evaluar', t:'Rúbrica de evaluación', d:'Rúbrica analítica con niveles de desempeño ligada a criterios.', man:45, ia:8, c:'ca',
-  f:['tarea|Tarea o producto|text||Exposición oral sobre un animal','crit|Criterios de evaluación o aspectos|area||Expresión oral, contenido, apoyo visual','niv|Nº de niveles|sel|4;3;5|'],
-  p:`Crea una rúbrica analítica para evaluar «{tarea}» en {curso}, área de {area}, con {niv} niveles de desempeño.
+{ id:'rubrica', cat:'evaluar', t:'Instrumento de evaluación', d:'Rúbrica, lista de cotejo o escala de valoración ligada a criterios, con la opción de pasarla a calificación.', man:45, ia:8, c:'ca',
+  f:['tipo|Tipo de instrumento|sel|Rúbrica analítica;Lista de cotejo (sí/no) para todo el grupo;Escala de valoración (1 a 4)|','tarea|Qué se evalúa|text||Exposición oral sobre un animal','crit|Criterios de evaluación o aspectos|area||Expresión oral, contenido, apoyo visual','niv|Niveles de desempeño (rúbrica)|sel|4;3;5|','calif|Pasar a calificación del boletín|sel|No;Sí, explícame cómo pasarlo a la calificación|'],
+  p:`Crea este instrumento de evaluación: {tipo}, para evaluar «{tarea}» en {curso}, área de {area}.
 Criterios o aspectos: {crit}
-En tabla: criterio, descriptores de cada nivel (observables y en positivo) y puntuación. Añade una versión en lenguaje sencillo para que el alumnado se autoevalúe.` },
-{ id:'cotejo', cat:'evaluar', t:'Lista de cotejo', d:'Indicadores observables de sí/no para observación directa.', man:30, ia:5, c:'ca',
-  f:['tarea|Qué se observa|text||Trabajo en equipo durante el proyecto','n|Nº de indicadores|num||10'],
-  p:`Diseña una lista de cotejo con {n} indicadores observables para «{tarea}» en {curso}, área de {area}. Formato de tabla preparada para el grupo-clase (columnas para cada alumno o alumna con iniciales) y una fila de observaciones.` },
-{ id:'escala', cat:'evaluar', t:'Escala de valoración', d:'Escala tipo Likert para actitudes, procesos o competencias.', man:35, ia:6, c:'ca',
-  f:['obj|Qué se valora|text||Autonomía en el trabajo personal'],
-  p:`Crea una escala de valoración (1 a 4) para valorar «{obj}» en {curso}, área de {area}: 8 a 10 ítems claros, descripción de cada valor de la escala y cómo convertirla en una valoración cualitativa.` },
-{ id:'diana', cat:'evaluar', t:'Diana de autoevaluación', d:'Diana o coevaluación visual para el alumnado.', man:25, ia:4, c:'ca',
-  f:['tarea|Tarea|text||Trabajo cooperativo de la semana'],
-  p:`Diseña una diana de autoevaluación y coevaluación para «{tarea}» en {curso}, {area}: 5 o 6 sectores con frases en primera persona adaptadas a la edad, 4 niveles por sector e instrucciones para usarla en el aula.` },
+Según el tipo:
+- Rúbrica analítica: tabla con cada criterio, descriptores observables y en positivo para {niv} niveles de desempeño y su puntuación, más una versión en lenguaje sencillo para que el alumnado se autoevalúe.
+- Lista de cotejo: 8 a 12 indicadores observables de sí/no en una tabla preparada para el grupo-clase (una columna por alumno o alumna con iniciales) y una fila de observaciones.
+- Escala de valoración: 8 a 10 ítems claros con la descripción de cada valor del 1 al 4 y cómo convertirla en una valoración cualitativa.
+Pasar a calificación: {calif}. Si es «Sí», propón cómo pasar los resultados a la calificación (Insuficiente, Suficiente, Bien, Notable, Sobresaliente) referida a los criterios de evaluación, con un ejemplo, y avisa de lo que debo comprobar en la normativa de evaluación de Castilla-La Mancha y en la propuesta curricular del centro.` },
+{ id:'autoeval', cat:'evaluar', t:'Autoevaluación del alumnado', d:'Diana, ficha con metacognición o semáforo rápido para que el alumnado valore su aprendizaje.', man:40, ia:6, c:'ca',
+  f:['tipo|Formato|sel|Diana de autoevaluación y coevaluación;Ficha de autoevaluación con metacognición;Semáforo o termómetro rápido para el final de la sesión|','tema|Unidad, tarea o sesión|text||Proyecto de los oficios'],
+  p:`Crea una herramienta de autoevaluación para {curso} sobre «{tema}» ({area}). Formato: {tipo}.
+- Diana: 5 o 6 sectores con frases en primera persona adaptadas a la edad, 4 niveles por sector e instrucciones para usarla también como coevaluación.
+- Ficha: frases «Sé…/Puedo…» con caritas o niveles, preguntas de metacognición (qué me costó, qué hice para superarlo), un objetivo personal para la próxima unidad y espacio para la valoración del docente.
+- Semáforo o termómetro: 3 o 4 frases muy cortas con apoyo visual para responder en un minuto y cómo usar los resultados para la siguiente sesión.
+Lista para imprimir, con letra grande y apoyos visuales.` },
 { id:'inicial', cat:'evaluar', t:'Evaluación inicial', d:'Prueba y observación de inicio de curso con registro.', man:120, ia:15, c:'ca',
   f:['foco|Aspectos que quiero conocer|area||Comprensión lectora, cálculo, hábitos de trabajo'],
   p:`Diseña una evaluación inicial para {curso} en {area}.
 Aspectos a conocer: {foco}
 Incluye: actividades breves (no un examen largo), observaciones a registrar, una tabla de registro para el grupo y cómo usar los resultados para organizar apoyos y agrupamientos.` },
-{ id:'calif', cat:'evaluar', t:'De niveles de desempeño a calificación', d:'Criterios justos para pasar de rúbricas a la calificación del boletín.', man:60, ia:10, c:'ca',
-  f:['inst|Instrumentos que uso|area||Rúbricas de tareas, observación diaria y pruebas escritas'],
-  p:`Ayúdame a establecer cómo pasar de los niveles de desempeño de mis instrumentos a la calificación de {area} en {curso} (Insuficiente, Suficiente, Bien, Notable, Sobresaliente), referida a los criterios de evaluación.
-Instrumentos: {inst}
-Propón un procedimiento claro y justificable ante las familias, con ejemplo numérico, y avisa de lo que debo comprobar en la normativa de evaluación vigente de Castilla-La Mancha y en la propuesta curricular del centro.` },
 { id:'sesion-ev', cat:'evaluar', t:'Síntesis para la sesión de evaluación', d:'Resumen del grupo y propuestas para el equipo docente.', man:90, ia:15, c:'c',
   f:['datos|Datos del grupo (anonimizados)|area||Pega aquí los datos con seudónimos'],
   p:`Con estos datos anonimizados del grupo de {curso}, prepara una síntesis para la sesión de evaluación: visión general del grupo, puntos fuertes, dificultades comunes, alumnado que necesita seguimiento (por seudónimo), propuestas de mejora y acuerdos a tomar.
@@ -279,10 +271,6 @@ Lista:
   p:`Analiza estos errores o producciones del grupo de {curso} en {area}:
 {err}
 Agrupa los errores por tipo, explica su posible causa, ordénalos por prioridad y propón 2 actividades breves para cada tipo y una forma de comprobar si se han superado.` },
-{ id:'autoeval', cat:'feedback', t:'Ficha de autoevaluación', d:'Ficha para que el alumnado reflexione sobre su aprendizaje.', man:60, ia:10, c:'ca',
-  f:['tema|Unidad o tarea|text||Proyecto de los oficios'],
-  p:`Crea una ficha de autoevaluación para {curso} sobre «{tema}» ({area}): frases «Sé…/Puedo…» con caritas o niveles, preguntas de metacognición (qué me costó, qué hice para superarlo), un objetivo personal para la próxima unidad y un espacio para la valoración del docente.` },
-
 /* ---------------- TUTORÍA Y FAMILIAS ---------------- */
 { id:'reunion-fam', cat:'tutoria', t:'Reunión general con familias', d:'Guion y presentación de la reunión de inicio o de trimestre.', man:60, ia:10, c:'c',
   f:['tipo|Momento|sel|Inicio de curso;Primer trimestre;Segundo trimestre;Final de curso|','temas|Temas a tratar|area||Horario, evaluación, deberes, uso de EducamosCLM, excursiones'],
@@ -360,10 +348,6 @@ PARTE 2 · MATERIAL VISUAL DE ANTICIPACIÓN para: {ant}
 Presenta el material en tablas listas para imprimir (una columna para el pictograma y otra para el texto), con letra grande y una instrucción por línea.` },
 
 /* ---------------- EOA Y ORIENTACIÓN ---------------- */
-{ id:'observacion', cat:'orientacion', t:'Registro de observación en el aula', d:'Plantilla para observar conductas, atención o interacción.', man:40, ia:6, c:'c',
-  f:['foco|Qué observar|text||Atención y participación en clase'],
-  p:`Diseña un registro de observación sistemática en el aula de {curso} centrado en: {foco}.
-Incluye: indicadores observables, momentos y contextos de observación, registro de frecuencia o duración, espacio para antecedentes y consecuencias, y cómo resumir los datos tras 2 semanas.` },
 { id:'pautas-casa', cat:'orientacion', t:'Pautas para las familias', d:'Recomendaciones sencillas para casa.', man:30, ia:5, c:'c',
   f:['tema|Tema|text||Rutinas de estudio y uso de pantallas'],
   p:`Redacta una hoja de pautas para las familias de alumnado de {curso} sobre «{tema}»: 6 a 8 pautas concretas y realistas, ejemplos de frases que pueden usar, qué evitar y cuándo pedir ayuda al centro. Lenguaje cercano y sin tecnicismos.` },
