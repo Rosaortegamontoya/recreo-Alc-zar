@@ -332,6 +332,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
  modal(`<div class="hd" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span><span class="tag" style="margin:0;color:${c.col}">${esc(c.n)}</span></div>
  <h2>${esc(t.t)}</h2><p class="lead" style="margin-bottom:14px">${esc(t.d)} · <b>${t.man} → ${t.ia} min</b> <span class="save">−${fmt(t.man-t.ia)}</span></p>
+ ${(p.grupos||[]).length?`<label class="f"><span>Grupo</span><select id="fld_grupo"><option value="">Ninguno / otro grupo</option>${p.grupos.map(g=>`<option value="${esc(g.id)}" ${g.id===S.lastGrupo?'selected':''}>${esc(grNom(g))}${g.n?' · '+esc(g.n)+' alumnos':''}${Object.keys(g.perf||{}).length?' · '+PERF_AL.filter(([k])=>(g.perf||{})[k]).map(([k,n])=>g.perf[k]+' '+perfP(n)).join(', '):''}</option>`).join('')}</select></label>`:''}
  <div class="row2">${hasC?`<label class="f"><span>Curso</span><select id="fld_curso">${cursos.map(x=>`<option value="${esc(x)}">${esc(cursoTxt(x))}</option>`).join('')}<option value="varios">Varios cursos / internivel</option></select></label>`:''}
  ${hasA?`<label class="f"><span>Área</span><select id="fld_area">${areas.map(x=>`<option>${esc(x)}</option>`).join('')}<option>Globalizado / varias áreas</option></select></label>`:''}</div>
  ${fs.map(fld).join('')}
@@ -341,6 +342,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  <div class="acts"><button class="btn y" id="gen">Generar prompt</button></div>
  <div id="res"></div>`);
  $('#goAnon').onclick=closeM;
+ const gsel=$('#fld_grupo');if(gsel){const syncG=()=>{const g=(p.grupos||[]).find(x=>x.id===gsel.value);if(g&&$('#fld_curso')){const o=[...$('#fld_curso').options].find(x=>x.value===g.nivel);if(o)$('#fld_curso').value=g.nivel}};gsel.onchange=()=>{S.lastGrupo=gsel.value;save();syncG()};syncG()}
  $('#dlg').querySelectorAll('[data-doc]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const id=inp.dataset.doc,st=$('#dlg [data-docst="'+id+'"]');st.textContent='Leyendo '+f.name+'…';
   try{const n=f.name.toLowerCase();const conImg=!!$('#dlg [data-thumbs="'+id+'"]');let t='';
    if(conImg){const fs=[...inp.files];let nimg=0,txt='';for(const g of fs){const gn=g.name.toLowerCase();
@@ -356,6 +358,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  $('#gen').onclick=()=>{const v={};fs.forEach(f=>v[f.k]=($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;
+  if($('#fld_grupo'))v._g=(p.grupos||[]).find(x=>x.id===$('#fld_grupo').value)||null;
   fs.filter(f=>f.t==='doc'&&f.o.includes('img')).forEach(f=>{if(DLGIMG.length&&!v[f.k])v[f.k]='el material está en las imágenes adjuntas'});
   let txt=build(t,v,$('#oAsk').checked,$('#oPref').checked);
   if(DLGIMG.length)txt=txt.replace('\nCONDICIONES',`\nIMÁGENES ADJUNTAS: te adjunto ${DLGIMG.length} ${DLGIMG.length===1?'imagen':'imágenes'} con el material del tema (${DLGIMG.map(m=>m.name).join(', ')}). Léelas y úsalas como base.\n\nCONDICIONES`);
@@ -377,8 +380,7 @@ function build(t,v,ask,pref){const p=S.profile;
  const centro=[p.centro,p.localidad].filter(Boolean).join(', ');
  if(centro)ctx.push(`- Centro: ${centro} (Castilla-La Mancha).`);
  if(p.rol)ctx.push(`- Soy ${p.rol.toLowerCase()}${p.areas&&p.areas.length?` e imparto ${p.areas.join(', ')}`:''}${p.cursos&&p.cursos.length?` en ${p.cursos.join(', ')}`:''}.`);
- if(p.nAl)ctx.push(`- Mi grupo tiene ${p.nAl} alumnos y alumnas.`);
- if(p.grupo)ctx.push(`- Características del grupo: ${p.grupo}`);
+ if(v._g)ctx.push(grTxt(v._g));else{if(p.nAl)ctx.push(`- Mi grupo tiene ${p.nAl} alumnos y alumnas.`);if(p.grupo)ctx.push(`- Características del grupo: ${p.grupo}`)}
  if(p.recursos)ctx.push(`- Recursos disponibles: ${p.recursos}`);
  const cond=['- Lenguaje claro y material directamente utilizable en el aula.','- No inventes normativa, códigos de criterios ni artículos: si no estás seguro de un dato, indícalo.','- No uses datos personales reales; utiliza iniciales o seudónimos.'];
  if(pref&&p.prefs)cond.push('- Mis preferencias de formato: '+p.prefs);
@@ -393,6 +395,29 @@ ${cond.join('\n')}`}
 function etapas(){const c=S.profile.cursos||[];const i=c.some(x=>x.includes('años')),pr=c.some(x=>!x.includes('años'));return i&&pr?'Educación Infantil y Primaria':i?'Educación Infantil':'Educación Primaria'}
 
 /* ---------- perfil ---------- */
+/* ---------- MIS GRUPOS (perfil del alumnado de cada clase, solo cifras) ---------- */
+const PERF_AL=[['tdah','TDAH'],['tea','TEA'],['aacc','Altas capacidades'],['dea','DEA (dislexia, discalculia, disgrafía)'],['tdl','Trastorno del lenguaje (TDL)'],['di','Discapacidad intelectual'],['sens','Discapacidad visual, auditiva o motora'],['ele','No domina el castellano'],['acs','Con adaptación curricular significativa'],['acc','Con adaptaciones de acceso o metodológicas']];
+const perfP=n=>n.replace(/^Con /,'').replace('No domina el castellano','desconocimiento del castellano').replace(/ \(.*\)/,'');
+const grNom=g=>`${g.nivel||''}${g.letra?' '+g.letra:''}`.trim()||'Grupo';
+function grTxt(g){const L=PERF_AL.filter(([k])=>+((g.perf||{})[k])>0).map(([k,n])=>`${g.perf[k]} con ${perfP(n)}`);
+ return `- Mi grupo: ${cursoTxt(g.nivel||'')}${g.letra?', clase '+g.letra:''}${g.n?`, ${g.n} alumnos y alumnas`:''}.`+(L.length?`\n- Perfiles del alumnado del grupo (solo cifras): ${L.join('; ')}.`:'')+(g.otros?`\n- Otras características del grupo: ${g.otros}`:'')+(L.length||g.otros?'\n- Ten en cuenta estos perfiles en la propuesta: diseño universal (DUA) para todo el grupo y, cuando haga falta, ajustes concretos para cada perfil, según el Decreto 85/2018 de inclusión educativa.':'')}
+function grPanel(){const G=S.profile.grupos||[];
+ return `<div class="panel" id="grP"><h2 style="margin-top:0">Mis grupos y su alumnado</h2>
+ <p class="hint" style="font-size:15px;margin-top:0">Añade cada clase en la que das clase y cuántos alumnos o alumnas hay de cada perfil. Al abrir una ficha eliges el grupo y la IA lo tiene en cuenta. <b>Solo cifras, nunca nombres.</b></p>
+ ${G.map((g,gi)=>`<div class="hi-row" style="display:block;margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+  <label class="f" style="margin:0;flex:0 0 260px"><span>Nivel</span><select data-gk="nivel" data-gi="${gi}">${CURSOS.map(c=>`<option value="${esc(c)}" ${c===g.nivel?'selected':''}>${esc(cursoTxt(c))}</option>`).join('')}</select></label>
+  <label class="f" style="margin:0;flex:0 0 110px"><span>Clase</span><input data-gk="letra" data-gi="${gi}" value="${esc(g.letra||'')}" placeholder="A"></label>
+  <label class="f" style="margin:0;flex:0 0 130px"><span>Nº de alumnos</span><input type="number" min="1" data-gk="n" data-gi="${gi}" value="${esc(g.n||'')}"></label>
+  <button type="button" class="btn g sm" data-gx="${gi}">Quitar grupo</button></div>
+  <p style="margin:12px 0 6px;font-weight:500;font-size:15px">¿Cuántos hay de cada perfil? <span class="hint">(deja en blanco si no hay)</span></p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px">${PERF_AL.map(([k,n])=>`<label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="number" min="0" inputmode="numeric" data-gp="${k}" data-gi="${gi}" value="${esc((g.perf||{})[k]||'')}" style="width:64px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center"> ${esc(n)}</label>`).join('')}</div>
+  <label class="f" style="margin:10px 0 0"><span>Otras características (sin nombres)</span><input data-gk="otros" data-gi="${gi}" value="${esc(g.otros||'')}" placeholder="Ej.: grupo muy participativo, ritmos lectores muy diversos, 2 de incorporación tardía"></label></div>`).join('')}
+ <div class="acts"><button type="button" class="btn y" id="grAdd">+ Añadir grupo</button></div></div>`}
+function grBind(){const G=()=>S.profile.grupos||(S.profile.grupos=[]);
+ $('#grAdd').onclick=()=>{G().push({id:'g'+Date.now(),nivel:(S.profile.cursos||[])[0]||'1º',letra:'',n:'',perf:{},otros:''});save();vPerfil();setTimeout(()=>$('#grP').scrollIntoView({behavior:'smooth',block:'end'}),50)};
+ document.querySelectorAll('#grP [data-gk]').forEach(el=>el.oninput=el.onchange=()=>{G()[+el.dataset.gi][el.dataset.gk]=el.value.trim();save()});
+ document.querySelectorAll('#grP [data-gp]').forEach(el=>el.oninput=()=>{const g=G()[+el.dataset.gi];g.perf=g.perf||{};const v=el.value.trim();if(v&&+v>0)g.perf[el.dataset.gp]=+v;else delete g.perf[el.dataset.gp];save()});
+ document.querySelectorAll('#grP [data-gx]').forEach(b=>b.onclick=()=>confirmBox('¿Quitar este grupo?',()=>{G().splice(+b.dataset.gx,1);save();vPerfil()}))}
 function vPerfil(){const p=S.profile;
  const chk=(name,list,sel)=>`<div class="checks">${list.map(x=>`<label><input type="checkbox" name="${name}" value="${esc(x)}" ${(sel||[]).includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>`;
  $('#main').innerHTML=`<h1>Mi perfil en el cole</h1><p class="lead">Se rellena una vez. Todo se guarda solo en este dispositivo y sirve de contexto previo en cada prompt.</p>
@@ -407,16 +432,18 @@ function vPerfil(){const p=S.profile;
   <label class="f" style="margin-top:14px"><span>Áreas de Primaria</span></label>${chk('areas',AREAS_PRI,p.areas)}
   <label class="f" style="margin-top:14px"><span>Apoyos y orientación</span></label>${chk('areas',AREAS_APO,p.areas)}
  </div><div class="panel"><div class="row2">
-  <label class="f"><span>Nº de alumnos y alumnas de tu grupo</span><input name="nAl" type="number" min="1" value="${esc(p.nAl)}"></label>
+  <label class="f"><span>Nº de alumnos y alumnas de tu grupo${(p.grupos||[]).length?' (si no eliges grupo)':''}</span><input name="nAl" type="number" min="1" value="${esc(p.nAl)}"></label>
   <label class="f"><span>IA que más usas (aparecerá la primera)</span><select name="ia"><option value="">Sin preferencia / otra</option>${Object.keys(IAS).map(k=>`<option ${p.ia===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label></div>
   <label class="f"><span>Características del grupo (sin nombres)</span><textarea name="grupo" placeholder="Ej.: grupo participativo, 3 alumnos con apoyo de PT, 2 de incorporación tardía, ritmos muy diversos en lectura">${esc(p.grupo)}</textarea></label>
   <label class="f"><span>Recursos del aula</span><input name="recursos" value="${esc(p.recursos)}" placeholder="Ej.: panel digital, 6 tabletas, biblioteca de aula"></label>
   <label class="f"><span>Mis preferencias de formato</span><textarea name="prefs" placeholder="Ej.: usa tablas, frases cortas, letra para imprimir en A4, incluye soluciones al final">${esc(p.prefs)}</textarea></label>
   <div class="acts"><button class="btn y" type="submit">Guardar perfil</button></div></div></form>
+ ${grPanel()}
  <div class="panel"><h2 style="margin-top:0">Conexión con Gemini</h2><p class="hint" style="font-size:15px">La clave de Gemini se configura ahora en <a href="#ajustes">Ajustes</a>.</p></div>
  <div class="panel"><h2 style="margin-top:0">Copia de seguridad</h2><p class="hint" style="font-size:15px">Tus datos viven en este navegador. Para pasarlos a otro dispositivo, exporta y luego importa.</p>
   <div class="acts"><button class="btn g" id="exp">Exportar mis datos</button><label class="btn g" style="cursor:pointer">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
- $('#pf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const np={};for(const k of['nombre','rol','centro','localidad','nAl','ia','grupo','recursos','prefs'])np[k]=(fd.get(k)||'').trim();np.cursos=fd.getAll('cursos');np.areas=fd.getAll('areas');S.profile=np;save();toast('Perfil guardado');location.hash='#inicio'};
+ $('#pf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const np={};for(const k of['nombre','rol','centro','localidad','nAl','ia','grupo','recursos','prefs'])np[k]=(fd.get(k)||'').trim();np.cursos=fd.getAll('cursos');np.areas=fd.getAll('areas');np.grupos=S.profile.grupos||[];S.profile=np;save();toast('Perfil guardado');location.hash='#inicio'};
+ grBind();
  $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[],gemKey:'',history:(S.history||[]).map(x=>Object.assign({},x,{res:undefined,prompt:anonymize(x.prompt||'').out})),exams:(S.exams||[]).map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}))}),null,1);download('recreo-copia.json',d,'application/json')};
  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());S=Object.assign(S,d);save();toast('Datos importados');nav()}catch(_){toast('Ese archivo no es una copia de Recreo')}}}
 
