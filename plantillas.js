@@ -148,6 +148,23 @@ Incluye: 3 tareas de profundización (más complejidad, no más cantidad), un pe
   f:['barr|Barreras o dificultades que observas|area||Les cuesta mantener la atención en explicaciones largas; varios no leen fluido'],
   p:`En mi aula de {curso} ({area}) observo estas barreras: {barr}
 Propón medidas DUA concretas y realistas, organizadas por los tres principios (implicación, representación, acción y expresión), con un ejemplo práctico de cada una aplicado a {area}, y señala cuáles puedo empezar mañana sin preparar material.` },
+{ id:'material-dua', cat:'inclusion', t:'Material DUA listo para usar', d:'Crea el material de una actividad en varios formatos (visual, lectura fácil, manipulativo) con opciones para responder y niveles de reto.', man:120, ia:15, c:'ca',
+  f:['tema|Tema o contenido|text||El ciclo del agua','obj|Qué deben aprender|area||Nombrar y ordenar las fases del ciclo del agua y explicar una con sus palabras','tipo|Tipo de material|sel|Ficha de trabajo;Tarjetas o láminas visuales;Presentación para la pizarra digital;Juego o actividad manipulativa;Texto con actividades de comprensión;Pack completo (varios de los anteriores)|','barr|Barreras o diversidad del grupo (sin nombres)|area||Dos alumnos con dificultad lectora, una alumna con TEA que necesita anticipación, varios que acaban pronto'],
+  p:`Elabora un material completo siguiendo el Diseño Universal para el Aprendizaje (DUA, pautas de CAST 3.0) para {curso}, área de {area}.
+Tema: {tema}
+Qué deben aprender: {obj}
+Tipo de material: {tipo}
+Barreras o diversidad del grupo: {barr}
+
+Quiero el MATERIAL TERMINADO, no recomendaciones. Entrégalo así:
+1. Objetivo en lenguaje del alumnado («Hoy aprendo a…») y vocabulario clave con la descripción del pictograma de cada palabra para buscarlo en ARASAAC.
+2. REPRESENTACIÓN · el mismo contenido en tres formatos: explicación breve con apoyo visual (indica qué imagen o esquema va en cada parte), versión en lectura fácil y un organizador gráfico (esquema, mapa o línea de pasos) listo para copiar.
+3. ACCIÓN Y EXPRESIÓN · la actividad principal con al menos tres formas de responder (escribir, dibujar u ordenar tarjetas, explicarlo oralmente o con material manipulativo) y una lista de pasos con casillas para comprobar.
+4. IMPLICACIÓN · un inicio motivador conectado con su entorno, posibilidad de elegir y una autoevaluación visual (semáforo o diana).
+5. TRES NIVELES de la actividad: con más apoyo (andamiaje, ejemplos resueltos, menos texto), estándar y con más reto (abierta, de pensamiento crítico o creativo).
+6. Ajustes concretos para las barreras indicadas.
+7. Textos listos para imprimir (fichas o tarjetas) con indicaciones de formato: letra grande sin serifa, una instrucción por línea, iconos y espacio para responder.
+Usa tablas cuando ayuden y lenguaje claro adaptado a la edad.` },
 { id:'neaula', cat:'inclusion', t:'Evaluación de las necesidades de mi aula', d:'Autoevaluación del aula en dos bloques (organización y DUA) e informe con necesidades y respuesta. Modelo de Ana Murcia a partir del Informe NEAULA de A. Márquez.', man:90, ia:15, c:'ca',
   f:['grupo|Cómo es el grupo (sin nombres)|area||22 alumnos, 3 con apoyo de PT, varios con castellano en aprendizaje, grupo muy hablador','bien|Lo que ya funciona bien en mi aula|area||Trabajo cooperativo en matemáticas, rincón de lectura, buen clima','mejorar|Lo que me gustaría mejorar|area||Tiempos de las tareas, ruido en las transiciones, pocos textos adaptados','docencia|Docencia compartida en el aula|sel|No tengo;Con PT;Con AL;Con PT y AL;Con otro docente del centro;Con docente de un programa (Prepara-T+, PROA+…)|','foco|Dimensión en la que centrarse|sel|Todas;Espacios y tiempos;Materiales;Organización y docencia compartida;Metodologías;Gestión de aula;Compromiso y motivación;Presentación de la información;Expresión del alumnado|'],
   p:`Ayúdame a evaluar las necesidades de mi aula de {curso} ({area}) con el modelo «Evaluación de las necesidades del aula» de Ana Murcia Asensio, adaptación del Informe NEAULA de Antonio Márquez.
