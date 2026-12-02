@@ -310,21 +310,23 @@ function vHist(){const st=stats();
  const c=$('#clrH');if(c)c.onclick=()=>confirmBox('¿Vaciar todo el historial? También se pondrán a cero los minutos ahorrados.',()=>{S.history=[];save();vHist()})}
 
 /* ---------- modal genérico ---------- */
-function modal(html){$('#dlg').innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;$('#modal').classList.add('show');$('#dlg .x').onclick=closeM}
+function modal(html){if(typeof DLGIMG!=='undefined')DLGIMG=[];$('#dlg').innerHTML='<button class="x" aria-label="Cerrar">×</button>'+html;$('#modal').classList.add('show');$('#dlg .x').onclick=closeM}
 function closeM(){$('#modal').classList.remove('show')}
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeM()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 function confirmBox(msg,ok){modal(`<h2>¿Seguro?</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" id="cOk">Sí, continuar</button><button class="btn g" id="cNo">Cancelar</button></div>`);$('#cOk').onclick=()=>{closeM();ok()};$('#cNo').onclick=closeM}
 
 /* ---------- generar prompt ---------- */
-function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link;return}const c=cat(t.cat),p=S.profile;
+let DLGIMG=[];
+function drawThumbs(id){const b=$('#dlg [data-thumbs="'+id+'"]');if(!b)return;b.innerHTML=DLGIMG.map((m,i)=>`<span style="position:relative;display:inline-block"><img src="data:image/jpeg;base64,${m.b64}" alt="${esc(m.name)}" style="height:80px;border:1px solid var(--line);border-radius:8px"><button type="button" data-rmimg="${i}" aria-label="Quitar imagen" style="position:absolute;top:2px;right:2px;border:0;border-radius:6px;background:#fff;width:24px;height:24px">×</button></span>`).join('');b.querySelectorAll('[data-rmimg]').forEach(x=>x.onclick=()=>{DLGIMG.splice(+x.dataset.rmimg,1);drawThumbs(id)})}
+function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link;return}DLGIMG=[];const c=cat(t.cat),p=S.profile;
  const cursos=(p.cursos&&p.cursos.length?p.cursos:CURSOS);
  const areas=(p.areas&&p.areas.length?p.areas:AREAS_PRI.concat(AREAS_INF));
  const fs=(t.f||[]).map(parseF);
  const fld=f=>{const id='fld_'+f.k;
   if(f.t==='sel')return `<label class="f"><span>${esc(f.l)}</span><select id="${id}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
   if(f.t==='area')return `<label class="f"><span>${esc(f.l)}</span><textarea id="${id}" placeholder="${esc(f.ph)}"></textarea></label>`;
-  if(f.t==='doc')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">Cargar desde Word o PDF<input type="file" data-doc="${id}" accept=".docx,.pdf,.txt" hidden></label><span class="hint" style="margin:0;align-self:center" data-docst="${id}">O pega el texto abajo.</span></div><textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%;min-height:180px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></div>`;
+  if(f.t==='doc')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">${f.o.includes('img')?'Subir foto, imagen o documento':'Cargar desde Word o PDF'}<input type="file" data-doc="${id}" ${f.o.includes('img')?'multiple ':''}accept=".docx,.pdf,.txt${f.o.includes('img')?',image/jpeg,image/png,image/webp':''}" hidden></label><span class="hint" style="margin:0;align-self:center" data-docst="${id}">${f.o.includes('img')?'Opcional. Comprueba que no salgan nombres ni caras del alumnado.':'O pega el texto abajo.'}</span></div>${f.o.includes('img')?`<div data-thumbs="${id}" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>`:''}<textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%;min-height:180px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></div>`;
   return `<label class="f"><span>${esc(f.l)}</span><input id="${id}" ${f.t==='num'?'type="number" min="1" inputmode="numeric"':''} placeholder="${esc(f.ph)}"></label>`};
  const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
  modal(`<div class="hd" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span><span class="tag" style="margin:0;color:${c.col}">${esc(c.n)}</span></div>
@@ -339,16 +341,26 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  <div id="res"></div>`);
  $('#goAnon').onclick=closeM;
  $('#dlg').querySelectorAll('[data-doc]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const id=inp.dataset.doc,st=$('#dlg [data-docst="'+id+'"]');st.textContent='Leyendo '+f.name+'…';
-  try{const n=f.name.toLowerCase();let t='';if(n.endsWith('.docx'))t=await readDocx(await f.arrayBuffer());else if(n.endsWith('.pdf'))t=(await exPdfTexto(await f.arrayBuffer())).texto;else t=await f.text();
+  try{const n=f.name.toLowerCase();const conImg=!!$('#dlg [data-thumbs="'+id+'"]');let t='';
+   if(conImg){const fs=[...inp.files];let nimg=0,txt='';for(const g of fs){const gn=g.name.toLowerCase();
+     if(/^image\//.test(g.type)){DLGIMG.push({name:g.name,b64:await exImgB64(g)});nimg++}
+     else if(gn.endsWith('.pdf')){const r=await exPdfTexto(await g.arrayBuffer());if(r.texto.trim().length>80)txt+=(txt?'\n\n':'')+r.texto;else{r.imgs.slice(0,4).forEach((b,k)=>DLGIMG.push({name:g.name+' (pág. '+(k+1)+')',b64:b}));nimg+=Math.min(4,r.imgs.length)}}
+     else if(gn.endsWith('.docx'))txt+=(txt?'\n\n':'')+await readDocx(await g.arrayBuffer());else txt+=(txt?'\n\n':'')+await g.text()}
+    drawThumbs(id);if(txt.trim()){const r=anonymize(txt);const ta=$('#'+id);ta.value=(ta.value?ta.value+'\n\n':'')+r.out}
+    st.textContent=(nimg?`${nimg} imagen(es) adjunta(s). `:'')+(txt.trim()?'Texto cargado abajo. ':'')+'Comprueba que no salgan nombres ni caras del alumnado.';inp.value='';return}
+   if(n.endsWith('.docx'))t=await readDocx(await f.arrayBuffer());else if(n.endsWith('.pdf'))t=(await exPdfTexto(await f.arrayBuffer())).texto;else t=await f.text();
    if(!t.trim()){st.textContent='No he encontrado texto: si es un escaneo, cópialo a mano o usa «Corregir exámenes → Importar».';return}
    const r=anonymize(t);$('#'+id).value=r.out;st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
   catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx) o PDF.'}});
  $('#gen').onclick=()=>{const v={};fs.forEach(f=>v[f.k]=($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;
-  const txt=build(t,v,$('#oAsk').checked,$('#oPref').checked);
+  fs.filter(f=>f.t==='doc'&&f.o.includes('img')).forEach(f=>{if(DLGIMG.length&&!v[f.k])v[f.k]='el material está en las imágenes adjuntas'});
+  let txt=build(t,v,$('#oAsk').checked,$('#oPref').checked);
+  if(DLGIMG.length)txt=txt.replace('\nCONDICIONES',`\nIMÁGENES ADJUNTAS: te adjunto ${DLGIMG.length} ${DLGIMG.length===1?'imagen':'imágenes'} con el material del tema (${DLGIMG.map(m=>m.name).join(', ')}). Léelas y úsalas como base.\n\nCONDICIONES`);
   $('#res').innerHTML=`<h2 style="font-size:18px">Tu prompt (puedes retocarlo)</h2><textarea class="out" id="outT">${esc(txt)}</textarea>
   <div class="acts"><button class="btn y" id="cp">Copiar prompt</button><button class="btn g" id="fv">${S.favs.includes(t.id)?'En favoritos':'Añadir a favoritos'}</button></div>${iaBar()}
+  ${DLGIMG.length?`<p class="warn" style="margin-top:12px">Si copias el prompt en otra IA, <b>adjunta también ${DLGIMG.length===1?'la imagen':'las imágenes'}</b> (${esc(DLGIMG.map(m=>m.name).join(', '))}). Con «Generar aquí con Gemini» se envían solas.</p>`:''}
   <p class="hint">Al copiarlo se suma al historial el tiempo ahorrado (${fmt(t.man-t.ia)}).</p>`;
   let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:[v.curso,v.area].filter(Boolean).join(' · '),prompt:$('#outT').value});if(S.history.length>300)S.history=S.history.slice(-300);save();toast('Copiado. Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
   $('#cp').onclick=async()=>{if(await copy($('#outT').value))log();else toast('Selecciona el texto y cópialo a mano')};
@@ -913,7 +925,7 @@ function gemKeyForm(box,then){box.innerHTML=`<div class="panel" style="margin-to
 function gemGen(log){GG.log=log;const box=$('#gemOut');if(!box)return;
  if(!gemKey()){gemKeyForm(box,()=>gemGen(log));return}
  GG.hist=[];GG.map={};const L=gemLimpio($('#outT').value);
- const enviar=(texto)=>{GG.hist=[{role:'user',parts:[{text:texto}]}];gemRun()};
+ const enviar=(texto)=>{GG.hist=[{role:'user',parts:[{text:texto},...DLGIMG.map(m=>({inline_data:{mime_type:'image/jpeg',data:m.b64}}))]}];gemRun()};
  if(L.sospechosos.length){box.innerHTML=`<div class="panel" style="margin-top:12px;border:2px solid var(--acc)"><h3 style="margin-top:0">Antes de enviar: ¿son nombres de personas?</h3>
   <p style="font-size:15px">He encontrado estas palabras que podrían ser nombres. Si lo son, márcalas y las cambio por un código antes de que salgan de tu ordenador.</p>
   <div class="checks">${L.sospechosos.map((n,i)=>`<label><input type="checkbox" data-sn="${i}" checked> ${esc(n)}</label>`).join('')}</div>

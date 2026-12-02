@@ -9,7 +9,7 @@
      c    'ca' = pide curso y área · 'c' = solo curso · '' = nada
      rol  (opcional) cómo debe actuar la IA
      f    campos: "clave|Etiqueta|tipo|opciones separadas por ;|ejemplo"
-          tipos: text, area (texto largo), doc (texto largo que se puede cargar desde Word o PDF), num, sel (desplegable)
+          tipos: text, area (texto largo), doc (texto largo que se puede cargar desde Word o PDF; con la opción «img» admite también fotos e imágenes), num, sel (desplegable)
      dest (opcional) 1 = ficha recomendada: sale la primera y destacada
      p    cuerpo del prompt. {clave} se sustituye por lo escrito.
           Si una línea solo tiene campos vacíos, se elimina sola.
@@ -101,9 +101,11 @@ Para cada una: nombre, dinámica, reglas, materiales, duración, cómo participa
   f:['cont|Contenido matemático|text||Restas con llevadas','n|Nº de problemas|num||8','ctx|Contexto cercano|text||El mercado, las fiestas del pueblo, el comedor'],
   p:`Redacta {n} problemas de matemáticas para {curso} sobre «{cont}», ambientados en: {ctx}.
 Ordénalos de menor a mayor dificultad, incluye alguno de varios pasos y uno abierto o de invención. Añade las soluciones y una pista para cada problema.` },
-{ id:'guia', cat:'materiales', t:'Guía de estudio para el alumnado', d:'Resumen visual con esquema, ideas clave y autoevaluación.', man:45, ia:8, c:'ca',
-  f:['tema|Tema|text||El sistema solar'],
-  p:`Crea una guía de estudio sobre «{tema}» para {curso}, área de {area}: ideas clave en frases cortas, un esquema o mapa conceptual en texto, vocabulario, 3 trucos para recordar y 5 preguntas de autoevaluación con soluciones al final.` },
+{ id:'guia', cat:'materiales', t:'Guía de estudio para el alumnado', d:'Resumen visual con esquema, ideas clave y autoevaluación. Puedes partir de una foto del libro, una imagen o un documento.', man:45, ia:8, c:'ca',
+  f:['tema|Tema|text||El sistema solar','mat|Material del tema (opcional)|doc|img|Si lo ves necesario, sube una foto de la página del libro, una imagen o un documento, o pega aquí el texto'],
+  p:`Crea una guía de estudio sobre «{tema}» para {curso}, área de {area}.
+Basa la guía en este material (respeta su contenido y su vocabulario; si es una imagen o una foto adjunta, léela con atención): «{mat}»
+Incluye: ideas clave en frases cortas, un esquema o mapa conceptual en texto, vocabulario con la palabra para buscar su pictograma en ARASAAC, 3 trucos para recordar y 5 preguntas de autoevaluación con las soluciones al final. Lista para imprimir, con letra grande y apoyos visuales.` },
 { id:'cuento', cat:'materiales', t:'Cuento para trabajar un valor o contenido', d:'Relato original con preguntas y actividad posterior.', man:45, ia:8, c:'c',
   f:['tema|Valor o contenido|text||Aceptar las diferencias','pers|Personajes o ambientación|text||Animales del bosque'],
   p:`Escribe un cuento original para {curso} sobre «{tema}», con estos personajes o ambientación: {pers}.
