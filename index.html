@@ -417,7 +417,7 @@ function vPerfil(){const p=S.profile;
  <div class="panel"><h2 style="margin-top:0">Copia de seguridad</h2><p class="hint" style="font-size:15px">Tus datos viven en este navegador. Para pasarlos a otro dispositivo, exporta y luego importa.</p>
   <div class="acts"><button class="btn g" id="exp">Exportar mis datos</button><label class="btn g" style="cursor:pointer">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
  $('#pf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const np={};for(const k of['nombre','rol','centro','localidad','nAl','ia','grupo','recursos','prefs'])np[k]=(fd.get(k)||'').trim();np.cursos=fd.getAll('cursos');np.areas=fd.getAll('areas');S.profile=np;save();toast('Perfil guardado');location.hash='#inicio'};
- $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[],gemKey:'',exams:(S.exams||[]).map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}))}),null,1);download('recreo-copia.json',d,'application/json')};
+ $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[],gemKey:'',history:(S.history||[]).map(x=>Object.assign({},x,{res:undefined,prompt:anonymize(x.prompt||'').out})),exams:(S.exams||[]).map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}))}),null,1);download('recreo-copia.json',d,'application/json')};
  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());S=Object.assign(S,d);save();toast('Datos importados');nav()}catch(_){toast('Ese archivo no es una copia de Recreo')}}}
 
 /* ---------- mis plantillas ---------- */
@@ -912,7 +912,14 @@ async function gemLista(key){let L=(S.gemModelsK===key.slice(-6))?S.gemModels:nu
  const ord=L.slice().sort((a,b)=>rank(a)-rank(b)||ver(b)-ver(a));
  const hoy=new Date().toISOString().slice(0,10);return [...new Set([S.gemModelFix,S.gemDia===hoy?S.gemModel:null,...ord,'gemini-2.5-flash','gemini-2.5-flash-lite'].filter(Boolean))].slice(0,8)}
 /* llama a Gemini y, si un modelo falla (límite agotado, retirado o error del servidor), prueba con el siguiente */
-async function gemCall(metodo,body,onMsg){const key=gemKey();const L=await gemLista(key);let last='';
+/* ESCUDO DE PRIVACIDAD: última comprobación antes de que salga nada hacia Gemini. Si encuentra un dato personal, no envía. */
+function gemEscudo(body){const T=[];(body.contents||[]).forEach(c=>(c.parts||[]).forEach(p=>{if(p.text)T.push(p.text)}));const txt=T.join('\n');const hall=new Set();
+ const pat={dni:'un DNI o NIE',tel:'un teléfono',mail:'un correo electrónico'};
+ for(const k of Object.keys(pat)){const re=new RegExp(RX[k].re.source,RX[k].re.flags.replace('g',''));if(re.test(txt))hall.add(pat[k])}
+ const nombres=[...(S.dict||[]).map(d=>d.real),...(S.exams||[]).flatMap(e=>(e.alum||[]).map(a=>a.real)),...(typeof EX!=='undefined'&&EX?(EX.alum||[]).map(a=>a.real):[]),S.profile.nombre,S.profile.centro].filter(n=>n&&n.trim().length>2);
+ for(const n of nombres){if(nameRe(n.trim()).test(txt)){hall.add('el nombre de una persona de tu lista o tu diccionario');break}}
+ if(hall.size)throw new Error('privacidad: '+[...hall].join(', '))}
+async function gemCall(metodo,body,onMsg){gemEscudo(body);const key=gemKey();const L=await gemLista(key);let last='';
  for(const [i,model] of L.entries()){let r;
   try{r=await fetch(`${GEM_URL}/${model}:${metodo}${metodo.includes('?')?'&':'?'}key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(_){throw new Error('No hay conexión a internet.')}
   if(r.ok){if(!S.gemModelFix){S.gemModel=model;S.gemModelK=key.slice(-6);S.gemDia=new Date().toISOString().slice(0,10);save()}return{r,model}}
@@ -935,7 +942,10 @@ function gemKeyForm(box,then){box.innerHTML=`<div class="panel" style="margin-to
 function gemGen(log){GG.log=log;const box=$('#gemOut');if(!box)return;
  if(!gemKey()){gemKeyForm(box,()=>gemGen(log));return}
  GG.hist=[];GG.map={};const L=gemLimpio($('#outT').value);
- const enviar=(texto)=>{GG.hist=[{role:'user',parts:[{text:texto},...DLGIMG.map(m=>({inline_data:{mime_type:'image/jpeg',data:m.b64}}))]}];gemRun()};
+ const enviar=(texto)=>{const go=()=>{GG.hist=[{role:'user',parts:[{text:texto},...DLGIMG.map(m=>({inline_data:{mime_type:'image/jpeg',data:m.b64}}))]}];gemRun()};
+  if(!DLGIMG.length){go();return}
+  box.innerHTML=`<div class="panel" style="margin-top:12px;border:2px solid var(--acc)"><h3 style="margin-top:0">Antes de enviar las imágenes</h3><p style="font-size:15px">Recreo puede limpiar el texto, pero <b>no puede revisar las imágenes</b>. Mira las miniaturas y confirma:</p><label class="opt"><input type="checkbox" id="imgOk"> No aparecen nombres, caras, firmas ni ningún dato del alumnado o de las familias.</label><div class="acts"><button class="btn y" id="imgGo" disabled>Enviar y generar</button><button class="btn g" id="imgNo">Generar sin las imágenes</button></div></div>`;
+  $('#imgOk').onchange=ev=>{$('#imgGo').disabled=!ev.target.checked};$('#imgGo').onclick=go;$('#imgNo').onclick=()=>{DLGIMG=[];document.querySelectorAll('[data-thumbs]').forEach(b=>b.innerHTML='');go()}};
  if(L.sospechosos.length){box.innerHTML=`<div class="panel" style="margin-top:12px;border:2px solid var(--acc)"><h3 style="margin-top:0">Antes de enviar: ¿son nombres de personas?</h3>
   <p style="font-size:15px">He encontrado estas palabras que podrían ser nombres. Si lo son, márcalas y las cambio por un código antes de que salgan de tu ordenador.</p>
   <div class="checks">${L.sospechosos.map((n,i)=>`<label><input type="checkbox" data-sn="${i}" checked> ${esc(n)}</label>`).join('')}</div>
@@ -964,7 +974,7 @@ async function gemRun(){const box=$('#gemOut');if(!box||GG.busy)return;GG.busy=t
   $('#ggPr').onclick=()=>gemPrint(GG.txt,GG.css);
   const more=()=>{const v=$('#ggMore').value.trim();if(!v)return;const L=gemLimpio(v);GG.hist.push({role:'user',parts:[{text:L.texto}]});GG.busy=false;gemRun()};
   $('#ggGo').onclick=more;$('#ggMore').onkeydown=ev=>{if(ev.key==='Enter')more()}}
- catch(x){$('#ggSt').textContent='';res.innerHTML=`<p class="warn">${esc(x.message==='clave'?'La clave no es válida. Revísala en «Ajustes».':x.message)}</p>`;if(x.message==='clave'){delete S.gemKey;GEM.key='';save()}}
+ catch(x){$('#ggSt').textContent='';res.innerHTML=`<p class="warn">${x.message.startsWith('privacidad')?'<b>No se ha enviado nada.</b> El escudo de privacidad ha encontrado '+esc(x.message.slice(12))+' en el texto. Bórralo del prompt (o añádelo al anonimizador) y vuelve a intentarlo.':esc(x.message==='clave'?'La clave no es válida. Revísala en «Ajustes».':x.message)}</p>`;if(x.message==='clave'){delete S.gemKey;GEM.key='';save()}}
  GG.busy=false}
 const GEM_CSS='body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.45;color:#000}h1,h2,h3,h4{color:#1a1f2b}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #777;padding:5px;vertical-align:top}th{background:#eee}';
 const gemDoc=(t,css)=>`<html><head><meta charset="utf-8"><style>${css||GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`;
@@ -1049,7 +1059,7 @@ function vAjustes(){const k=S.gemKey||'';
  <div class="panel"><h2 style="margin-top:0;font-size:18px">Qué puedes hacer con ella</h2>
   <ul style="font-size:15px;line-height:1.6;margin:0;padding-left:20px"><li><b>Generar aquí con Gemini</b> en todas las fichas: el resultado sale dentro de Recreo y puedes descargarlo en Word, imprimirlo o pedir cambios.</li><li><b>Corregir exámenes escaneados</b> automáticamente, con tus criterios.</li><li><b>Importar exámenes</b> hechos (Word, PDF o foto) y adaptar textos a lectura fácil a partir de fotos.</li></ul></div>
  <div class="panel"><h2 style="margin-top:0;font-size:18px">Privacidad</h2>
-  <ul style="font-size:15px;line-height:1.6;margin:0;padding-left:20px"><li>Antes de enviar nada, Recreo pasa el texto por el anonimizador, quita el nombre del centro, de la localidad y el tuyo, y te pregunta por los posibles nombres de personas que encuentre.</li><li>Puedes ver exactamente lo que se ha enviado en cada resultado.</li><li>En los exámenes escaneados, el nombre se tapa en tu ordenador y la IA solo ve un código.</li><li>Según las condiciones de Google, con las claves gratuitas el contenido enviado puede usarse para mejorar sus productos. Por eso: <b>nunca escribas datos reales del alumnado</b> y consulta con el equipo directivo si el centro permite esta vía.</li><li>El uso gratuito tiene un límite diario. Si se agota, espera o copia el prompt en otra IA.</li></ul></div>`;
+  <ul style="font-size:15px;line-height:1.6;margin:0;padding-left:20px"><li>Antes de enviar nada, Recreo pasa el texto por el anonimizador, quita el nombre del centro, de la localidad y el tuyo, y te pregunta por los posibles nombres de personas que encuentre.</li><li><b>Escudo de privacidad:</b> justo antes de cada envío, Recreo comprueba que no salga ningún DNI, teléfono, correo ni ningún nombre de tus listas o de tu diccionario. Si encuentra alguno, no envía nada y te avisa.</li><li>Las <b>fotos e imágenes</b> no se pueden revisar automáticamente: Recreo te pide que confirmes que no aparecen nombres, caras ni datos antes de enviarlas.</li><li>Puedes ver exactamente lo que se ha enviado en cada resultado.</li><li>En los exámenes escaneados, el nombre se tapa en tu ordenador (en todas las páginas), la IA solo ve un código y hay que confirmar la vista previa antes de corregir.</li><li>Las copias de seguridad no incluyen la clave, los nombres, los recortes de nombres ni los resultados generados.</li><li>Según las condiciones de Google, con las claves gratuitas el contenido enviado puede usarse para mejorar sus productos. Por eso: <b>nunca escribas datos reales del alumnado</b> y consulta con el equipo directivo si el centro permite esta vía.</li><li>El uso gratuito tiene un límite diario. Si se agota, espera o copia el prompt en otra IA.</li></ul></div>`;
  $('#ajVer').onclick=()=>{const i=$('#ajK');i.type=i.type==='password'?'text':'password';$('#ajVer').textContent=i.type==='password'?'Mostrar':'Ocultar'};
  $('#ajM').onchange=ev=>{if(ev.target.value){S.gemModelFix=ev.target.value;S.gemModel=ev.target.value;S.gemModelK=(S.gemKey||'').slice(-6)}else{delete S.gemModelFix;delete S.gemModel}save();toast('Modelo guardado')};
  $('#ajSv').onclick=async()=>{const k=$('#ajK').value.trim();if(!k){toast('Pega tu clave');return}const st=$('#ajSt');st.textContent='Comprobando…';
@@ -1189,7 +1199,7 @@ Para cada pregunta del examen, en orden:
 - "clave": la respuesta correcta en este formato según el tipo → test: la letra (B) · multiple: letras separadas por comas (A, C) · vf: V o F, y si la pregunta tiene varias afirmaciones, una letra por afirmación en orden (VFFV) · relacion: parejas (1-B, 2-C, 3-A) · huecos: lo que va en cada hueco separado por punto y coma · ordenar: el orden correcto (3, 1, 4, 2) · corta: la respuesta (si valen varias, sepáralas con /) · desarrollo, problema u otro: la respuesta esperada y los criterios de corrección en una o dos frases.
 - "pts": los puntos si aparecen en el examen; si no, 0.
 - "acl": cualquier indicación de corrección que aparezca en el examen; si no, cadena vacía.
-Si el examen ya trae las soluciones, úsalas. Si no, propón tú la respuesta correcta: el docente la revisará.${!conImg&&IMP.texto?`\n\nTEXTO DEL EXAMEN\n"""\n${exLimpio(IMP.texto).slice(0,15000)}\n"""`:''}`}
+Si el examen ya trae las soluciones, úsalas. Si no, propón tú la respuesta correcta: el docente la revisará.${!conImg&&IMP.texto?`\n\nTEXTO DEL EXAMEN\n"""\n${exLimpio(anonymize(IMP.texto).out).slice(0,15000)}\n"""`:''}`}
 function exLeerJSON(txt){const s=String(txt).replace(/```(?:json)?/g,'');const m=s.match(/\{[\s\S]*\}/);if(!m)throw new Error('json');const o=JSON.parse(m[0]);const ok=QTIPOS.map(x=>x[0]);
  const P=(o.preguntas||[]).map(q=>({tipo:ok.includes(q.tipo)?q.tipo:'corta',enun:String(q.enun||'').slice(0,200),clave:String(q.clave??''),acl:String(q.acl||''),pts:exNum(q.pts)||''})).filter(q=>q.enun||q.clave);
  if(!P.length)throw new Error('vacío');return{titulo:String(o.titulo||''),preg:P}}
@@ -1207,11 +1217,11 @@ function exImportar(){const V=EX.vers[exVer];
  const opciones=()=>{const hayTxt=IMP.texto.length>=80,hayImg=IMP.imgs.length>0,key=gemKey();
   st(hayTxt?`He leído el texto del examen (${IMP.texto.length} caracteres).`:hayImg?'El archivo es una imagen o un escaneo: para leerlo hace falta la IA.':'No he encontrado texto en el archivo.');
   $('#imOpc').innerHTML=`<div class="hist">
-   <div class="hi-row"><div><b>Con Gemini</b> <span class="tag">Más preciso</span><br><small>Detecta formatos, puntos y propone las respuestas correctas. ${key?'Usa tu clave guardada.':'Necesita tu clave de Gemini.'}</small>${key?'':`<input type="password" id="imK" placeholder="Clave de Gemini (AIza…)" style="margin-top:8px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px">`}</div><button class="btn y sm" id="imG">Detectar con Gemini</button></div>
+   <div class="hi-row"><div><b>Con Gemini</b> <span class="tag">Más preciso</span><br><small>Detecta formatos, puntos y propone las respuestas correctas. ${key?'Usa tu clave guardada.':'Necesita tu clave de Gemini.'}</small>${key?'':`<input type="password" id="imK" placeholder="Clave de Gemini (AIza…)" style="margin-top:8px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px">`}</div>${hayImg&&!hayTxt?'<label class="opt" style="flex-basis:100%;margin:6px 0 0"><input type="checkbox" id="imOkImg"> El examen está en blanco: no aparecen nombres ni datos del alumnado.</label>':''}<button class="btn y sm" id="imG">Detectar con Gemini</button></div>
    <div class="hi-row"><div><b>Con cualquier IA</b><br><small>Copia el prompt${hayTxt?'':' y adjunta el archivo'} en Copilot, ChatGPT… y pega aquí lo que conteste.</small></div><button class="btn g sm" id="imC">Copiar prompt</button></div>
    ${hayTxt?`<div class="hi-row"><div><b>Sin IA</b><br><small>Recreo busca las preguntas numeradas y adivina el formato. Las respuestas correctas las pones tú.</small></div><button class="btn g sm" id="imL">Detectar aquí</button></div>`:''}</div>
    <div id="imPaste" hidden><label class="f" style="margin-top:12px"><span>Pega la respuesta de la IA</span><textarea id="imR" rows="6" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px"></textarea></label><div class="acts"><button class="btn y sm" id="imRB">Crear las preguntas</button></div></div><div id="imRes"></div>`;
-  $('#imG').onclick=async()=>{const k=$('#imK');if(k){if(!k.value.trim()){toast('Escribe tu clave de Gemini');return}GEM.key=k.value.trim()}st('Leyendo el examen con Gemini…');try{IMP.res=await exImportGem();previa()}catch(x){st(x.message==='clave'?'La clave no es válida.':'No se ha podido leer con Gemini: '+esc(x.message))}};
+  $('#imG').onclick=async()=>{const ci=$('#imOkImg');if(ci&&!ci.checked){toast('Confirma primero que el examen está en blanco');return}const k=$('#imK');if(k){if(!k.value.trim()){toast('Escribe tu clave de Gemini');return}GEM.key=k.value.trim()}st('Leyendo el examen con Gemini…');try{IMP.res=await exImportGem();previa()}catch(x){st(x.message.startsWith('privacidad')?'<b>No se ha enviado nada.</b> El escudo de privacidad ha encontrado '+esc(x.message.slice(12))+'. Sube el examen en blanco.':x.message==='clave'?'La clave no es válida.':'No se ha podido leer con Gemini: '+esc(x.message))}};
   $('#imC').onclick=async()=>{if(await copy(exPromptImport(!hayTxt))){$('#imPaste').hidden=false;toast('Prompt copiado: pégalo en tu IA'+(hayTxt?'':' y adjunta el archivo'))}};
   $('#imRB').onclick=()=>{try{IMP.res=exLeerJSON($('#imR').value);previa()}catch(_){toast('No encuentro el JSON en la respuesta')}};
   const l=$('#imL');if(l)l.onclick=()=>{const P=exParse(IMP.texto);if(!P.length){toast('No encuentro preguntas numeradas (1., 2., 3.…)');return}IMP.res={titulo:'',preg:P};previa()}};
@@ -1521,6 +1531,7 @@ function exGemPanel(){const e=EX;const G=SC.groups.filter(g=>g.alum>=0&&g.pages.
  <label class="opt" style="align-self:end"><input type="checkbox" id="gmR" ${S.gemKey?'checked':''}> Recordar la clave en este dispositivo (solo en tu equipo personal)</label></div>
  <p class="hint">Según las condiciones de Google, con las claves gratuitas el contenido enviado puede usarse para mejorar sus productos. Por eso Recreo solo envía exámenes anonimizados. Consulta con tu equipo directivo si vuestro centro permite usar esta vía.</p>
  <label class="opt"><input type="checkbox" id="gmAll"> Volver a corregir también los que ya están corregidos</label>
+ <label class="opt"><input type="checkbox" id="gmOk"> He revisado la vista previa (pestaña 3): el nombre queda tapado en todas las páginas y no se ve ningún otro dato personal.</label>
  <div class="acts"><button class="btn y" id="gmGo" ${G.length?'':'disabled'}>Corregir ${G.length} ${G.length===1?'examen':'exámenes'} ahora</button><button class="btn g" id="gmStop" hidden>Detener</button>${hechos?`<button class="btn g" id="gmInf">Ver informe de la corrección</button>`:''}</div>
  <p class="hint" id="gmSt" style="font-size:15px">${hechos?`${hechos} de ${G.length} ya corregidos.`:''}</p><div id="gmOut"></div><div id="gmRepBox"></div></div>`}
 function exGemBind(){const e=EX;
@@ -1528,12 +1539,12 @@ function exGemBind(){const e=EX;
  $('#gmR').onchange=ev=>{S.gemKey=ev.target.checked?(GEM.key||$('#gmK').value.trim()):'';if(!ev.target.checked)delete S.gemKey;save();toast(ev.target.checked?'Clave guardada en este dispositivo':'La clave no se guardará')};
  const inf=$('#gmInf');if(inf)inf.onclick=exInforme;
  $('#gmStop').onclick=()=>{GEM.stop=true;$('#gmSt').textContent='Deteniendo al terminar el examen en curso…'};
- $('#gmGo').onclick=async()=>{const key=$('#gmK').value.trim();if(!key){toast('Escribe tu clave de Gemini');return}GEM.key=key;if($('#gmR').checked){S.gemKey=key;save()}
+ $('#gmGo').onclick=async()=>{if(!$('#gmOk').checked){toast('Revisa la vista previa y marca la casilla de privacidad');return}const key=$('#gmK').value.trim();if(!key){toast('Escribe tu clave de Gemini');return}GEM.key=key;if($('#gmR').checked){S.gemKey=key;save()}
   const todos=$('#gmAll').checked;const G=SC.groups.filter(g=>g.alum>=0&&g.pages.length&&(todos||!e.alum[g.alum].ia));if(!G.length){toast('Todos los exámenes ya están corregidos');return}
   const setSt=t=>{const x=$('#gmSt');if(x)x.innerHTML=t},go=$('#gmGo'),stopB=()=>$('#gmStop')||{};go.disabled=true;stopB().hidden=false;GEM.busy=true;GEM.stop=false;let ok=0,rev=0,err=[];
   let model;try{setSt('Comprobando la clave…');model=await gemModel(key)}catch(x){setSt('La clave no es válida o no tiene acceso a Gemini. Revísala en Google AI Studio.');go.disabled=false;stopB().hidden=true;GEM.busy=false;return}
   for(const[k,g]of G.entries()){if(GEM.stop)break;const a=e.alum[g.alum];setSt(`Corrigiendo ${k+1} de ${G.length} (${a.code})… no cierres esta página.`);
-   try{rev+=await gemUno(key,model,g);ok++;exSave(true)}catch(x){err.push(a.code+': '+x.message);if(/límite/.test(x.message))break}}
+   try{rev+=await gemUno(key,model,g);ok++;exSave(true)}catch(x){err.push(a.code+': '+(x.message.startsWith('privacidad')?'no enviado: el escudo de privacidad ha encontrado '+x.message.slice(12):x.message));if(/límite/.test(x.message))break}}
   GEM.busy=false;go.disabled=false;stopB().hidden=true;
   setSt(`<b>${ok} ${ok===1?'examen corregido':'exámenes corregidos'}</b>${rev?` · ${rev} respuestas marcadas para revisar`:''}${err.length?` · <b>${err.length} con error</b>: ${esc(err.join(' · '))}`:''}. Modelo: ${esc(model)}.`);
   const out=$('#gmOut');if(!out){toast(`Corrección terminada: ${ok} exámenes`);return}
@@ -1551,7 +1562,7 @@ function exInforme(){const e=EX;const L=e.alum.filter(a=>a.ia);if(!L.length){toa
  box.scrollIntoView({behavior:'smooth'})}
 
 /* ---- escaneos: se procesan solo en este dispositivo ---- */
-let SC={pages:[],groups:[],zones:[{x:0,y:0,w:1,h:0.12}],all:false,mode:'file',ppe:1,busy:false,view:0,add:false};
+let SC={pages:[],groups:[],zones:[{x:0,y:0,w:1,h:0.12}],all:true,mode:'file',ppe:1,busy:false,view:0,add:false};
 const exLoad=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`)){ok();return}const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error(src));document.head.appendChild(s)});
 async function exPdfLib(){if(!window.pdfjsLib)await exLoad('lib/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}
 const exBlob=(cv,q=.85)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q));
