@@ -398,15 +398,21 @@ function etapas(){const c=S.profile.cursos||[];const i=c.some(x=>x.includes('añ
 /* ---------- MIS GRUPOS (perfil del alumnado de cada clase, solo cifras) ---------- */
 const PERF_AL=[['tdah','TDAH'],['tea','TEA'],['aacc','Altas capacidades'],['dea','DEA (dislexia, discalculia, disgrafía)'],['tdl','Trastorno del lenguaje (TDL)'],['di','Discapacidad intelectual'],['sens','Discapacidad visual, auditiva o motora'],['ele','No domina el castellano'],['acs','Con adaptación curricular significativa'],['acc','Con adaptaciones de acceso o metodológicas']];
 const perfP=n=>n.replace(/^Con /,'').replace('No domina el castellano','desconocimiento del castellano').replace(/ \(.*\)/,'');
+const LETRAS=['A','B','C','D','Única'];
+const grSort=G=>G.sort((a,b)=>CURSOS.indexOf(a.nivel)-CURSOS.indexOf(b.nivel)||LETRAS.indexOf(a.letra)-LETRAS.indexOf(b.letra));
 const grNom=g=>`${g.nivel||''}${g.letra?' '+g.letra:''}`.trim()||'Grupo';
 function grTxt(g){const L=PERF_AL.filter(([k])=>+((g.perf||{})[k])>0).map(([k,n])=>`${g.perf[k]} con ${perfP(n)}`);
  return `- Mi grupo: ${cursoTxt(g.nivel||'')}${g.letra?', clase '+g.letra:''}${g.n?`, ${g.n} alumnos y alumnas`:''}.`+(L.length?`\n- Perfiles del alumnado del grupo (solo cifras): ${L.join('; ')}.`:'')+(g.otros?`\n- Otras características del grupo: ${g.otros}`:'')+(L.length||g.otros?'\n- Ten en cuenta estos perfiles en la propuesta: diseño universal (DUA) para todo el grupo y, cuando haga falta, ajustes concretos para cada perfil, según el Decreto 85/2018 de inclusión educativa.':'')}
 function grPanel(){const G=S.profile.grupos||[];
  return `<div class="panel" id="grP"><h2 style="margin-top:0">Mis grupos y su alumnado</h2>
  <p class="hint" style="font-size:15px;margin-top:0">Añade cada clase en la que das clase y cuántos alumnos o alumnas hay de cada perfil. Al abrir una ficha eliges el grupo y la IA lo tiene en cuenta. <b>Solo cifras, nunca nombres.</b></p>
+ <details ${(S.profile.grupos||[]).length?'':'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:500">Añadir varios grupos a la vez</summary>
+ <p class="hint" style="font-size:14px">Marca las clases en las que das clase (por ejemplo, 5º A, 5º B y 5º C) y pulsa «Añadir los marcados».</p>
+ <div class="oscroll"><table class="og" style="width:auto"><thead><tr><th>Nivel</th>${LETRAS.map(l=>`<th class="c">${l}</th>`).join('')}</tr></thead><tbody>${CURSOS.map(c=>`<tr><td>${esc(cursoTxt(c))}</td>${LETRAS.map(l=>{const ya=(S.profile.grupos||[]).some(g=>g.nivel===c&&g.letra===l);return `<td class="c"><input type="checkbox" data-qc="${esc(c)}|${l}" ${ya?'checked disabled':''} aria-label="${esc(c)} ${l}" style="width:20px;height:20px"></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="acts"><button type="button" class="btn y sm" id="grQuick">Añadir los marcados</button></div></details>
  ${G.map((g,gi)=>`<div class="hi-row" style="display:block;margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
   <label class="f" style="margin:0;flex:0 0 260px"><span>Nivel</span><select data-gk="nivel" data-gi="${gi}">${CURSOS.map(c=>`<option value="${esc(c)}" ${c===g.nivel?'selected':''}>${esc(cursoTxt(c))}</option>`).join('')}</select></label>
-  <label class="f" style="margin:0;flex:0 0 110px"><span>Clase</span><input data-gk="letra" data-gi="${gi}" value="${esc(g.letra||'')}" placeholder="A"></label>
+  <label class="f" style="margin:0;flex:0 0 120px"><span>Grupo</span><select data-gk="letra" data-gi="${gi}"><option value="">—</option>${LETRAS.map(l=>`<option ${l===g.letra?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="f" style="margin:0;flex:0 0 130px"><span>Nº de alumnos</span><input type="number" min="1" data-gk="n" data-gi="${gi}" value="${esc(g.n||'')}"></label>
   <button type="button" class="btn g sm" data-gx="${gi}">Quitar grupo</button></div>
   <p style="margin:12px 0 6px;font-weight:500;font-size:15px">¿Cuántos hay de cada perfil? <span class="hint">(deja en blanco si no hay)</span></p>
@@ -414,8 +420,10 @@ function grPanel(){const G=S.profile.grupos||[];
   <label class="f" style="margin:10px 0 0"><span>Otras características (sin nombres)</span><input data-gk="otros" data-gi="${gi}" value="${esc(g.otros||'')}" placeholder="Ej.: grupo muy participativo, ritmos lectores muy diversos, 2 de incorporación tardía"></label></div>`).join('')}
  <div class="acts"><button type="button" class="btn y" id="grAdd">+ Añadir grupo</button></div></div>`}
 function grBind(){const G=()=>S.profile.grupos||(S.profile.grupos=[]);
+ $('#grQuick').onclick=()=>{const nuevos=[...document.querySelectorAll('#grP [data-qc]:checked:not(:disabled)')].map(x=>x.dataset.qc.split('|'));if(!nuevos.length){toast('Marca alguna clase');return}
+  nuevos.forEach(([c,l],i)=>G().push({id:'g'+Date.now()+i,nivel:c,letra:l,n:'',perf:{},otros:''}));grSort(G());save();vPerfil();toast(nuevos.length+' grupo(s) añadido(s): rellena ahora sus perfiles');setTimeout(()=>$('#grP').scrollIntoView({behavior:'smooth',block:'start'}),50)};
  $('#grAdd').onclick=()=>{G().push({id:'g'+Date.now(),nivel:(S.profile.cursos||[])[0]||'1º',letra:'',n:'',perf:{},otros:''});save();vPerfil();setTimeout(()=>$('#grP').scrollIntoView({behavior:'smooth',block:'end'}),50)};
- document.querySelectorAll('#grP [data-gk]').forEach(el=>el.oninput=el.onchange=()=>{G()[+el.dataset.gi][el.dataset.gk]=el.value.trim();save()});
+ document.querySelectorAll('#grP [data-gk]').forEach(el=>{el.oninput=()=>{G()[+el.dataset.gi][el.dataset.gk]=el.value.trim();save()};el.onchange=()=>{G()[+el.dataset.gi][el.dataset.gk]=el.value.trim();if(el.tagName==='SELECT'){grSort(G());save();vPerfil()}else save()}});
  document.querySelectorAll('#grP [data-gp]').forEach(el=>el.oninput=()=>{const g=G()[+el.dataset.gi];g.perf=g.perf||{};const v=el.value.trim();if(v&&+v>0)g.perf[el.dataset.gp]=+v;else delete g.perf[el.dataset.gp];save()});
  document.querySelectorAll('#grP [data-gx]').forEach(b=>b.onclick=()=>confirmBox('¿Quitar este grupo?',()=>{G().splice(+b.dataset.gx,1);save();vPerfil()}))}
 function vPerfil(){const p=S.profile;
