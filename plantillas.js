@@ -319,13 +319,6 @@ Incluye: indicadores observables, momentos y contextos de observación, registro
 { id:'pautas-casa', cat:'orientacion', t:'Pautas para las familias', d:'Recomendaciones sencillas para casa.', man:30, ia:5, c:'c',
   f:['tema|Tema|text||Rutinas de estudio y uso de pantallas'],
   p:`Redacta una hoja de pautas para las familias de alumnado de {curso} sobre «{tema}»: 6 a 8 pautas concretas y realistas, ejemplos de frases que pueden usar, qué evitar y cuándo pedir ayuda al centro. Lenguaje cercano y sin tecnicismos.` },
-{ id:'informe-psico', cat:'orientacion', t:'Apartado de informe psicopedagógico', d:'Redacción descriptiva de un apartado a partir de datos anonimizados.', man:60, ia:10, c:'c', rol:ROL_EOA,
-  f:['apart|Apartado|sel|Desarrollo general;Nivel de competencia curricular;Estilo de aprendizaje y motivación;Contexto escolar;Contexto familiar y social;Necesidades educativas y orientaciones|','datos|Datos de evaluación (anonimizados)|area||Pega aquí resultados y observaciones'],
-  p:`Redacta el apartado «{apart}» de un informe psicopedagógico de un alumno o alumna de {curso}, con estos datos anonimizados:
-"""
-{datos}
-"""
-Estilo técnico, objetivo y descriptivo, centrado en capacidades y necesidades, sin inventar resultados ni diagnósticos, y con orientaciones para el equipo docente si procede.` },
 { id:'prevencion', cat:'orientacion', t:'Programa preventivo', d:'Programa de estimulación del lenguaje oral, lectoescritura o atención.', man:120, ia:20, c:'c', rol:ROL_EOA,
   f:['area_p|Ámbito|sel|Estimulación del lenguaje oral;Prerrequisitos de lectoescritura;Atención y funciones ejecutivas;Habilidades sociales;Conciencia fonológica|','ses|Nº de sesiones|num||10'],
   p:`Diseña un programa preventivo de «{area_p}» para {curso}, de {ses} sesiones, para aplicar en el aula en colaboración con el tutor o tutora y los especialistas de PT y AL.
