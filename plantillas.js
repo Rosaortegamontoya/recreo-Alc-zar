@@ -349,11 +349,26 @@ Con asunto, saludo, exposición breve de los hechos, solicitud clara, disponibil
   p:`Responde solo con la información de los documentos que te he facilitado (normativa).
 Pregunta: {preg}
 Formato: respuesta breve, cita literal entre comillas con norma, artículo y apartado, y explicación práctica para un centro de Infantil y Primaria. Si los documentos no lo recogen, dilo claramente y no lo inventes.` },
-{ id:'salida', cat:'gestion', t:'Actividad complementaria o salida', d:'Programación de la salida con objetivos, logística y autorización.', man:60, ia:10, c:'c',
-  f:['dest|Destino y fecha|text||Granja escuela, 15 de mayo','obj|Para qué|text||Conocer el ciclo de los alimentos'],
+{ id:'salida', cat:'gestion', t:'Actividad complementaria o salida', d:'Programación de la salida con objetivos, logística, autorización y material visual de anticipación para quien lo necesite.', man:90, ia:15, c:'c',
+  f:['dest|Destino y fecha|text||Granja escuela, 15 de mayo','obj|Para qué|text||Conocer el ciclo de los alimentos','transp|Transporte y horario|text||Autobús, salida 9:00 y vuelta 14:00','ant|Material de anticipación para…|sel|Alumnado con TEA o que necesita anticipación;Alumnado que no domina el castellano;Ambos y otros perfiles con apoyo visual;No hace falta|','nec|Necesidades a tener en cuenta (sin nombres)|area||2 alumnos con TEA, 1 alumna recién llegada que habla árabe, 1 alumno con movilidad reducida','idioma|Idioma de las familias, si hace falta traducir|text||Árabe y rumano'],
   p:`Programa una actividad complementaria para {curso}: {dest}.
 Finalidad: {obj}
-Incluye: relación con el currículo, horario, ratio de acompañantes, medidas de seguridad y de accesibilidad, actividades antes, durante y después, presupuesto aproximado y texto de autorización para las familias.` },
+Transporte y horario: {transp}
+Necesidades a tener en cuenta: {nec}
+
+PARTE 1 · PROGRAMACIÓN
+Relación con el currículo, horario detallado, ratio de acompañantes, medidas de seguridad y de accesibilidad, actividades antes, durante y después, presupuesto aproximado y texto de autorización para las familias en lenguaje claro.
+
+PARTE 2 · MATERIAL VISUAL DE ANTICIPACIÓN para: {ant}
+(Si he indicado «No hace falta», omite esta parte.)
+1. Agenda visual de la salida: secuencia de 8 a 12 pasos en orden (salir de clase, subir al autobús, el viaje, llegar, cada actividad, comer, baño, volver…). Para cada paso: frase muy corta en presente y primera persona («Subo al autobús»), hora aproximada y el pictograma que hay que buscar en ARASAAC (descríbelo con la palabra clave de búsqueda).
+2. Historia social breve (6 a 10 frases sencillas) que explique qué va a pasar, qué puede sentir, qué puede hacer si algo le molesta (ruido, esperas, mucha gente) y a qué adulto puede acudir. Lenguaje literal, sin metáforas.
+3. Posibles imprevistos (retraso, lluvia, cambio de actividad, perderse del grupo) con su frase de anticipación y un pictograma.
+4. Tarjetas de comunicación para llevar en la salida: necesito ir al baño, tengo sed, tengo hambre, no me encuentro bien, necesito un descanso, quiero ir con mi profe, ayuda. Cada una con su pictograma.
+5. Para el alumnado que no domina el castellano: la agenda y las tarjetas con la frase en castellano y su traducción a {idioma}, y un glosario visual de 10 a 15 palabras clave de la salida.
+6. Orientaciones para el profesorado acompañante: cómo usar la agenda antes y durante la salida, señales de sobrecarga y cómo actuar, y un lugar tranquilo previsto si hace falta.
+7. Si he indicado idiomas, añade la autorización y un aviso breve para las familias también en esos idiomas.
+Presenta el material en tablas listas para imprimir (una columna para el pictograma y otra para el texto), con letra grande y una instrucción por línea.` },
 
 /* ---------------- EOA Y ORIENTACIÓN ---------------- */
 { id:'observacion', cat:'orientacion', t:'Registro de observación en el aula', d:'Plantilla para observar conductas, atención o interacción.', man:40, ia:6, c:'c',
