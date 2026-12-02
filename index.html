@@ -184,7 +184,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='recreo.v1';
 let S={profile:{},favs:[],history:[],custom:[],comp:[],ident:[],obs:[],dict:[],keepDict:false,theme:''};
 try{const r=localStorage.getItem(KEY)||localStorage.getItem('atajo.v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];if(!S.keepExNames&&S.exams)c.exams=S.exams.map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:''}))}));localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];if(!S.keepExNames&&S.exams)c.exams=S.exams.map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}));localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const fmt=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)};
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
@@ -386,7 +386,7 @@ function vPerfil(){const p=S.profile;
  <div class="panel"><h2 style="margin-top:0">Copia de seguridad</h2><p class="hint" style="font-size:15px">Tus datos viven en este navegador. Para pasarlos a otro dispositivo, exporta y luego importa.</p>
   <div class="acts"><button class="btn g" id="exp">Exportar mis datos</button><label class="btn g" style="cursor:pointer">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
  $('#pf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const np={};for(const k of['nombre','rol','centro','localidad','nAl','ia','grupo','recursos','prefs'])np[k]=(fd.get(k)||'').trim();np.cursos=fd.getAll('cursos');np.areas=fd.getAll('areas');S.profile=np;save();toast('Perfil guardado');location.hash='#inicio'};
- $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[],gemKey:'',exams:(S.exams||[]).map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:''}))}))}),null,1);download('recreo-copia.json',d,'application/json')};
+ $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[],gemKey:'',exams:(S.exams||[]).map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}))}),null,1);download('recreo-copia.json',d,'application/json')};
  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());S=Object.assign(S,d);save();toast('Datos importados');nav()}catch(_){toast('Ese archivo no es una copia de Recreo')}}}
 
 /* ---------- mis plantillas ---------- */
@@ -879,6 +879,7 @@ const exMax=P=>P.reduce((s,q)=>s+(+q.pts||0),0);
 const exNum=v=>{if(v===undefined||v===null)return null;const s=String(v).trim().replace(',','.');if(s===''||isNaN(+s))return null;return +s};
 const exNorm=s=>fold(String(s||'')).toUpperCase().replace(/\s+/g,' ').trim();
 const exNom=a=>a.real||a.code;
+const exFotoH=(a,h=30)=>a.foto?`<img src="${a.foto}" alt="Nombre escrito en el examen de ${esc(a.code)}" style="width:${h*9}px;max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff;display:block;margin-top:4px">`:'';
 const exVF=s=>{const x=exNorm(s);return /^(V|VERDADERO|VERDAD|T|TRUE|SI|S|C|CIERTO)$/.test(x)?'V':/^(F|FALSO|FALSE|NO|N)$/.test(x)?'F':x};
 const exLetras=s=>[...new Set(exNorm(s).replace(/[^A-ZÑ]/g,'').split(''))];
 const exSeq=s=>{const x=exNorm(s);return /[,;\s-]/.test(x)?x.split(/[,;\s-]+/).filter(Boolean):x.replace(/[^A-Z0-9Ñ]/g,'').split('')};
@@ -1099,6 +1100,7 @@ function exA(){const e=EX,cursos=S.profile.cursos&&S.profile.cursos.length?S.pro
 function exB(){const e=EX;
  $('#exv').innerHTML=`<p class="warn"><b>Privacidad.</b> Puedes escribir los nombres reales: se quedan en este dispositivo y la app los cambia por un código (Alumno 01, Alumno 02…) antes de preparar cualquier prompt. Si corriges a partir del escaneo, en la pestaña 3 la app tapa el nombre en cada examen y escribe el código.</p>
  <div class="panel"><h2 style="margin-top:0;font-size:18px">Lista del alumnado</h2>
+ ${e.alum.length&&e.alum.every(a=>!a.real)?'<p class="hint" style="font-size:15px;margin-top:0">Los códigos se han creado por el orden de escaneo y junto a cada uno ves el nombre tal y como está escrito en el examen. Si quieres, escribe aquí los nombres en ese mismo orden (no es obligatorio).</p>':''}
  <label class="f"><span>Un nombre, iniciales o número de lista por línea</span><textarea id="exNames" rows="6" placeholder="Lucía Pérez\nMarcos Gil\n…">${esc(e.alum.map(a=>a.real||'').join('\n'))}</textarea></label>
  <label class="opt"><input type="checkbox" id="exKeep" ${S.keepExNames?'checked':''}> Recordar los nombres en este dispositivo (solo si es tu equipo personal). Si no lo marcas, al cerrar Recreo se conservan los códigos y las notas, pero no los nombres.</label>
  <div class="acts"><button class="btn y" id="exMk">Crear o actualizar la lista</button>${e.alum.length?'<button class="btn g" id="exCodes">Imprimir lista de códigos</button>':''}</div></div>
@@ -1107,7 +1109,7 @@ function exB(){const e=EX;
  ${e.vers.length>1?`<div class="panel" style="background:var(--soft)"><h3 style="margin-top:0;font-size:16px">¿Qué examen hace cada alumno o alumna?</h3><div class="checks">${e.alum.map((a,ai)=>`<label style="border-radius:12px">${esc(exNom(a))} <select data-av="${ai}" style="border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:34px">${e.vers.map((v,vi)=>`<option value="${vi}" ${vi===(a.v||0)?'selected':''}>${esc(v.n)}</option>`).join('')}</select></label>`).join('')}</div></div>`:''}
  ${e.vers.map((V,vi)=>{const L=e.alum.map((a,ai)=>[a,ai]).filter(([a])=>(a.v||0)===vi);if(!L.length)return '';const P=V.preg;return `${e.vers.length>1?`<h3>${esc(V.n)} <small style="font-weight:400;color:var(--mut)">(${L.length})</small></h3>`:''}
  <div class="oscroll"><table class="og"><thead><tr><th>Alumno/a</th>${P.map((q,i)=>`<th class="v" title="${esc(QT(q.tipo))}${q.enun?': '+esc(q.enun):''}">P${i+1}<br><small>${esc(QI(q.tipo)[2])} · ${esc(q.pts)} p</small></th>`).join('')}<th>Nota</th></tr></thead><tbody>
- ${L.map(([a,ai])=>`<tr><td><b>${esc(exNom(a))}</b><br><small>${esc(a.code)}</small></td>${P.map((q,i)=>exCell(e,a,ai,q,i)).join('')}<td class="c"><b data-nt="${ai}"></b></td></tr>
+ ${L.map(([a,ai])=>`<tr><td><b>${esc(exNom(a))}</b><br><small>${esc(a.code)}</small>${a.real?'':exFotoH(a)}</td>${P.map((q,i)=>exCell(e,a,ai,q,i)).join('')}<td class="c"><b data-nt="${ai}"></b></td></tr>
   <tr><td colspan="${P.length+2}"><details ${a.txt||a.ind?'open':''}><summary style="cursor:pointer;font-size:14px">Más datos de ${esc(exNom(a))}: indicaciones para su corrección y respuestas transcritas (opcional)</summary>
    <label class="f" style="margin:8px 0 6px"><span style="font-size:14px">Indicaciones para corregir su examen (sin datos personales)</span><input data-ind="${ai}" value="${esc(a.ind||'')}" placeholder="Ej.: adaptación de acceso: no valorar la ortografía ni la letra; más tiempo"></label>
    <label class="f" style="margin:0"><span style="font-size:14px">Respuestas transcritas a mano (si no lo escaneas)</span><textarea data-tx="${ai}" rows="3" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px" placeholder="P3: … / P4: …">${esc(a.txt||'')}</textarea></label></details></td></tr>`).join('')}
@@ -1150,7 +1152,7 @@ function exC(){const e=EX;if(!e.alum.length){$('#exv').innerHTML='<div class="pa
  <p style="font-size:15px">${st.dist.map(([l,c])=>`${l}: <b>${c}</b>`).join(' · ')}</p>
  ${e.vers.map((V,vi)=>{const L=e.alum.map((a,ai)=>[a,ai]).filter(([a])=>(a.v||0)===vi);if(!L.length)return '';return `${multi?`<h3>${esc(V.n)}${V.nota?` <small style="font-weight:400;color:var(--mut)">· ${esc(V.nota)}</small>`:''}</h3>`:''}
  <div class="oscroll"><table class="og"><thead><tr><th>Alumno/a</th>${V.preg.map((q,i)=>`<th class="c">P${i+1}<br><small>${esc(q.pts)} p</small></th>`).join('')}<th>Puntos</th><th>Nota /10</th><th>Calificación</th></tr></thead><tbody>
- ${L.map(([a,ai])=>{const r=st.rs[ai];return `<tr><td><b>${esc(exNom(a))}</b></td>${r.by.map(v=>`<td class="c">${v===null?'*':n2(v)}</td>`).join('')}<td class="c">${n2(r.t)} / ${n2(r.max)}</td><td class="c"><b>${n2(r.nota)}</b></td><td>${nivelDe(r.nota)}</td></tr>`}).join('')}
+ ${L.map(([a,ai])=>{const r=st.rs[ai];return `<tr><td><b>${esc(exNom(a))}</b>${a.real?'':exFotoH(a,26)}</td>${r.by.map(v=>`<td class="c">${v===null?'*':n2(v)}</td>`).join('')}<td class="c">${n2(r.t)} / ${n2(r.max)}</td><td class="c"><b>${n2(r.nota)}</b></td><td>${nivelDe(r.nota)}</td></tr>`}).join('')}
  </tbody></table></div>
  <h4 style="margin:14px 0 4px">Qué preguntas han costado más${multi?' · '+esc(V.n):''}</h4><div>${barras(vi)}</div>`}).join('')}
  <p class="hint">Calificación según la nota sobre 10: Insuficiente (menos de 5), Suficiente (5), Bien (6), Notable (7–8) y Sobresaliente (9–10).${multi?' Cada versión adaptada se califica sobre su propio total de puntos.':''} Es una ayuda para el registro: la calificación final se decide con todos los instrumentos de evaluación.</p></div>
@@ -1331,7 +1333,7 @@ function exGemBind(){const e=EX;
   toast(`Corrección terminada: ${ok} ${ok===1?'examen':'exámenes'}`)}}
 function exInforme(){const e=EX;const L=e.alum.filter(a=>a.ia);if(!L.length){toast('Aún no hay exámenes corregidos con Gemini');return}
  const box=$('#gmRepBox');box.innerHTML=`<div class="panel osheet" id="gmRep" style="margin-top:12px"><h2 style="margin-top:0">${esc(e.titulo||'Examen')} · informe de corrección</h2><p class="hint">Propuesta de corrección generada con IA a partir de los exámenes anonimizados. Los nombres solo se muestran en este dispositivo. La nota final la decide el docente.</p>
- ${L.map(a=>{const r=exRes(e,a);const V=e.vers[a.v||0];return `<h3 style="margin-bottom:4px">${esc(exNom(a))} <small style="font-weight:400;color:var(--mut)">${esc(a.code)}${e.vers.length>1?' · '+esc(V.n):''} · nota ${n2(r.nota)} (${nivelDe(r.nota)})${r.pend?' · '+r.pend+' pendiente(s)':''}</small></h3>
+ ${L.map(a=>{const r=exRes(e,a);const V=e.vers[a.v||0];return `<h3 style="margin-bottom:4px">${esc(exNom(a))}${a.real?'':exFotoH(a,36)} <small style="font-weight:400;color:var(--mut)">${esc(a.code)}${e.vers.length>1?' · '+esc(V.n):''} · nota ${n2(r.nota)} (${nivelDe(r.nota)})${r.pend?' · '+r.pend+' pendiente(s)':''}</small></h3>
   <table class="og"><thead><tr><th>P</th><th>Respuesta</th><th>Puntos</th><th>Justificación</th></tr></thead><tbody>${a.ia.preg.map(x=>`<tr><td class="c">P${x.p}</td><td>${esc(exRestore(x.r,e))}</td><td class="c">${x.pts===null||x.pts===undefined?'—':esc(String(x.pts))}${x.rev?'<br><b>revisar</b>':''}</td><td>${esc(exRestore(x.j,e))}</td></tr>`).join('')}</tbody></table>
   ${a.ia.com?`<p><b>Comentario:</b> ${esc(exRestore(a.ia.com,e))}</p>`:''}${a.ia.av?`<p class="warn">${esc(a.ia.av)}</p>`:''}`}).join('')}</div>
  <div class="acts"><button class="btn y" id="gmP">Imprimir o guardar en PDF</button><button class="btn g" id="gmC">Copiar los comentarios</button></div>`;
@@ -1355,9 +1357,12 @@ async function exReadFiles(files){SC.busy=true;exS();
     await pg.render({canvasContext:cx,viewport:vp}).promise;await exAddCanvas(cv,fi,p)}}
   else{const bmp=await createImageBitmap(f);const sc=Math.min(1,1600/bmp.width);const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);await exAddCanvas(cv,fi,1)}}}
  catch(err){toast('No he podido leer algún archivo. Usa PDF, JPG o PNG.')}
- SC.nfiles=files.length;SC.busy=false;exGroup();SC.view=0;exS()}
+ SC.nfiles=files.length;SC.busy=false;exGroup();exSync();SC.view=0;exS()}
 const exPgStr=a=>{a=[...a].sort((x,y)=>x-y);const out=[];for(let i=0;i<a.length;){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i?`${a[i]+1}-${a[j]+1}`:`${a[i]+1}`);i=j+1}return out.join(', ')};
 const exPgParse=(s,n)=>{const r=[];for(const t of String(s).split(/[,;\s]+/).filter(Boolean)){const m=t.match(/^(\d+)(?:-(\d+))?$/);if(!m)continue;let a=+m[1],b=+(m[2]||m[1]);if(a>b)[a,b]=[b,a];for(let k=a;k<=b;k++)if(k>=1&&k<=n&&!r.includes(k-1))r.push(k-1)}return r};
+function exSync(){const e=EX;if(!SC.groups.length)return;const sinLista=e.alum.every(a=>!a.real);
+ if(sinLista)while(e.alum.length<SC.groups.length)e.alum.push({real:'',code:exCode(e.alum.length),r:[],p:[],txt:'',v:0});
+ SC.groups.forEach((g,i)=>{if(!(g.alum>=0)&&i<e.alum.length&&!SC.groups.some(x=>x!==g&&x.alum===i))g.alum=i});exSave(true)}
 function exGroup(){const G=[];if(SC.mode==='file'){const by={};SC.pages.forEach((p,i)=>{(by[p.src]=by[p.src]||[]).push(i)});Object.keys(by).sort((a,b)=>a-b).forEach(k=>G.push({pages:by[k]}))}
  else{const n=Math.max(1,+SC.ppe||1);for(let i=0;i<SC.pages.length;i+=n)G.push({pages:SC.pages.slice(i,i+n).map((_,k)=>i+k)})}
  const old=SC.groups;SC.groups=G.map((g,i)=>Object.assign(g,{alum:old[i]&&old[i].alum!==undefined?old[i].alum:(i<EX.alum.length?i:-1)}))}
@@ -1368,13 +1373,14 @@ async function exProc(pi,code,first,k,tot){const pg=SC.pages[pi];const bmp=await
  cx.fillStyle='#1a1f2b';cx.fillRect(0,0,cv.width,strip);cx.fillStyle='#fff';cx.font=`bold ${Math.round(strip*0.55)}px sans-serif`;cx.textAlign='left';cx.textBaseline='middle';
  cx.fillText(`${code} · página ${k} de ${tot}${EX.titulo?' · '+EX.titulo:''}`,Math.round(strip*0.4),strip/2);return cv}
 function exS(){const e=EX;
- if(!e.alum.length){$('#exv').innerHTML='<div class="panel"><p style="margin:0">Primero crea la lista del alumnado en la pestaña 2: así cada examen escaneado recibe su código.</p><div class="acts"><button class="btn y" data-go="b">Ir a la lista</button></div></div>';$('#exv [data-go]').onclick=()=>{exTab='b';vExam()};return}
+ 
  const np=SC.pages.length,ng=SC.groups.length;
  $('#exv').innerHTML=`<p class="warn"><b>El nombre no sale de tu ordenador.</b> Los escaneos se abren y se procesan aquí mismo: la app tapa la zona del nombre, escribe el código del alumno o alumna y genera un PDF nuevo. Solo ese PDF anonimizado es el que subes a la IA. No se guarda ninguna imagen.</p>
  <div class="panel"><h2 style="margin-top:0;font-size:18px">1 · Sube los exámenes escaneados</h2>
  <div class="row2"><label class="f"><span>¿Cómo los has escaneado?</span><select id="scMode"><option value="file" ${SC.mode==='file'?'selected':''}>Un archivo por alumno/a (PDF o fotos)</option><option value="ppe" ${SC.mode==='ppe'?'selected':''}>Todos juntos en un PDF</option></select></label>
  ${SC.mode==='ppe'?`<label class="f"><span>Páginas de cada examen</span><input type="number" min="1" id="scPpe" value="${esc(SC.ppe)}"></label>`:'<p class="hint" style="font-size:14px;align-self:center">Si cada examen tiene varias hojas en fotos sueltas, júntalas antes en un PDF por alumno o elige «Todos juntos».</p>'}</div>
  <label class="f"><span>Archivos PDF, JPG o PNG (se ordenan por nombre)</span><input type="file" id="scF" multiple accept="application/pdf,image/jpeg,image/png,image/webp"></label>
+ ${e.alum.length?'':'<p class="hint" style="font-size:15px">No hace falta tener la lista: Recreo pone los códigos por el orden de escaneo (el primer examen es Alumno 01, el segundo Alumno 02…) y guarda un recorte del nombre escrito en cada examen para que sepas de quién es.</p>'}
  <p class="hint" id="scSt">${SC.busy?'Leyendo…':np?`${np} páginas · ${ng} exámenes`:'Consejo: escanea en el mismo orden que tu lista y así cada examen queda ya asignado.'}</p></div>
  ${np?`<div class="panel"><h2 style="margin-top:0;font-size:18px">2 · Marca dónde está el nombre</h2>
  <p class="hint" style="font-size:15px;margin-top:0">Arrastra sobre la hoja para tapar la zona del nombre (y la de la fecha o la firma si quieres). La misma zona se aplica a todos los exámenes. Usa las flechas para comprobar que en todos queda tapado.</p>
@@ -1385,15 +1391,15 @@ function exS(){const e=EX;
  <div class="panel"><h2 style="margin-top:0;font-size:18px">3 · Comprueba de quién es cada examen</h2>
  <p class="hint" style="font-size:15px;margin-top:0">Indica qué páginas forman cada examen (por ejemplo «1-2» o «3, 5») y a quién pertenece. El recorte muestra la zona del nombre tal y como está en el papel: solo lo ves tú, para comprobar que el código es el correcto.</p>
  <details><summary style="cursor:pointer;font-size:15px">Ver todas las páginas numeradas (${np})</summary><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${SC.pages.map((p,pi)=>`<button type="button" data-pv="${pi}" style="border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff;width:84px"><img src="${p.url}" alt="" style="width:100%;display:block"><small style="color:#000">pág. ${pi+1}</small></button>`).join('')}</div></details>
- <div class="hist">${SC.groups.map((g,gi)=>`<div class="hi-row"><canvas data-crop="${gi}" style="width:220px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff"></canvas><div><small>Examen ${gi+1}</small><br><label style="font-size:14px">Páginas <input data-gp="${gi}" value="${esc(exPgStr(g.pages))}" style="width:110px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px" aria-label="Páginas del examen ${gi+1}"></label> <button type="button" class="btn g sm" data-gx="${gi}">Quitar</button><br><select data-ga="${gi}" style="min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px"><option value="-1">— No incluir —</option>${e.alum.map((a,ai)=>`<option value="${ai}" ${ai===g.alum?'selected':''}>${esc(a.code)} · ${esc(exNom(a))}</option>`).join('')}</select></div></div>`).join('')}</div>
+ <div class="hist">${SC.groups.map((g,gi)=>`<div class="hi-row"><canvas data-crop="${gi}" style="width:220px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff"></canvas><div><small>Examen ${gi+1}</small><br><label style="font-size:14px">Páginas <input data-gp="${gi}" value="${esc(exPgStr(g.pages))}" style="width:110px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px" aria-label="Páginas del examen ${gi+1}"></label> <button type="button" class="btn g sm" data-gx="${gi}">Quitar</button><br><select data-ga="${gi}" style="min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px"><option value="-1">— No incluir —</option>${e.alum.map((a,ai)=>`<option value="${ai}" ${ai===g.alum?'selected':''}>${esc(a.code)}${a.real?' · '+esc(a.real):''}</option>`).join('')}</select></div></div>`).join('')}</div>
  <div class="acts"><button type="button" class="btn g sm" id="scAddG">+ Añadir otro examen</button></div><p class="hint" id="scDup"></p></div>
  <div class="panel"><h2 style="margin-top:0;font-size:18px">4 · Corrige</h2>
  <p class="hint" style="font-size:15px;margin-top:0">Con clave de Gemini no necesitas descargar nada: pulsa «Siguiente: corregir». Si prefieres otra IA (Copilot, ChatGPT…), descarga el PDF anonimizado y súbelo junto con el prompt de la pestaña 4.</p>
  <div class="row2"><label class="f"><span>Dividir en partes (algunas IA limitan el número de páginas)</span><select id="scLote"><option value="0">Un único PDF con todos</option><option value="5">PDF de 5 en 5 exámenes</option><option value="10" selected>PDF de 10 en 10 exámenes</option></select></label></div>
  <div class="acts"><button class="btn y" id="scGo">Descargar PDF anonimizado</button><button class="btn g" id="scPv">Ver cómo queda la primera hoja</button><button class="btn" id="scIA">Siguiente: corregir →</button></div>
  <div id="scOut"></div></div>`:''}`;
- $('#scMode').onchange=ev=>{SC.mode=ev.target.value;if(SC.pages.length)exGroup();exS()};
- const ppe=$('#scPpe');if(ppe)ppe.onchange=()=>{SC.ppe=Math.max(1,+ppe.value||1);exGroup();exS()};
+ $('#scMode').onchange=ev=>{SC.mode=ev.target.value;if(SC.pages.length){exGroup();exSync()}exS()};
+ const ppe=$('#scPpe');if(ppe)ppe.onchange=()=>{SC.ppe=Math.max(1,+ppe.value||1);exGroup();exSync();exS()};
  $('#scF').onchange=ev=>{if(ev.target.files.length){SC.groups=[];exReadFiles(ev.target.files)}};
  if(!np)return;
  $('#scPrev').onclick=()=>{SC.view=(SC.view-1+np)%np;exS()};$('#scNext').onclick=()=>{SC.view=(SC.view+1)%np;exS()};
@@ -1407,14 +1413,14 @@ function exS(){const e=EX;
  box.onpointerup=ev=>{if(!st)return;const p=pos(ev);const z={x:Math.min(st.x,p.x),y:Math.min(st.y,p.y),w:Math.abs(p.x-st.x),h:Math.abs(p.y-st.y)};st=null;
   if(z.w<0.03||z.h<0.015){ghost.remove();return}if(SC.add||!SC.zones.length)SC.zones.push(z);else SC.zones[0]=z;SC.add=false;exS()};
  SC.groups.forEach(async(g,gi)=>{const c=$(`#exv [data-crop="${gi}"]`);if(!c||!g.pages.length)return;const pg=SC.pages[g.pages[0]];const z=SC.zones[0]||{x:0,y:0,w:1,h:.12};const bmp=await createImageBitmap(pg.blob);
-  const sx=z.x*pg.w,sy=z.y*pg.h,sw=Math.max(1,z.w*pg.w),sh=Math.max(1,z.h*pg.h);c.width=440;c.height=Math.max(30,Math.round(440*sh/sw));c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,c.width,c.height)});
+  const sx=z.x*pg.w,sy=z.y*pg.h,sw=Math.max(1,z.w*pg.w),sh=Math.max(1,z.h*pg.h);c.width=440;c.height=Math.max(30,Math.round(440*sh/sw));c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,c.width,c.height);if(g.alum>=0&&e.alum[g.alum])e.alum[g.alum].foto=c.toDataURL('image/jpeg',.7)});
  const dup=()=>{const used={};SC.groups.forEach(g=>{if(g.alum>=0)used[g.alum]=(used[g.alum]||0)+1});const d=Object.keys(used).filter(k=>used[k]>1).map(k=>e.alum[k].code);const sin=SC.groups.filter(g=>g.alum<0).length;
   $('#scDup').innerHTML=(d.length?`<b>Atención:</b> ${d.join(', ')} ${d.length>1?'tienen':'tiene'} más de un examen asignado. `:'')+(sin?`${sin} ${sin>1?'exámenes no se incluirán':'examen no se incluirá'}.`:'')};dup();
- $('#exv').querySelectorAll('[data-ga]').forEach(s=>s.onchange=()=>{SC.groups[+s.dataset.ga].alum=+s.value;dup()});
+ $('#exv').querySelectorAll('[data-ga]').forEach(s=>s.onchange=()=>{const gi=+s.dataset.ga,c=$(`#exv [data-crop="${gi}"]`);SC.groups[gi].alum=+s.value;if(+s.value>=0&&c&&c.width>1)e.alum[+s.value].foto=c.toDataURL('image/jpeg',.7);dup()});
  $('#exv').querySelectorAll('[data-gp]').forEach(el=>el.onchange=()=>{const g=SC.groups[+el.dataset.gp];g.pages=exPgParse(el.value,np);exS()});
  $('#exv').querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{SC.groups.splice(+b.dataset.gx,1);exS()});
  $('#exv').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{SC.view=+b.dataset.pv;exS();$('#scBox').scrollIntoView({behavior:'smooth',block:'center'})});
- $('#scAddG').onclick=()=>{const used=new Set(SC.groups.flatMap(g=>g.pages));const libre=SC.pages.map((_,i)=>i).filter(i=>!used.has(i));const usedA=new Set(SC.groups.map(g=>g.alum));const al=e.alum.findIndex((_,ai)=>!usedA.has(ai));SC.groups.push({pages:libre.slice(0,1),alum:al});exS()};
+ $('#scAddG').onclick=()=>{const used=new Set(SC.groups.flatMap(g=>g.pages));const libre=SC.pages.map((_,i)=>i).filter(i=>!used.has(i));const usedA=new Set(SC.groups.map(g=>g.alum));let al=e.alum.findIndex((_,ai)=>!usedA.has(ai));if(al<0&&e.alum.every(a=>!a.real)){e.alum.push({real:'',code:exCode(e.alum.length),r:[],p:[],txt:'',v:0});al=e.alum.length-1}SC.groups.push({pages:libre.slice(0,1),alum:al});exS()};
  $('#scPv').onclick=async()=>{const g=SC.groups.find(x=>x.alum>=0&&x.pages.length);if(!g){toast('Asigna algún examen');return}const cv=await exProc(g.pages[0],e.alum[g.alum].code,true,1,g.pages.length);
   $('#scOut').innerHTML=`<p class="hint">Así lo verá la IA:</p><img src="${cv.toDataURL('image/jpeg',.8)}" alt="Vista previa anonimizada" style="max-width:620px;width:100%;border:1px solid var(--line);border-radius:8px">`};
  $('#scIA').onclick=()=>{exTab='d';vExam()};
