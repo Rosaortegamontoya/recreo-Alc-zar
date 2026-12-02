@@ -18,4 +18,4 @@ Todo (perfil, historial, diccionario de nombres) se guarda solo en el navegador 
 Se cargan solo al usar «Corregir exámenes»: PDF.js 3.11 (Mozilla, licencia Apache 2.0) para leer los PDF escaneados y jsPDF 2.5 (licencia MIT) para crear el PDF anonimizado.
 
 ## Conexión con Gemini (opcional)
-Cada docente puede guardar su clave gratuita de Gemini en «Mi perfil». Con ella, todas las fichas muestran «Generar aquí con Gemini» y «Corregir exámenes» corrige los escaneos sin copiar ni pegar. Antes de enviar nada, Recreo pasa el texto por el anonimizador, quita el nombre del centro, la localidad y el del docente, y pregunta por los posibles nombres de personas que encuentre. El docente puede ver exactamente lo que se envía.
+Cada docente puede guardar su clave gratuita de Gemini en «Ajustes». Con ella, todas las fichas muestran «Generar aquí con Gemini» y «Corregir exámenes» corrige los escaneos sin copiar ni pegar. Antes de enviar nada, Recreo pasa el texto por el anonimizador, quita el nombre del centro, la localidad y el del docente, y pregunta por los posibles nombres de personas que encuentre. El docente puede ver exactamente lo que se envía.

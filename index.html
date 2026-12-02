@@ -222,6 +222,7 @@ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12"
 layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
 check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'};
 const ico=(k,s=20,fill='none')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||''}</svg>`;
 const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
@@ -238,13 +239,13 @@ function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;
 $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark';save();applyTheme()};
 
 /* ---------- navegación ---------- */
-const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user']];
+const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user'],['ajustes','Ajustes','gear']];
 let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
  $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v||(id==='inicio'&&['compactar','observacion','corregir','deteccion','lecturafacil'].includes(v))?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
- ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam,lecturafacil:vLF}[v]||vHome)();
+ ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam,lecturafacil:vLF,ajustes:vAjustes}[v]||vHome)();
  scrollTo(0,0)}
 addEventListener('hashchange',nav);
 $('#menuBtn').onclick=()=>$('#side').classList.add('open');
@@ -412,16 +413,10 @@ function vPerfil(){const p=S.profile;
   <label class="f"><span>Recursos del aula</span><input name="recursos" value="${esc(p.recursos)}" placeholder="Ej.: panel digital, 6 tabletas, biblioteca de aula"></label>
   <label class="f"><span>Mis preferencias de formato</span><textarea name="prefs" placeholder="Ej.: usa tablas, frases cortas, letra para imprimir en A4, incluye soluciones al final">${esc(p.prefs)}</textarea></label>
   <div class="acts"><button class="btn y" type="submit">Guardar perfil</button></div></div></form>
- <div class="panel"><h2 style="margin-top:0">Conexión con Gemini (opcional)</h2><p class="hint" style="font-size:15px">Con tu clave gratuita de Gemini puedes generar los materiales dentro de Recreo con el botón «Generar aquí con Gemini» y corregir exámenes escaneados sin copiar ni pegar. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Conseguir mi clave</a>.</p>
-  <p class="hint" style="font-size:15px">Privacidad: antes de enviar, Recreo pasa el texto por el anonimizador, quita el nombre del centro, de la localidad y el tuyo, y te pregunta si encuentra posibles nombres. Según las condiciones de Google, con claves gratuitas lo enviado puede usarse para mejorar sus productos: no escribas nunca datos reales del alumnado.</p>
-  <label class="f"><span>Clave de Gemini</span><input type="password" id="pgK" autocomplete="off" value="${esc(S.gemKey||'')}" placeholder="AIza…"></label>
-  <div class="acts"><button class="btn g" id="pgSv">Guardar en este dispositivo</button><button class="btn g" id="pgTest">Comprobar</button>${S.gemKey?'<button class="btn g" id="pgDel">Borrar la clave</button>':''}</div><p class="hint" id="pgSt"></p></div>
+ <div class="panel"><h2 style="margin-top:0">Conexión con Gemini</h2><p class="hint" style="font-size:15px">La clave de Gemini se configura ahora en <a href="#ajustes">Ajustes</a>.</p></div>
  <div class="panel"><h2 style="margin-top:0">Copia de seguridad</h2><p class="hint" style="font-size:15px">Tus datos viven en este navegador. Para pasarlos a otro dispositivo, exporta y luego importa.</p>
   <div class="acts"><button class="btn g" id="exp">Exportar mis datos</button><label class="btn g" style="cursor:pointer">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
  $('#pf').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const np={};for(const k of['nombre','rol','centro','localidad','nAl','ia','grupo','recursos','prefs'])np[k]=(fd.get(k)||'').trim();np.cursos=fd.getAll('cursos');np.areas=fd.getAll('areas');S.profile=np;save();toast('Perfil guardado');location.hash='#inicio'};
- $('#pgSv').onclick=()=>{const k=$('#pgK').value.trim();if(!k){toast('Pega tu clave');return}S.gemKey=k;GEM.key=k;delete S.gemModel;save();toast('Clave guardada en este dispositivo');vPerfil()};
- $('#pgTest').onclick=async()=>{const k=$('#pgK').value.trim()||gemKey();if(!k){toast('Pega tu clave');return}$('#pgSt').textContent='Comprobando…';try{delete S.gemModel;const m=await gemModel(k);$('#pgSt').textContent='Funciona. Modelo: '+m}catch(_){$('#pgSt').textContent='La clave no es válida o no tiene acceso a Gemini.'}};
- const pd=$('#pgDel');if(pd)pd.onclick=()=>{delete S.gemKey;delete S.gemModel;GEM.key='';save();toast('Clave borrada');vPerfil()};
  $('#exp').onclick=()=>{const d=JSON.stringify(Object.assign({},S,{dict:[],gemKey:'',exams:(S.exams||[]).map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}))}),null,1);download('recreo-copia.json',d,'application/json')};
  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());S=Object.assign(S,d);save();toast('Datos importados');nav()}catch(_){toast('Ese archivo no es una copia de Recreo')}}}
 
@@ -954,7 +949,7 @@ async function gemRun(){const box=$('#gemOut');if(!box||GG.busy)return;GG.busy=t
   $('#ggPr').onclick=()=>gemPrint(GG.txt,GG.css);
   const more=()=>{const v=$('#ggMore').value.trim();if(!v)return;const L=gemLimpio(v);GG.hist.push({role:'user',parts:[{text:L.texto}]});GG.busy=false;gemRun()};
   $('#ggGo').onclick=more;$('#ggMore').onkeydown=ev=>{if(ev.key==='Enter')more()}}
- catch(x){$('#ggSt').textContent='';res.innerHTML=`<p class="warn">${esc(x.message==='clave'?'La clave no es válida. Revísala en «Mi perfil».':x.message)}</p>`;if(x.message==='clave'){delete S.gemKey;GEM.key='';save()}}
+ catch(x){$('#ggSt').textContent='';res.innerHTML=`<p class="warn">${esc(x.message==='clave'?'La clave no es válida. Revísala en «Ajustes».':x.message)}</p>`;if(x.message==='clave'){delete S.gemKey;GEM.key='';save()}}
  GG.busy=false}
 const GEM_CSS='body{font-family:Arial,sans-serif;font-size:12pt;line-height:1.45;color:#000}h1,h2,h3,h4{color:#1a1f2b}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #777;padding:5px;vertical-align:top}th{background:#eee}';
 const gemDoc=(t,css)=>`<html><head><meta charset="utf-8"><style>${css||GEM_CSS}</style></head><body>${mdHTML(t)}</body></html>`;
@@ -1019,6 +1014,36 @@ function vLF(){DLGIMG=[];if(!LF.curso)LF.curso=(S.profile.cursos||[])[0]||'';con
   let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:LF.perfil,prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
   $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};GG.css=LF_CSS;bindIA(log);$('#lfOut').scrollIntoView({behavior:'smooth',block:'start'})};
  drawThumbsPage()}
+
+/* ---------- AJUSTES (conexión con Gemini) ---------- */
+function vAjustes(){const k=S.gemKey||'';
+ $('#main').innerHTML=`<h1>Ajustes</h1><p class="lead">Conecta Recreo con Gemini para generar los materiales y corregir exámenes sin salir de la app. Es opcional: sin clave, Recreo sigue funcionando copiando el prompt en la IA que prefieras.</p>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Conexión con Gemini <span class="tag" style="color:${k?'#2e9d4f':'var(--mut)'}">${k?'● Conectado':'○ Sin conectar'}</span></h2>
+  <label class="f"><span>Tu clave de Gemini (API key)</span><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="ajK" autocomplete="off" value="${esc(k)}" placeholder="AIza…" style="flex:1;min-width:220px"><button type="button" class="btn g sm" id="ajVer">Mostrar</button></div></label>
+  <div class="acts"><button class="btn y" id="ajSv">Guardar y comprobar</button>${k?'<button class="btn g" id="ajDel">Borrar la clave de este dispositivo</button>':''}</div>
+  <p class="hint" id="ajSt" style="font-size:15px">${k&&S.gemModel?'Modelo en uso: '+esc(S.gemModel):''}</p>
+  <label class="f" style="margin-top:8px"><span>Modelo</span><select id="ajM"><option value="">Automático (recomendado: el más reciente gratuito)</option>${S.gemModels?S.gemModels.map(m=>`<option ${S.gemModelFix===m?'selected':''}>${esc(m)}</option>`).join(''):''}</select></label>
+  <p class="hint">La lista de modelos aparece después de comprobar la clave. Si un modelo da error o se agota el límite gratuito, vuelve a «Automático».</p></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Cómo conseguir la clave gratuita (2 minutos)</h2>
+  <ol style="font-size:15px;line-height:1.6;margin:0;padding-left:20px">
+   <li>Entra en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> con una cuenta de Google.</li>
+   <li>Acepta las condiciones si es la primera vez.</li>
+   <li>Pulsa <b>«Create API key»</b> (Crear clave de API) y cópiala. Empieza por <b>AIza</b>.</li>
+   <li>Pégala arriba y pulsa <b>«Guardar y comprobar»</b>.</li></ol>
+  <p class="hint" style="font-size:15px">La clave es personal: no la compartas ni la pegues en documentos. Se guarda solo en este navegador y nunca se incluye en las copias de seguridad. En un ordenador compartido, bórrala al terminar.</p></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Qué puedes hacer con ella</h2>
+  <ul style="font-size:15px;line-height:1.6;margin:0;padding-left:20px"><li><b>Generar aquí con Gemini</b> en todas las fichas: el resultado sale dentro de Recreo y puedes descargarlo en Word, imprimirlo o pedir cambios.</li><li><b>Corregir exámenes escaneados</b> automáticamente, con tus criterios.</li><li><b>Importar exámenes</b> hechos (Word, PDF o foto) y adaptar textos a lectura fácil a partir de fotos.</li></ul></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">Privacidad</h2>
+  <ul style="font-size:15px;line-height:1.6;margin:0;padding-left:20px"><li>Antes de enviar nada, Recreo pasa el texto por el anonimizador, quita el nombre del centro, de la localidad y el tuyo, y te pregunta por los posibles nombres de personas que encuentre.</li><li>Puedes ver exactamente lo que se ha enviado en cada resultado.</li><li>En los exámenes escaneados, el nombre se tapa en tu ordenador y la IA solo ve un código.</li><li>Según las condiciones de Google, con las claves gratuitas el contenido enviado puede usarse para mejorar sus productos. Por eso: <b>nunca escribas datos reales del alumnado</b> y consulta con el equipo directivo si el centro permite esta vía.</li><li>El uso gratuito tiene un límite diario. Si se agota, espera o copia el prompt en otra IA.</li></ul></div>`;
+ $('#ajVer').onclick=()=>{const i=$('#ajK');i.type=i.type==='password'?'text':'password';$('#ajVer').textContent=i.type==='password'?'Mostrar':'Ocultar'};
+ $('#ajM').onchange=ev=>{if(ev.target.value){S.gemModelFix=ev.target.value;S.gemModel=ev.target.value;S.gemModelK=(S.gemKey||'').slice(-6)}else{delete S.gemModelFix;delete S.gemModel}save();toast('Modelo guardado')};
+ $('#ajSv').onclick=async()=>{const k=$('#ajK').value.trim();if(!k){toast('Pega tu clave');return}const st=$('#ajSt');st.textContent='Comprobando…';
+  try{const r=await fetch(`${GEM_URL}?pageSize=200&key=${encodeURIComponent(k)}`);if(!r.ok)throw 0;const j=await r.json();
+   S.gemModels=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/^gemini/.test(n)&&!/embed|tts|image|live|audio/.test(n)).sort();
+   S.gemKey=k;GEM.key=k;delete S.gemModel;if(S.gemModelFix&&!S.gemModels.includes(S.gemModelFix))delete S.gemModelFix;save();
+   const m=S.gemModelFix||await gemModel(k);toast('Clave guardada');vAjustes();$('#ajSt').textContent='Funciona. Modelo en uso: '+m}
+  catch(_){st.textContent='La clave no es válida o no tiene acceso a Gemini. Revísala en Google AI Studio.'}};
+ const d=$('#ajDel');if(d)d.onclick=()=>confirmBox('¿Borrar la clave de Gemini de este dispositivo?',()=>{delete S.gemKey;delete S.gemModel;delete S.gemModelFix;delete S.gemModels;GEM.key='';save();toast('Clave borrada');vAjustes()})}
 
 /* ---------- CORREGIR EXÁMENES ---------- */
 /* tipo, nombre, corto, modo (auto: se corrige sola · semi: sola si coincide · man: la puntúa el docente), etiqueta de la clave, ejemplo de clave, ejemplo de respuesta del alumno */
@@ -1447,7 +1472,7 @@ function exD(){const e=EX;const ntx=e.alum.filter(a=>(a.txt||'').trim()).length,
 let GEM={key:'',busy:false,stop:false};
 const gemKey=()=>GEM.key||S.gemKey||'';
 const GEM_URL='https://generativelanguage.googleapis.com/v1beta/models';
-async function gemModel(key){if(S.gemModel&&S.gemModelK===key.slice(-6))return S.gemModel;
+async function gemModel(key){if(S.gemModelFix)return S.gemModelFix;if(S.gemModel&&S.gemModelK===key.slice(-6))return S.gemModel;
  const r=await fetch(`${GEM_URL}?pageSize=200&key=${encodeURIComponent(key)}`);if(r.status===400||r.status===401||r.status===403)throw new Error('clave');if(!r.ok)return 'gemini-2.5-flash';
  const j=await r.json();const names=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
  const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
