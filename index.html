@@ -363,6 +363,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  const areas=(p.areas&&p.areas.length?p.areas:AREAS_PRI.concat(AREAS_INF));
  const fs=(t.f||[]).map(parseF);
  const fld=f=>{const id='fld_'+f.k;
+  if(f.t==='chk')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="checks" id="${id}">${f.o.map(o=>`<label><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
   if(f.t==='sel')return `<label class="f"><span>${esc(f.l)}</span><select id="${id}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
   if(f.t==='area')return `<label class="f"><span>${esc(f.l)}</span><textarea id="${id}" placeholder="${esc(f.ph)}"></textarea></label>`;
   if(f.t==='doc')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">${f.o.includes('img')?'Subir foto, imagen o documento':'Cargar desde Word o PDF'}<input type="file" data-doc="${id}" ${f.o.includes('img')?'multiple ':''}accept=".docx,.pdf,.txt${f.o.includes('img')?',image/jpeg,image/png,image/webp':''}" hidden></label><span class="hint" style="margin:0;align-self:center" data-docst="${id}">${f.o.includes('img')?'Opcional. Comprueba que no salgan nombres ni caras del alumnado.':'O pega el texto abajo.'}</span></div>${f.o.includes('img')?`<div data-thumbs="${id}" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>`:''}<textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%;min-height:180px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></div>`;
@@ -380,6 +381,12 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  <div class="acts"><button class="btn y" id="gen">Generar prompt</button></div>
  <div id="res"></div>`);
  $('#goAnon').onclick=closeM;
+ {const PR=t.pre==='PRE_EXAMEN'&&typeof PRE_EXAMEN!=='undefined'?PRE_EXAMEN:null;const pf=$('#fld_perfil');
+  if(PR&&pf)pf.addEventListener('change',()=>{const sel=[...pf.querySelectorAll('input:checked')].map(x=>x.value);const want={};sel.forEach(pp=>Object.entries(PR[pp]||{}).forEach(([k,L])=>{want[k]=want[k]||new Set();L.forEach(x=>want[k].add(x))}));
+   ['formato','aplic'].forEach(k=>document.querySelectorAll('#fld_'+k+' input').forEach(c=>{c.checked=!!(want[k]&&want[k].has(c.value))}));
+   const nv=$('#fld_nivel');if(nv&&sel.some(x=>/plan de trabajo/.test(x)))nv.value=[...nv.options].find(o=>/De su nivel/.test(o.value)).value;
+   const h=$('#preHint');if(h)h.textContent=sel.length?'✓ He marcado los cambios recomendados para: '+sel.join(', ')+'. Revísalos y quita o añade los que quieras.':''});
+  if(PR&&pf)pf.insertAdjacentHTML('afterend','<p class="hint" id="preHint" style="margin:6px 0 0;color:var(--ok)"></p>')}
  {const fg=$('#fld_grupos');const G56=(p.grupos||[]).filter(g=>/^[56]º/.test(g.nivel));if(fg&&!fg.value&&G56.length)fg.value=G56.map(g=>g.nivel+(g.letra?' '+g.letra:'')).join(', ')}
  const gsel=$('#fld_grupo');if(gsel){const syncG=()=>{const g=(p.grupos||[]).find(x=>x.id===gsel.value);if(g&&$('#fld_curso')){const o=[...$('#fld_curso').options].find(x=>x.value===g.nivel);if(o)$('#fld_curso').value=g.nivel}};gsel.onchange=()=>{S.lastGrupo=gsel.value;save();syncG()};syncG()}
  $('#dlg').querySelectorAll('[data-doc]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const id=inp.dataset.doc,st=$('#dlg [data-docst="'+id+'"]');st.textContent='Leyendo '+f.name+'…';
@@ -394,7 +401,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
    if(!t.trim()){st.textContent='No he encontrado texto: si es un escaneo, cópialo a mano o usa «Corregir exámenes → Importar».';return}
    const r=anonymize(t);$('#'+id).value=r.out;st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
   catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx) o PDF.'}});
- $('#gen').onclick=()=>{const v={};fs.forEach(f=>v[f.k]=($('#fld_'+f.k).value||'').trim());
+ $('#gen').onclick=()=>{const v={};fs.forEach(f=>v[f.k]=f.t==='chk'?[...document.querySelectorAll('#fld_'+f.k+' input:checked')].map(x=>x.value).join('; '):($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;
   if($('#fld_grupo'))v._g=(p.grupos||[]).find(x=>x.id===$('#fld_grupo').value)||null;
