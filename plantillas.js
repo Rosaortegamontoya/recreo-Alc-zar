@@ -19,6 +19,7 @@ const CATS = [
   { id: 'programar',   n: 'Programar',               col: '#2f6fdb' },
   { id: 'materiales',  n: 'Materiales',              col: '#0f9b8e' },
   { id: 'inclusion',   n: 'Inclusión y DUA',         col: '#7a4cd9' },
+  { id: 'aacc',        n: 'Altas capacidades (AACC)', col: '#b26b00' },
   { id: 'evaluar',     n: 'Evaluar',                 col: '#2e9d4f' },
   { id: 'feedback',    n: 'Corregir y feedback',     col: '#e0475b' },
   { id: 'tutoria',     n: 'Tutoría y familias',      col: '#ef7d22' },
@@ -31,7 +32,7 @@ const ROL_EOA = 'orientador/a educativo/a de un Equipo de Orientación y Apoyo (
 
 /* Fichas que no salen en la pantalla de inicio (se ven con «Ver más herramientas», al buscar o al elegir su categoría).
    Según la función del perfil, algunos grupos pasan a la pantalla de inicio. */
-const EXTRA={sda:'punt',trimestre:'punt',inicial:'punt',memoria:'dir',acta:'dir',correo:'dir',normativa:'dir',apoyos:'eoa',neaula:'eoa','estaciones-preparat':'prog',aacc:'aacc','tool-deteccion':'aacc','tool-compactar':'aacc'};
+const EXTRA={sda:'punt',trimestre:'punt',inicial:'punt',memoria:'dir',acta:'dir',correo:'dir',normativa:'dir',apoyos:'eoa',neaula:'eoa','estaciones-preparat':'prog',aacc:'aacc','tool-deteccion':'aacc'};
 const EXTRA_N={punt:'De uso puntual (una o dos veces al curso)',aacc:'Altas capacidades',eoa:'EOA y especialistas',dir:'Equipo directivo y coordinación',prog:'Programas (Prepara-T+)'};
 const EXTRA_ROL={'Orientación educativa':['eoa','aacc','prog'],'Pedagogía Terapéutica (PT)':['eoa','aacc'],'Audición y Lenguaje (AL)':['eoa'],'Equipo directivo':['dir','punt']};
 
@@ -153,7 +154,7 @@ Nivel de competencia curricular: {ref}
 Necesidades y punto de partida: {nec}
 Medidas y profesionales implicados: {med}
 Estructura: punto de partida, competencias y criterios de evaluación priorizados o adaptados, medidas (de aula, individualizadas o extraordinarias), metodología y recursos, coordinación con la familia y profesionales, seguimiento y evaluación trimestral. No inventes diagnósticos.` },
-{ id:'aacc', cat:'inclusion', t:'Enriquecimiento para altas capacidades', d:'Actividades de profundización y ampliación dentro del aula.', man:60, ia:10, c:'ca',
+{ id:'aacc', cat:'aacc', t:'Enriquecimiento para altas capacidades', d:'Actividades de profundización y ampliación dentro del aula.', man:60, ia:10, c:'ca',
   f:['tema|Tema de la unidad|text||Los números romanos','int|Intereses del alumno o alumna|text||Astronomía y construir cosas'],
   p:`Diseña actividades de enriquecimiento curricular para alumnado con altas capacidades de {curso}, en {area}, sobre «{tema}».
 Intereses: {int}

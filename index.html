@@ -205,6 +205,7 @@ const bindIA=(log)=>{document.querySelectorAll('#dlg [data-ia],#main [data-ia]')
 const ICONS={
 programar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 materiales:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+aacc:'<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8z"/><path d="M12 19v2M5 20l1.5-1.5M19 20l-1.5-1.5"/>',
 inclusion:'<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 20c0-2.5 1.5-4.5 3.5-4.5S21 17.5 21 20"/>',
 evaluar:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"/>',
 feedback:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
@@ -225,11 +226,11 @@ check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V
 gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'};
 const ico=(k,s=20,fill='none')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||''}</svg>`;
-const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
+const cat=id=>CATS.find(c=>c.id===id)||CATS.find(c=>c.id==='gestion');
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const TOOLS=[{id:'tool-lecfacil',cat:'inclusion',t:'Adaptar un texto a lectura fácil',d:'Pega, sube o fotografía un texto y obtén su versión en lectura fácil lista para imprimir, con glosario de pictogramas y preguntas de comprensión.',man:40,ia:5,link:'#lecturafacil',tool:1},{id:'tool-compactar',cat:'inclusion',t:'Compactación curricular (altas capacidades)',d:'Comprueba lo que ya domina el alumno o alumna, quita la práctica que no necesita y dedica ese tiempo a enriquecimiento. Modelo de Renzulli y Reis, con hoja imprimible.',man:120,ia:25,link:'#compactar',tool:1},{id:'tool-deteccion',cat:'inclusion',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
+const TOOLS=[{id:'tool-lecfacil',cat:'inclusion',t:'Adaptar un texto a lectura fácil',d:'Pega, sube o fotografía un texto y obtén su versión en lectura fácil lista para imprimir, con glosario de pictogramas y preguntas de comprensión.',man:40,ia:5,link:'#lecturafacil',tool:1},{id:'tool-compactar',cat:'aacc',t:'Compactación curricular (altas capacidades)',d:'Comprueba lo que ya domina el alumno o alumna, quita la práctica que no necesita y dedica ese tiempo a enriquecimiento. Modelo de Renzulli y Reis, con hoja imprimible.',man:120,ia:25,link:'#compactar',tool:1},{id:'tool-deteccion',cat:'aacc',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
 const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
@@ -262,7 +263,7 @@ function cardHTML(t){const c=cat(t.cat),fav=S.favs.includes(t.id);
  return `<article class="card${t.dest?' dest':''}"${t.dest?' style="border:2px solid var(--acc);box-shadow:0 0 0 4px rgb(255 211 77 / .25)"':''}><button class="open" data-open="${esc(t.id)}" aria-label="Abrir ${esc(t.t)}"></button>
  <div class="hd"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span>
  <button class="star ${fav?'on':''}" data-fav="${esc(t.id)}" aria-label="${fav?'Quitar de':'Añadir a'} favoritos" aria-pressed="${fav}">${ico('star',20,fav?'currentColor':'none')}</button>
- <span class="tag" style="color:${c.col}">${t.dest?'<b style="color:#8a5a00">★ Recomendada</b>':t.tool?'Herramienta':esc(c.n)}</span></div>
+ <span class="tag" style="color:${c.col}">${t.dest?'<b style="color:#8a5a00">★ Recomendada</b>':t.cat==='aacc'?'<b>AACC</b>'+(t.tool?' · Herramienta':''):t.tool?'Herramienta':esc(c.n)}</span></div>
  <h3>${esc(t.t)}</h3><p>${esc(t.d)}</p>
  <div class="time"><span>${ico('clock',15)} ${t.man} → <b>${t.ia} min</b></span><span class="save">−${fmt(t.man-t.ia)}</span></div></article>`}
 function bindCards(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openT(b.dataset.open));
@@ -698,11 +699,11 @@ function hoja(){const c=C,crit=c.rows.filter(r=>r.c.trim());
  $('#hPr').onclick=()=>printEl($('#hojaP'));
  $('#hDl').onclick=()=>download('compactacion_'+(c.alum||'alumno').replace(/\W+/g,'_')+'.txt',hojaTxt(c));
  $('#hoja').scrollIntoView({behavior:'smooth'})}
-function promptBox(title,body,man,ia){const t={id:'comp-'+title,cat:'inclusion',t:title,man,ia};
+function promptBox(title,body,man,ia){const t={id:'comp-'+title,cat:'aacc',t:title,man,ia};
  const p=S.profile;const txt=`Actúa como orientador/a y docente experto/a en altas capacidades intelectuales en Castilla-La Mancha (LOMLOE, Decreto 81/2022 de Educación Primaria, Decreto 85/2018 de inclusión educativa, DUA).\n${p.centro?`Centro: ${p.centro}${p.localidad?', '+p.localidad:''}.\n`:''}\nTAREA\n${body}\n\nCONDICIONES\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
  modal(`<h2>${esc(title)}</h2><p class="lead" style="margin-bottom:12px"><b>${man} → ${ia} min</b> <span class="save">−${fmt(man-ia)}</span></p><textarea class="out" id="outT">${esc(txt)}</textarea>
  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}`);
- let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'inclusion',date:new Date().toISOString(),saved:man-ia,ctx:'Compactación AACC',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
+ let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'aacc',date:new Date().toISOString(),saved:man-ia,ctx:'Compactación AACC',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
 
 /* ---------- DETECCIÓN AACC (identificador) ---------- */
@@ -751,7 +752,7 @@ function idFill(){const x=IDN,et=etapaDe(x.curso),cursos=CURSOS;
  f.onchange=e=>{const t=e.target;if(t.type==='radio'){const[d,i]=t.name.split('_');x.r[d]=x.r[d]||[];x.r[d][+i]=+t.value;t.closest('.nine').querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.contains(t)));prog()}
   else if(t.name==='curso'){const nc=t.value;if(etapaDe(nc)!==etapaDe(x.curso)){x.curso=nc;x.r={};idFill();return}x.curso=nc}};
  f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);for(const k of['alum','curso','inf','quien','tiempo','previa','fecha','obs'])x[k]=(fd.get(k)||'').trim();
-  const nueva=!S.ident.some(y=>y.id===x.id);S.ident=S.ident.filter(y=>y.id!==x.id).concat(JSON.parse(JSON.stringify(x)));if(nueva){S.history.push({id:Date.now(),tpl:'tool-deteccion',title:'Detección de altas capacidades',cat:'inclusion',date:new Date().toISOString(),saved:100,ctx:x.alum+' · '+(x.inf==='docente'?'docente':'familia'),prompt:'(Escala de detección guardada en Recreo)'})}save();toast(nueva?'Escala guardada. Te has ganado unos 1h 40m de recreo':'Escala actualizada');perfil(x.alum,'#perf')};
+  const nueva=!S.ident.some(y=>y.id===x.id);S.ident=S.ident.filter(y=>y.id!==x.id).concat(JSON.parse(JSON.stringify(x)));if(nueva){S.history.push({id:Date.now(),tpl:'tool-deteccion',title:'Detección de altas capacidades',cat:'aacc',date:new Date().toISOString(),saved:100,ctx:x.alum+' · '+(x.inf==='docente'?'docente':'familia'),prompt:'(Escala de detección guardada en Recreo)'})}save();toast(nueva?'Escala guardada. Te has ganado unos 1h 40m de recreo':'Escala actualizada');perfil(x.alum,'#perf')};
  $('#idNew').onclick=()=>{IDN=blankI();idFill()}}
 function perfil(alum,sel){const all=S.ident.filter(y=>y.alum===alum),doc=all.filter(y=>y.inf==='docente'),fam=all.filter(y=>y.inf==='familia');
  const avg=(arr,d)=>{const v=arr.map(y=>media(y,d)).filter(n=>n!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
