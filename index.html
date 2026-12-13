@@ -287,10 +287,10 @@ const esExtra=t=>{const g=(typeof EXTRA!=='undefined')&&EXTRA[t.id];if(!g||t.min
 const oculta=t=>false;
 function drawGrid(){const all=allT().filter(t=>!oculta(t)),norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  const ess=all.filter(t=>!esExtra(t));
- $('#chips').innerHTML=`<button class="chip ${filt.cat?'':'on'}" data-c="">Para ti · ${ess.length}</button>`+CATS.map(c=>{const n=all.filter(t=>t.cat===c.id).length;return n?`<button class="chip ${filt.cat===c.id?'on':''}" data-c="${c.id}"><i style="background:${c.col}"></i>${esc(c.n)} · ${n}</button>`:''}).join('');
+ $('#chips').innerHTML=`<button class="chip ${filt.cat?'':'on'}" data-c="">Para ti · ${ess.length}</button><button class="chip ${filt.cat==='__tools'?'on':''}" data-c="__tools"><i style="background:var(--acc)"></i>Herramientas · ${all.filter(t=>t.tool).length}</button>`+CATS.map(c=>{const n=all.filter(t=>t.cat===c.id).length;return n?`<button class="chip ${filt.cat===c.id?'on':''}" data-c="${c.id}"><i style="background:${c.col}"></i>${esc(c.n)} · ${n}</button>`:''}).join('');
  $('#chips').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{filt.cat=b.dataset.c;drawGrid()});
  const q=norm(filt.q);const portada=!filt.cat&&!q;
- const list=(portada?ess:all).filter(t=>(!filt.cat||t.cat===filt.cat)&&(!q||norm(t.t+' '+t.d+' '+cat(t.cat).n).includes(q))).sort((a,b)=>(b.dest?1:0)-(a.dest?1:0));
+ const list=(portada?ess:all).filter(t=>(!filt.cat||(filt.cat==='__tools'?t.tool:t.cat===filt.cat))&&(!q||norm(t.t+' '+t.d+' '+cat(t.cat).n).includes(q))).sort((a,b)=>(b.dest?1:0)-(a.dest?1:0));
  $('#grid').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">No hay plantillas con esa búsqueda.</div>';bindCards($('#grid'));
  const ex=all.filter(esExtra),mo=$('#more');
  if(!portada||!ex.length){mo.innerHTML='';return}
