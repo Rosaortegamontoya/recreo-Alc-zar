@@ -940,9 +940,30 @@ function obPrompt(title,body,man,ia){const t={id:'obs-'+title,cat:'evaluar',t:ti
  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'evaluar',date:new Date().toISOString(),saved:man-ia,ctx:'Observación en el aula',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log)}
 
+/* Convierte fórmulas LaTeX y restos de código (p. ej. $\frac{3}{4}$, \times, x^{2}) en texto legible para el profesorado */
+const LX_SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','-':'⁻','+':'⁺'};
+const LX_MAP={times:'×',div:'÷',cdot:'·',pm:'±',mp:'∓',le:'≤',leq:'≤',ge:'≥',geq:'≥',neq:'≠',ne:'≠',approx:'≈',equiv:'≡',infty:'∞',pi:'π',circ:'°',degree:'°',rightarrow:'→',to:'→',longrightarrow:'→',Rightarrow:'⇒',leftarrow:'←',square:'□',Box:'□',blacksquare:'■',bigcirc:'○',dots:'…',ldots:'…',cdots:'…',percent:'%',euro:'€',quad:'  ',qquad:'    ',angle:'∠',triangle:'△',parallel:'∥',perp:'⊥',checkmark:'✓',star:'★',heartsuit:'♥',bullet:'•',lt:'<',gt:'>',colon:':',prime:'′'};
+function lxConv(t){
+ for(let k=0;k<3;k++)t=t.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'$1/$2').replace(/\\[dt]?frac\s*(\d)\s*(\d)/g,'$1/$2');
+ t=t.replace(/\\sqrt\s*\{(\d+)\}/g,'√$1').replace(/\\sqrt\s*\{([^{}]*)\}/g,'√($1)').replace(/\\sqrt\s*(\w)/g,'√$1');
+ t=t.replace(/\\(?:text|textrm|textit|textbf|mathrm|mathbf|mathit|operatorname|mbox|underline|overline|boxed|fbox)\s*\{([^{}]*)\}/g,'$1');
+ t=t.replace(/\\(?:hspace|vspace|phantom)\*?\s*\{[^{}]*\}/g,' ');
+ t=t.replace(/\^\s*\{?\\circ\}?/g,'°');
+ t=t.replace(/\^\s*\{([0-9n+\-]+)\}/g,(_,x)=>[...x].map(c=>LX_SUP[c]).join('')).replace(/\^([0-9n])/g,(_,x)=>LX_SUP[x]);
+ t=t.replace(/\^\s*\{([^{}]*)\}/g,'^($1)').replace(/_\s*\{([^{}]*)\}/g,'$1');
+ t=t.replace(/\\([a-zA-Z]+)\*?/g,(w,n)=>n in LX_MAP?LX_MAP[n]:(['left','right','big','Big','bigg','Bigg','displaystyle','textstyle','limits','nolimits','mathrm','begin','end'].includes(n)?'':w));
+ t=t.replace(/\\([%$&#_{}])/g,'$1').replace(/\\[,;:!> ]/g,' ').replace(/\\\\/g,'\n');
+ return t.replace(/[{}]/g,'').replace(/[ \t]{3,}/g,'  ')}
+function deLatex(s){s=String(s??'');if(!/[\\$]|&nbsp;/.test(s))return s;
+ s=s.replace(/&nbsp;/g,' ');
+ s=s.replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>lxConv(m)).replace(/\\\[([\s\S]+?)\\\]/g,(_,m)=>lxConv(m)).replace(/\\\(([\s\S]+?)\\\)/g,(_,m)=>lxConv(m));
+ s=s.replace(/\$([^$\n]{1,200}?)\$/g,(w,m)=>/[\\^_{}=+*\/<>]/.test(m)||(!/^\s/.test(m)&&!/\s$/.test(m)&&!/^\d+([.,]\d+)?$/.test(m))?lxConv(m):w);
+ s=s.replace(/\\(?:d?frac|times|div|cdot|sqrt|text|leq?|geq?|neq|approx|underline|square|circ|pm|quad|rightarrow)\b(?:\s*\{[^{}\n]*\})*/g,m=>lxConv(m));
+ return s}
+const GEM_FMT='FORMATO DE LA RESPUESTA (obligatorio): el resultado lo va a leer e imprimir un docente, no un programa. Escribe en texto normal en español. No uses LaTeX ni código: nada de signos de dólar ($), barras invertidas (\\) ni órdenes como \\frac, \\times o \\div. Escribe las fracciones como 3/4, la multiplicación con ×, la división con ÷, las potencias con ² o ³, las raíces con √, los grados con ° y los huecos para responder con ________. Para dar forma usa solo títulos con #, listas con guiones, negrita con ** y tablas sencillas con |.';
 /* ---------- GEMINI: generar dentro de Recreo (protegido con el anonimizador) ---------- */
 let GG={hist:[],map:{},txt:'',log:null,busy:false,css:''};
-function mdHTML(md){const L=String(md).replace(/\r/g,'').split('\n');let out='',i=0;
+function mdHTML(md){const L=deLatex(String(md)).replace(/\r/g,'').split('\n');let out='',i=0;
  const inl=s=>esc(s).replace(/&lt;br\s*\/?&gt;/gi,'<br>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
  const isLi=x=>/^\s*([-*•]|\d+[.)])\s+/.test(x),isTb=x=>/^\s*\|.*\|\s*$/.test(x);
  while(i<L.length){const l=L[i];let m;
@@ -962,7 +983,7 @@ function gemLimpio(txt){let t=String(txt).replace(/^- Centro: .*$/m,'- Centro: u
  const r=anonymize(t);Object.assign(GG.map,A.map);const campos=[...document.querySelectorAll('#dlg input:not([type=password]):not([type=checkbox]),#dlg textarea:not(#outT),#main .lf input:not([type=checkbox]):not([type=file])')].map(x=>x.value).join('\n');return{texto:r.out,n:r.count,sospechosos:gemSosp(campos,r.out)}}
 const GEM_NOMBRES=new Set('Aaron Adam Adrian Agustin Aitana Alba Alberto Alejandra Alejandro Alex Alexandra Alicia Alma Alonso Alvaro Amaia Amalia Amanda Amelia Ana Andrea Andres Angel Angela Antonia Antonio Ariadna Ariana Arturo Aurora Beatriz Bel Belen Blanca Bruno Candela Carla Carlos Carlota Carmen Carolina Catalina Cayetana Celia Claudia Cristian Cristina Daniel Daniela Dario David Diana Diego Dylan Elena Elia Elisa Eloy Elsa Emilio Emma Enrique Eric Erik Esther Eva Fatima Federico Felipe Fernando Francisco Gabriel Gabriela Gael Gema Gloria Gonzalo Guillermo Hector Hugo Ian Ignacio Ines Irene Isaac Isabel Ismael Ivan Izan Jaime Javier Jesus Joel Jordi Jorge Jose Josefa Juan Juana Julia Julian Julio Lara Laura Leire Leo Leonardo Lidia Lola Lorena Lorenzo Lucas Lucia Luis Luisa Luna Malak Manuel Manuela Marc Marcos Maria Mariana Marina Mario Marta Martin Martina Mateo Matias Mia Miguel Miriam Mohamed Monica Nahia Natalia Nerea Nicolas Noa Noelia Nora Nuria Olivia Oliver Omar Oscar Pablo Paola Patricia Pau Paula Pedro Pilar Rafael Ramon Raquel Raul Rayan Rebeca Ricardo Roberto Rocio Rodrigo Rosa Ruben Salma Samuel Sandra Santiago Sara Sergio Silvia Sofia Sonia Thiago Teresa Tomas Valentina Valeria Vega Veronica Victor Victoria Yasmin Youssef Zoe'.toLowerCase().split(' '));
 const gemSosp=(campos,todo)=>{const a=campos?suggestNames(campos):[];const b=suggestNames(todo).filter(c=>c.split(/\s+/).some(w=>GEM_NOMBRES.has(fold(w).toLowerCase())));return [...new Set(a.concat(b))].filter(n=>!/^(Alumno|Alumna|Persona)\b/.test(n)&&todo.includes(n))};
-const gemRest=t=>{const keep=A.map;A.map=Object.assign({},GG.map);const o=restore(t);A.map=keep;return o};
+const gemRest=t=>{const keep=A.map;A.map=Object.assign({},GG.map);const o=restore(deLatex(t));A.map=keep;return o};
 /* lista de modelos a probar, en orden: el elegido, el último que funcionó y después los gratuitos disponibles */
 async function gemLista(key){let L=(S.gemModelsK===key.slice(-6))?S.gemModels:null;
  if(!L||!L.length){const r=await fetch(`${GEM_URL}?pageSize=200&key=${encodeURIComponent(key)}`).catch(()=>null);
@@ -989,7 +1010,7 @@ async function gemCall(metodo,body,onMsg){gemEscudo(body);const key=gemKey();con
   last=r.status===429?'Se ha agotado el límite gratuito de los modelos disponibles. Prueba dentro de un rato o copia el prompt en otra IA.':(m||'Error '+r.status);
   if(i<L.length-1&&onMsg)onMsg(`El modelo ${model} no responde (${r.status===429?'límite gratuito agotado':r.status===404?'no disponible':'error '+r.status}); probando con ${L[i+1]}…`)}
  throw new Error(last||'Gemini no responde ahora mismo.')}
-async function gemStream(contents,onText){const{r,model}=await gemCall('streamGenerateContent?alt=sse',{contents,generationConfig:{temperature:0.7}},m=>onText(null,m));
+async function gemStream(contents,onText){const{r,model}=await gemCall('streamGenerateContent?alt=sse',{contents,systemInstruction:{parts:[{text:GEM_FMT}]},generationConfig:{temperature:0.7}},m=>onText(null,m));
  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',all='';
  while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
   while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;try{const j=JSON.parse(line.slice(5));const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t){all+=t;onText(all)}}catch(_){}}}
