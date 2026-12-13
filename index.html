@@ -625,6 +625,9 @@ function drawDict(){const m=S.dict.filter(d=>!d.part);
 const EVID=['Prueba inicial (pretest)','Producciones previas del alumno o alumna','Observación sistemática','Pregunta oral o entrevista','Prueba final adelantada','Informe o datos de cursos anteriores'];
 const RES=[['dom','Dominado (≥ 80 %)'],['par','Dominado en parte'],['no','No dominado']];
 const ACC={dom:'Se elimina la práctica repetitiva: tiempo liberado para enriquecimiento.',par:'Instrucción breve y focalizada solo en lo que falta; el resto, compactado.',no:'Sigue la secuencia del grupo, con ritmo y apoyos ajustados.'};
+const EST_PT='Participación en el programa Prepara-T';
+const okPT=c=>/^[456]º/.test(String(c||''));
+const estrDe=c=>ESTR.filter(x=>x!==EST_PT||okPT(c));
 const ESTR=['Profundización en el mismo contenido (más complejidad, no más cantidad)','Proyecto de investigación sobre un interés propio','Aceleración de contenidos de este área','Tareas de pensamiento creativo y resolución de problemas','Contrato o plan de trabajo autónomo','Mentoría o tutoría entre iguales (como experto/a)','Participación en el programa Prepara-T','Agrupamiento flexible con otros grupos o niveles','Retos y concursos (matemáticos, literarios, científicos)'];
 let C=null;
 const blankC=()=>({id:'c'+Date.now(),alum:'',curso:(S.profile.cursos||[])[0]||'',area:(S.profile.areas||[])[0]||'',unidad:'',ses:'',periodo:'',resp:S.profile.nombre||'',fort:'',rows:[{c:'',e:EVID[0],r:'dom',n:''},{c:'',e:EVID[0],r:'par',n:''}],doc:'',estr:[],enr:'',lugar:'Dentro del aula ordinaria',seg:'',fam:''});
@@ -654,7 +657,7 @@ function vComp(){if(!S.comp)S.comp=[];if(!C)C=blankC();
   <div class="stat hi" style="max-width:360px"><span>Tiempo liberado estimado</span><b id="lib">${liberadas(C)} sesiones</b></div></div>
 
  <div class="panel"><h2 style="margin-top:0;font-size:18px">3 · Enriquecimiento y aceleración</h2>
-  <div class="checks">${ESTR.map(x=>`<label><input type="checkbox" name="estr" value="${esc(x)}" ${C.estr.includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>
+  <div class="checks" id="estrBox"></div><p class="hint" id="ptHint"></p>
   <label class="f" style="margin-top:14px"><span>Qué hará en el tiempo liberado</span><textarea name="enr" placeholder="Ej.: proyecto «Las fracciones en la música» con producto final para el grupo">${esc(C.enr)}</textarea></label>
   <div class="row2"><label class="f"><span>Dónde</span><select name="lugar">${opt(['Dentro del aula ordinaria','Fuera del aula, de forma puntual','Combinado'],C.lugar)}</select></label>
   <label class="f"><span>Seguimiento y evaluación</span><input name="seg" value="${esc(C.seg)}" placeholder="Rúbrica del proyecto, revisión quincenal"></label></div>
@@ -672,8 +675,11 @@ function vComp(){if(!S.comp)S.comp=[];if(!C)C=blankC();
   $('#rows').querySelectorAll('[data-k]').forEach(el=>{el.oninput=el.onchange=()=>{C.rows[+el.dataset.i][el.dataset.k]=el.value;if(el.dataset.k==='r')drawRows();$('#lib').textContent=liberadas(C)+' sesiones'}});
   $('#rows').querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{C.rows.splice(+b.dataset.rr,1);if(!C.rows.length)C.rows.push({c:'',e:EVID[0],r:'dom',n:''});drawRows();$('#lib').textContent=liberadas(C)+' sesiones'})};
  drawRows();
- const read=()=>{const fd=new FormData(f);for(const k of['alum','resp','curso','area','unidad','ses','periodo','fort','doc','enr','lugar','seg','fam'])C[k]=(fd.get(k)||'').trim();C.estr=fd.getAll('estr')};
+ const drawEstr=()=>{C.estr=C.estr.filter(x=>x!==EST_PT||okPT(C.curso));$('#estrBox').innerHTML=estrDe(C.curso).map(x=>`<label><input type="checkbox" name="estr" value="${esc(x)}" ${C.estr.includes(x)?'checked':''}>${esc(x)}</label>`).join('');$('#ptHint').textContent=okPT(C.curso)?'':'El programa Prepara-T solo se ofrece en 4º, 5º y 6º de Primaria.'};
+ drawEstr();
+ const read=()=>{const fd=new FormData(f);for(const k of['alum','resp','curso','area','unidad','ses','periodo','fort','doc','enr','lugar','seg','fam'])C[k]=(fd.get(k)||'').trim();C.estr=fd.getAll('estr').filter(x=>x!==EST_PT||okPT(C.curso))};
  f.oninput=e=>{if(e.target.name==='ses'){read();$('#lib').textContent=liberadas(C)+' sesiones'}};
+ f.querySelector('[name=curso]').addEventListener('change',()=>{read();drawEstr()});
  $('#addR').onclick=()=>{C.rows.push({c:'',e:EVID[0],r:'dom',n:''});drawRows()};
  f.onsubmit=e=>{e.preventDefault();read();S.comp=(S.comp||[]).filter(x=>x.id!==C.id).concat(JSON.parse(JSON.stringify(C)));save();hoja();toast('Compactación guardada')};
  $('#preP').onclick=()=>{read();const crit=C.rows.filter(r=>r.c.trim()).map((r,i)=>`${i+1}. ${r.c}`).join('\n');if(!crit)return toast('Escribe al menos un criterio');
