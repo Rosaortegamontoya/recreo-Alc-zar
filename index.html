@@ -1509,7 +1509,27 @@ function duaShow(o,log){const out=$('#duaRes');out.innerHTML=`<div class="acts n
  const nom='recreo_DUA_'+(DUA.tema||'material').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\W+/g,'_').slice(0,30);
  $('#duWord').onclick=()=>expWord(duaMd(o),'',nom);$('#duPdf').onclick=()=>expPdf(duaMd(o),'',nom);$('#duPr').onclick=()=>printEl($('#duaRes'));
  if(log)log();out.scrollIntoView({behavior:'smooth',block:'start'})}
-function duaParse(txt){const t=String(txt).replace(/^```(?:json)?|```$/gm,'').trim();try{return JSON.parse(t)}catch(_){const m=t.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw new Error('formato')}}
+/* Lee la respuesta de la IA y, si viene mal formada, intenta arreglarla sola (comillas de código, texto alrededor, saltos de línea dentro del texto, comas sobrantes, comillas tipográficas) */
+function duaReparar(t){let o='',dentro=false,esc=false;
+ for(const ch of t){if(dentro){if(esc){o+=ch;esc=false;continue}if(ch==='\\'){o+=ch;esc=true;continue}if(ch==='"'){dentro=false;o+=ch;continue}
+   if(ch==='\n'){o+='\\n';continue}if(ch==='\r')continue;if(ch==='\t'){o+='\\t';continue}o+=ch}else{if(ch==='"')dentro=true;o+=ch}}
+ return o.replace(/,(\s*[}\]])/g,'$1')}
+function duaValido(o){return o&&typeof o==='object'&&!Array.isArray(o)&&(o.representacion||o.implicacion||o.accion_expresion)}
+function duaParse(txt){let t=String(txt||'').replace(/```(?:json|JSON)?/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)t=t.slice(a,b+1);
+ const intentos=[t,duaReparar(t),duaReparar(t.replace(/[“”„]/g,'"').replace(/[‘’]/g,"'"))];
+ for(const x of intentos){try{const o=JSON.parse(x);if(duaValido(o))return o}catch(_){}}
+ throw new Error('formato')}
+const DUA_ARREGLO='Tu respuesta anterior no tiene el formato correcto. Devuélvela de nuevo como un único objeto JSON válido, sin texto antes ni después, sin comillas de código (```), con todas las comillas internas escapadas y con los saltos de línea dentro del texto escritos como \\n. No cambies el contenido.';
+function duaForma(){const m=duaPrompt().match(/con esta forma exacta:\n([\s\S]*?)\nCantidades/);return m?m[1]:''}
+/* Si la respuesta no se puede leer, se la devuelve a Gemini pidiendo solo el JSON (hasta 2 veces) */
+async function duaArreglar(txt,onMsg){try{return duaParse(txt)}catch(_){}
+ if(!gemKey())throw new Error('formato');let malo=String(txt||'');
+ for(let i=1;i<=2;i++){onMsg&&onMsg(`La respuesta no tenía el formato esperado: pidiendo solo el JSON a Gemini (intento ${i} de 2)…`);
+  const L=gemLimpio(DUA_ARREGLO+'\n\nForma que debe tener:\n'+duaForma()+'\n\nRespuesta que hay que corregir:\n"""\n'+malo.slice(0,40000)+'\n"""');
+  const{r}=await gemCall('generateContent',{contents:[{role:'user',parts:[{text:L.texto}]}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}},onMsg);
+  const j=await r.json();malo=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  try{return duaParse(malo)}catch(_){}}
+ throw new Error('formato')}
 function vDUA(){const cursos=S.profile.cursos&&S.profile.cursos.length?S.profile.cursos:CURSOS;if(!DUA.curso||!cursos.includes(DUA.curso))DUA.curso=cursos[0];const areas=S.profile.areas&&S.profile.areas.length?S.profile.areas:AREAS_PRI.concat(AREAS_INF);if(!DUA.area)DUA.area=areas[0];
  $('#main').innerHTML=`<div class="duav"><p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Material DUA multiformato</h1><p class="lead">Escribe el tema y Recreo prepara el material organizado por los tres principios del DUA: reto inicial, explicación y lectura fácil con audio, pictogramas, imágenes, vídeos, mapa de ideas, paso a paso y opciones para demostrar lo aprendido.</p>
  <div class="panel"><div class="row2">
@@ -1527,12 +1547,16 @@ function vDUA(){const cursos=S.profile.cursos&&S.profile.cursos.length?S.profile
  const t=getT('tool-dua');let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,tool:1,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:cursoTxt(DUA.curso)+' · '+DUA.tema,prompt:duaPrompt(),res:DUA.res?duaMd(DUA.res).slice(0,30000):''});save();toast('Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
  const need=()=>{rd();if(!DUA.tema){toast('Escribe el tema');return false}return true};
  $('#duCp').onclick=async()=>{if(!need())return;if(await copy(duaPrompt()))toast('Prompt copiado: pégalo en tu IA y trae aquí la respuesta')};
- $('#duPg').onclick=()=>{if(!need())return;try{GG.map={};DUA.res=duaParse($('#duPaste').value);duaShow(DUA.res,log)}catch(_){toast('La respuesta no tiene el formato esperado. Pide a la IA que devuelva solo el JSON.')}};
+ $('#duPg').onclick=async()=>{if(!need())return;const st=$('#duSt');GG.map={};$('#duPg').disabled=true;
+  try{DUA.res=await duaArreglar($('#duPaste').value,m=>{st.textContent=m});st.textContent='';duaShow(DUA.res,log)}
+  catch(x){if(x.message==='formato'){st.innerHTML=gemKey()?'No se ha podido arreglar la respuesta. Pulsa el botón, pégalo en tu IA y trae aquí su nueva respuesta. <button class="btn g sm" id="duFix">Copiar la petición para tu IA</button>':'La respuesta no tiene el formato esperado. Pulsa el botón, pégalo en tu IA y trae aquí su nueva respuesta (con la clave de Gemini en Ajustes, Recreo lo arregla solo). <button class="btn g sm" id="duFix">Copiar la petición para tu IA</button>';$('#duFix').onclick=async()=>{if(await copy(DUA_ARREGLO))toast('Petición copiada: pégala en tu IA')}}
+   else st.textContent=x.message==='clave'?'La clave de Gemini no es válida. Revísala en Ajustes.':x.message.startsWith('privacidad')?'No se ha enviado: el escudo de privacidad ha encontrado '+x.message.slice(12)+'.':x.message}
+  $('#duPg').disabled=false};
  $('#duGo').onclick=async()=>{if(!need())return;if(!gemKey()){gemKeyForm($('#duKey'),()=>{$('#duKey').innerHTML='';$('#duGo').click()});return}
   const st=$('#duSt');st.textContent='Preparando el material… (puede tardar un minuto)';$('#duGo').disabled=true;GG.map={};
   try{const L=gemLimpio(duaPrompt());const{r,model}=await gemCall('generateContent',{contents:[{role:'user',parts:[{text:L.texto}]}],generationConfig:{temperature:0.6,responseMimeType:'application/json'}},m=>{st.textContent=m});
-   const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');DUA.res=duaParse(txt);st.textContent='Hecho con '+model+'. Los pictogramas y las imágenes se cargan de internet.';duaShow(DUA.res,log)}
-  catch(x){st.textContent=x.message==='clave'?'La clave de Gemini no es válida. Revísala en Ajustes.':x.message.startsWith('privacidad')?'No se ha enviado: el escudo de privacidad ha encontrado '+x.message.slice(12)+'.':x.message==='formato'?'Gemini no ha devuelto el formato esperado. Vuelve a intentarlo.':x.message}
+   const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');DUA.res=await duaArreglar(txt,m=>{st.textContent=m});st.textContent='Hecho con '+model+'. Los pictogramas y las imágenes se cargan de internet.';duaShow(DUA.res,log)}
+  catch(x){st.textContent=x.message==='clave'?'La clave de Gemini no es válida. Revísala en Ajustes.':x.message.startsWith('privacidad')?'No se ha enviado: el escudo de privacidad ha encontrado '+x.message.slice(12)+'.':x.message==='formato'?'Gemini no ha devuelto el formato esperado ni después de pedírselo de nuevo. Pulsa otra vez «Generar con Gemini».':x.message}
   $('#duGo').disabled=false}}
 
 /* ---------- AJUSTES (conexión con Gemini) ---------- */
