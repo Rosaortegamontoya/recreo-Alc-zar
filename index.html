@@ -185,7 +185,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='recreo.v1';
 let S={profile:{},favs:[],history:[],custom:[],comp:[],ident:[],obs:[],dict:[],keepDict:false,theme:''};
 try{const r=localStorage.getItem(KEY)||localStorage.getItem('atajo.v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{const c=Object.assign({},S);if(!S.keepDict)c.dict=[];if(!S.keepExNames&&S.exams)c.exams=S.exams.map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}));localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+/* Tiempo real de uso: minutos activos (pestaña visible y con actividad en los últimos 3 min) desde que se abre una ficha o herramienta */
+const TRK={ms:0,last:Date.now(),t0:Date.now()};
+const trkReset=()=>{TRK.ms=0;TRK.last=Date.now()};
+['pointerdown','keydown','input','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{TRK.last=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-TRK.last<180000)TRK.ms+=5000},5000);
+function sellar(){try{for(const h of S.history){if(h.used!==undefined||!(h.id>=TRK.t0))continue;h.used=Math.max(1,Math.round(TRK.ms/60000));if(h.man===undefined){const t=typeof getT==='function'?getT(h.tpl):null;h.man=t&&t.man?t.man:(+h.saved||0)+h.used}trkReset()}}catch(_){}}
+const save=()=>{try{sellar();const c=Object.assign({},S);if(!S.keepDict)c.dict=[];if(!S.keepExNames&&S.exams)c.exams=S.exams.map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}));localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const fmt=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)};
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
@@ -242,7 +248,7 @@ $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(pre
 /* ---------- navegación ---------- */
 const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user'],['ajustes','Ajustes','gear']];
 let filt={cat:'',q:''};
-function nav(){const v=(location.hash||'#inicio').slice(1);
+function nav(){const v=(location.hash||'#inicio').slice(1);trkReset();
  $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v||(id==='inicio'&&['compactar','observacion','corregir','deteccion','lecturafacil','dictados','sociograma'].includes(v))?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
@@ -255,9 +261,12 @@ $('#side').addEventListener('click',e=>{if(e.target===$('#side'))$('#side').clas
 /* ---------- estadísticas ---------- */
 function stats(){const now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
  const m0=new Date(now.getFullYear(),now.getMonth(),1);let w=0,m=0,t=0;
- for(const h of S.history){const d=new Date(h.date);t+=h.saved;if(d>=d0)w+=h.saved;if(d>=m0)m+=h.saved}
+ for(const h of S.history){const d=new Date(h.date),a=uAhorro(h);t+=a;if(d>=d0)w+=a;if(d>=m0)m+=a}
  return{w,m,t,n:S.history.length,nt:S.history.filter(esHerr).length}}
 const esHerr=h=>!!h.tool||/^(tool-|comp-|obs-)/.test(h.tpl||'');
+const uMan=h=>{if(h.man!==undefined)return +h.man;const t=getT(h.tpl);return t&&t.man?t.man:(+h.saved||0)+5};
+const uUsed=h=>h.used!==undefined?+h.used:Math.max(1,uMan(h)-(+h.saved||0));
+const uAhorro=h=>h.used!==undefined?Math.max(0,uMan(h)-h.used):(+h.saved||0);
 
 /* ---------- tarjetas ---------- */
 function cardHTML(t){const c=cat(t.cat),fav=S.favs.includes(t.id);
@@ -308,9 +317,9 @@ function vFavs(){const list=S.favs.map(getT).filter(Boolean);
 let HPER='curso';
 function cursoIni(){const n=new Date();return new Date(n.getMonth()>=8?n.getFullYear():n.getFullYear()-1,8,1)}
 function histInforme(){const n=new Date();const ini={mes:new Date(n.getFullYear(),n.getMonth(),1),trim:new Date(n.getFullYear(),n.getMonth()-2,1),curso:cursoIni(),todo:new Date(0)}[HPER];
- const H=S.history.filter(h=>new Date(h.date)>=ini);const T=H.reduce((a,h)=>a+(+h.saved||0),0);const ht=H.filter(esHerr),hf=H.filter(h=>!esHerr(h));const sum=L=>L.reduce((a,h)=>a+(+h.saved||0),0);
+ const H=S.history.filter(h=>new Date(h.date)>=ini);const sum=(L,f=uAhorro)=>L.reduce((a,h)=>a+f(h),0);const T=sum(H),TU=sum(H,uUsed),TM=sum(H,uMan);const ht=H.filter(esHerr),hf=H.filter(h=>!esHerr(h));const real=H.filter(h=>h.used!==undefined).length;
  const byCat=CATS.map(c=>({c,m:sum(H.filter(h=>h.cat===c.id)),n:H.filter(h=>h.cat===c.id).length})).filter(x=>x.n).sort((a,b)=>b.m-a.m);const mx=Math.max(1,...byCat.map(x=>x.m));
- const byT={};H.forEach(h=>{const k=h.title;byT[k]=byT[k]||{n:0,m:0,tool:esHerr(h)};byT[k].n++;byT[k].m+=+h.saved||0});const top=Object.entries(byT).sort((a,b)=>b[1].m-a[1].m).slice(0,6);
+ const byT={};H.forEach(h=>{const k=h.title;byT[k]=byT[k]||{n:0,m:0,u:0,a:0,tool:esHerr(h)};byT[k].n++;byT[k].m+=uAhorro(h);byT[k].u+=uUsed(h);byT[k].a+=uMan(h)});const top=Object.entries(byT).sort((a,b)=>b[1].m-a[1].m).slice(0,6);
  const meses=[];const d=new Date(ini.getTime()>0?ini:(H[0]?new Date(H[0].date):n));d.setDate(1);while(d<=n&&meses.length<12){meses.push(new Date(d));d.setMonth(d.getMonth()+1)}
  const byM=meses.map(m=>({m,v:sum(H.filter(h=>{const x=new Date(h.date);return x.getFullYear()===m.getFullYear()&&x.getMonth()===m.getMonth()}))}));const mxM=Math.max(1,...byM.map(x=>x.v));
  const ses=Math.floor(T/45);const per={mes:'este mes',trim:'los últimos 3 meses',curso:'este curso',todo:'desde que usas Recreo'}[HPER];
@@ -318,16 +327,18 @@ function histInforme(){const n=new Date();const ini={mes:new Date(n.getFullYear(
  return `<div class="panel printme-ok" id="hInf"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px">Informe de tiempo ahorrado</h2>
   <select id="hPer" style="border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px;min-height:40px">${[['mes','Este mes'],['trim','Últimos 3 meses'],['curso','Este curso'],['todo','Todo']].map(([v,t])=>`<option value="${v}" ${v===HPER?'selected':''}>${t}</option>`).join('')}</select></div>
   ${H.length?`<p style="font-size:17px;margin:10px 0 14px">Recreo te ha ahorrado <b>${fmt(T)}</b> de preparación ${per}${ses?`: el equivalente a <b>${ses} ${ses===1?'sesión':'sesiones'} de 45 minutos</b>`:''}.</p>
-  <div class="stats" style="margin-bottom:16px"><div class="stat hi"><span>Tiempo ahorrado</span><b>${fmt(T)}</b></div><div class="stat"><span>Usos</span><b>${H.length}</b></div><div class="stat"><span>Fichas de prompts</span><b>${hf.length}</b><small style="color:var(--mut);font-size:13px">${fmt(sum(hf))}</small></div><div class="stat"><span>Herramientas</span><b>${ht.length}</b><small style="color:var(--mut);font-size:13px">${fmt(sum(ht))}</small></div></div>
+  <div class="stats" style="margin-bottom:12px"><div class="stat hi"><span>Tiempo ahorrado</span><b>${fmt(T)}</b></div><div class="stat"><span>A mano habría llevado</span><b>${fmt(TM)}</b></div><div class="stat"><span>Tiempo usado en Recreo</span><b>${fmt(TU)}</b></div><div class="stat"><span>Usos</span><b>${H.length}</b></div></div>
+  <div class="scroll"><table class="stack" style="margin-bottom:14px"><thead><tr><th></th><th style="text-align:right">Usos</th><th style="text-align:right">Tiempo usado</th><th style="text-align:right">A mano</th><th style="text-align:right">Ahorro</th></tr></thead><tbody>
+  ${[['Herramientas',ht],['Fichas de prompts',hf]].map(([n,L])=>`<tr><td><b>${n}</b></td><td style="text-align:right">${L.length}</td><td style="text-align:right;white-space:nowrap">${fmt(sum(L,uUsed))}</td><td style="text-align:right;white-space:nowrap">${fmt(sum(L,uMan))}</td><td style="text-align:right;white-space:nowrap"><b>${fmt(sum(L))}</b></td></tr>`).join('')}</tbody></table></div>
   <h3 style="margin:8px 0 4px">Por tipo de tarea</h3>${byCat.map(x=>bar(esc(x.c.n),x.m,mx,x.c.col,` <small style="color:var(--mut);font-weight:400">· ${x.n} ${x.n===1?'uso':'usos'}</small>`)).join('')}
   ${byM.length>1?`<h3 style="margin:16px 0 4px">Por mes</h3>${byM.map(x=>bar(x.m.toLocaleDateString('es-ES',{month:'long',year:'numeric'}),x.v,mxM,'#1d2b4f')).join('')}`:''}
-  <h3 style="margin:16px 0 4px">Lo que más tiempo te ahorra</h3><table class="stack"><thead><tr><th>Ficha o herramienta</th><th>Tipo</th><th style="text-align:right">Usos</th><th style="text-align:right">Ahorro</th></tr></thead><tbody>${top.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.tool?'Herramienta':'Ficha'}</td><td style="text-align:right">${v.n}</td><td style="text-align:right;white-space:nowrap">${fmt(v.m)}</td></tr>`).join('')}</tbody></table>
-  <p class="hint">Estimación: para cada ficha y herramienta se compara el tiempo que suele llevar hacerlo a mano con el tiempo de revisarlo con Recreo. En la corrección directa con Gemini se cuentan unos 5 minutos por examen. Los datos están solo en este dispositivo.</p>
+  <h3 style="margin:16px 0 4px">Lo que más tiempo te ahorra</h3><table class="stack"><thead><tr><th>Ficha o herramienta</th><th>Tipo</th><th style="text-align:right">Usos</th><th style="text-align:right">Tiempo usado</th><th style="text-align:right">A mano</th><th style="text-align:right">Ahorro</th></tr></thead><tbody>${top.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.tool?'Herramienta':'Ficha'}</td><td style="text-align:right">${v.n}</td><td style="text-align:right;white-space:nowrap">${fmt(v.u)}</td><td style="text-align:right;white-space:nowrap">${fmt(v.a)}</td><td style="text-align:right;white-space:nowrap"><b>${fmt(v.m)}</b></td></tr>`).join('')}</tbody></table>
+  <p class="hint">Cómo se calcula: «Tiempo usado» es el tiempo real que has trabajado en cada ficha o herramienta (desde que la abres hasta que copias, generas, imprimes o guardas; no cuenta si la pestaña está oculta o llevas más de 3 minutos sin tocar nada). «A mano» es lo que suele llevar esa tarea sin Recreo (en la corrección de exámenes, unos 7 minutos por examen). Ahorro = a mano − tiempo usado. ${real<H.length?`${H.length-real} ${H.length-real===1?'uso es anterior a la medición del tiempo real y se calcula':'usos son anteriores a la medición del tiempo real y se calculan'} con el tiempo estimado. `:''}Los datos están solo en este dispositivo.</p>
   <div class="acts"><button class="btn y sm" id="hCp">Copiar el informe</button><button class="btn g sm" id="hPr">Imprimir o guardar en PDF</button></div>`:`<p class="hint" style="font-size:15px">Aún no hay usos en este periodo.</p>`}</div>`}
 function vHist(){const st=stats();
  $('#main').innerHTML=`<h1>Historial</h1><p class="lead">Llevas <b>${st.n}</b> usos (${st.n-st.nt} fichas y ${st.nt} herramientas) y unas <b>${fmt(st.t)}</b> ahorradas. Puedes volver a copiar cualquier prompt.</p><div id="hInfBox">${histInforme()}</div>
  <h2>Todos los usos</h2>
- ${S.history.length?`<div class="acts" style="margin-bottom:14px"><button class="btn g sm" id="clrH">Vaciar historial</button></div><div class="hist">${S.history.slice().reverse().map(h=>{const c=cat(h.cat);return `<div class="hi-row"><span class="ic" style="background:${c.col}">${ico(h.cat)}</span><div><b>${esc(h.title)}</b><br><small>${new Date(h.date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${esc(h.ctx||'')}</small></div><span class="save">−${fmt(h.saved)}</span>${h.res?`<button class="btn y sm" data-vr="${h.id}">Ver resultado</button>`:''}<button class="btn g sm" data-cp="${h.id}">Copiar</button><button class="btn g sm" data-rm="${h.id}" aria-label="Borrar">Borrar</button></div>`}).join('')}</div>`:'<div class="empty">Cuando copies tu primer prompt aparecerá aquí con el tiempo ahorrado.</div>'}`;
+ ${S.history.length?`<div class="acts" style="margin-bottom:14px"><button class="btn g sm" id="clrH">Vaciar historial</button></div><div class="hist">${S.history.slice().reverse().map(h=>{const c=cat(h.cat);return `<div class="hi-row"><span class="ic" style="background:${c.col}">${ico(h.cat)}</span><div><b>${esc(h.title)}</b><br><small>${new Date(h.date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${esc(h.ctx||'')}</small></div><span class="save" title="Tiempo usado: ${fmt(uUsed(h))}">−${fmt(uAhorro(h))}</span><small style="color:var(--mut);white-space:nowrap">${h.used!==undefined?'usado '+fmt(h.used):''}</small>${h.res?`<button class="btn y sm" data-vr="${h.id}">Ver resultado</button>`:''}<button class="btn g sm" data-cp="${h.id}">Copiar</button><button class="btn g sm" data-rm="${h.id}" aria-label="Borrar">Borrar</button></div>`}).join('')}</div>`:'<div class="empty">Cuando copies tu primer prompt aparecerá aquí con el tiempo ahorrado.</div>'}`;
  $('#main').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const h=S.history.find(x=>x.id==b.dataset.cp);if(h&&await copy(h.prompt))toast('Prompt copiado')});
  $('#main').querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{const h=S.history.find(x=>x.id==b.dataset.vr);if(!h)return;modal(`<h2>${esc(h.title)}</h2><p class="hint">Generado con Gemini · ${new Date(h.date).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})}</p><div class="md" style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)">${mdHTML(h.res)}</div><div class="acts"><button class="btn y sm" id="hvC">Copiar</button><button class="btn g sm" id="hvD">Descargar Word</button><button class="btn g sm" id="hvP">Imprimir o PDF</button></div>`);$('#hvC').onclick=async()=>{if(await copy(h.res))toast('Copiado')};$('#hvD').onclick=()=>download('recreo_'+h.date.slice(0,10)+'.doc',gemDoc(h.res),'application/msword');$('#hvP').onclick=()=>gemPrint(h.res)});
  $('#main').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.history=S.history.filter(x=>x.id!=b.dataset.rm);save();vHist()});
@@ -347,7 +358,7 @@ function confirmBox(msg,ok){modal(`<h2>¿Seguro?</h2><p>${esc(msg)}</p><div clas
 /* ---------- generar prompt ---------- */
 let DLGIMG=[];
 function drawThumbs(id){const b=$('#dlg [data-thumbs="'+id+'"]');if(!b)return;b.innerHTML=DLGIMG.map((m,i)=>`<span style="position:relative;display:inline-block"><img src="data:image/jpeg;base64,${m.b64}" alt="${esc(m.name)}" style="height:80px;border:1px solid var(--line);border-radius:8px"><button type="button" data-rmimg="${i}" aria-label="Quitar imagen" style="position:absolute;top:2px;right:2px;border:0;border-radius:6px;background:#fff;width:24px;height:24px">×</button></span>`).join('');b.querySelectorAll('[data-rmimg]').forEach(x=>x.onclick=()=>{DLGIMG.splice(+x.dataset.rmimg,1);drawThumbs(id)})}
-function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link;return}DLGIMG=[];const c=cat(t.cat),p=S.profile;
+function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link;return}trkReset();DLGIMG=[];const c=cat(t.cat),p=S.profile;
  const cursos=(p.cursos&&p.cursos.length?p.cursos:CURSOS);
  const areas=(p.areas&&p.areas.length?p.areas:AREAS_PRI.concat(AREAS_INF));
  const fs=(t.f||[]).map(parseF);
@@ -1923,7 +1934,7 @@ function exGemBind(){const e=EX;
   for(const[k,g]of G.entries()){if(GEM.stop)break;const a=e.alum[g.alum];setSt(`Corrigiendo ${k+1} de ${G.length} (${a.code})… no cierres esta página.`);
    try{rev+=await gemUno(key,model,g);ok++;exSave(true)}catch(x){err.push(a.code+': '+(x.message.startsWith('privacidad')?'no enviado: el escudo de privacidad ha encontrado '+x.message.slice(12):x.message));if(/límite/.test(x.message))break}}
   GEM.busy=false;go.disabled=false;stopB().hidden=true;
-  if(ok){S.history.push({id:Date.now(),tpl:'tool-corregir',tool:1,title:'Corrección de exámenes con Gemini',cat:'feedback',date:new Date().toISOString(),saved:ok*5,ctx:ok+(ok===1?' examen corregido':' exámenes corregidos')+(e.titulo?' · '+e.titulo:''),prompt:'(Corrección directa con Gemini: unos 5 minutos ahorrados por examen)'});save()}
+  if(ok){S.history.push({id:Date.now(),tpl:'tool-corregir',tool:1,title:'Corrección de exámenes con Gemini',cat:'feedback',date:new Date().toISOString(),saved:ok*5,man:ok*7,ctx:ok+(ok===1?' examen corregido':' exámenes corregidos')+(e.titulo?' · '+e.titulo:''),prompt:'(Corrección directa con Gemini: unos 5 minutos ahorrados por examen)'});save()}
   setSt(`<b>${ok} ${ok===1?'examen corregido':'exámenes corregidos'}</b>${rev?` · ${rev} respuestas marcadas para revisar`:''}${err.length?` · <b>${err.length} con error</b>: ${esc(err.join(' · '))}`:''}. Modelo: ${esc(model)}.`);
   const out=$('#gmOut');if(!out){toast(`Corrección terminada: ${ok} exámenes`);return}
   out.innerHTML=`<div class="acts"><button class="btn y" id="gmInf2">Ver informe de la corrección</button><button class="btn g" id="gmRev">Revisar y ajustar las notas</button><button class="btn g" id="gmRes">Ver resultados</button></div>`;
