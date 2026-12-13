@@ -318,6 +318,23 @@ Añade una traducción a: {trad}` },
 { id:'emociones', cat:'convivencia', t:'Sesión de educación emocional', d:'Actividad para identificar, expresar y regular emociones.', man:45, ia:8, c:'c',
   f:['emo|Emoción o habilidad|text||La frustración'],
   p:`Diseña una sesión de educación emocional para {curso} sobre «{emo}»: cuento o situación de partida, actividad vivencial, estrategias de regulación adecuadas a la edad, rincón o recurso para el aula y cómo implicar a las familias.` },
+{ id:'delegado', cat:'convivencia', t:'Elección de delegado o delegada', d:'Proceso completo: sesión de tutoría, funciones, candidaturas, votación, actas y seguimiento.', man:90, ia:10, c:'c',
+  f:['mod|Modalidad|sel|Votación secreta con candidaturas;Delegado o delegada rotativo (por meses o trimestres);Pareja de delegados (titular y subdelegado/a);Equipo de responsables con funciones repartidas|','fun|Funciones que tendrá en tu clase (opcional)|area||Representar al grupo, ayudar con los conflictos, llevar mensajes a jefatura…','mat|Qué necesitas|sel|Todo el proceso;Solo la sesión de tutoría;Solo los documentos (papeletas, actas, credencial)|','fecha|Fecha prevista (opcional)|text||Segunda semana de octubre'],
+  p:`Prepara la elección de delegado o delegada del grupo de {curso}, como proceso educativo de participación democrática y convivencia, ajustado a la edad.
+Modalidad: {mod}
+Funciones en mi clase: {fun}
+Qué necesito: {mat}
+Fecha prevista: {fecha}
+
+Incluye, según lo que necesito:
+1. Sesión de tutoría previa (45 minutos): qué es representar al grupo, funciones y responsabilidades, cualidades de un buen delegado o delegada (escucha, respeto, trato igual a todos) y que no es un concurso de popularidad. Dinámica participativa y preguntas para la reflexión.
+2. Ficha de candidatura sencilla (por qué me presento, qué propongo, cómo ayudaré) y guion para un discurso de 1 minuto.
+3. Normas de la votación: voto secreto, mesa electoral formada por el propio alumnado (presidencia, secretaría y vocal), qué hacer en caso de empate, votos en blanco y nulos.
+4. Papeletas para recortar y cómo hacer la urna con una caja.
+5. Acta de escrutinio y acta de nombramiento para firmar, con fecha, resultados y firmas.
+6. Credencial o diploma del delegado o delegada y compromiso firmado.
+7. Seguimiento: cómo y cuándo valorar su función con el grupo (por ejemplo, cada trimestre) y qué hacer si no cumple o quiere dejarlo.
+Cuida la inclusión: que puedan presentarse todos y todas, también el alumnado con necesidades educativas, con los apoyos que necesite. Ajusta el lenguaje a la edad y ten en cuenta las Normas de Convivencia, Organización y Funcionamiento del centro sin inventar artículos.` },
 { id:'normas', cat:'convivencia', t:'Normas de aula consensuadas', d:'Proceso para crear normas con el grupo y un sistema de refuerzo positivo.', man:40, ia:6, c:'c',
   f:[],
   p:`Diseña el proceso para elaborar normas de aula consensuadas con el grupo de {curso}: asamblea, redacción en positivo, cartel visual, responsabilidades del alumnado y un sistema de refuerzo positivo grupal que no compare ni etiquete.` },
