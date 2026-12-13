@@ -32,9 +32,9 @@ const ROL_EOA = 'orientador/a educativo/a de un Equipo de Orientación y Apoyo (
 
 /* Fichas que no salen en la pantalla de inicio (se ven con «Ver más herramientas», al buscar o al elegir su categoría).
    Según la función del perfil, algunos grupos pasan a la pantalla de inicio. */
-const EXTRA={sda:'punt',trimestre:'punt',inicial:'punt',memoria:'dir',acta:'dir',correo:'dir',normativa:'dir',apoyos:'eoa',neaula:'eoa','estaciones-preparat':'prog',aacc:'aacc','tool-deteccion':'aacc'};
+const EXTRA={sda:'punt',trimestre:'punt',inicial:'punt',memoria:'dir',acta:'dir',correo:'dir',normativa:'dir',apoyos:'eoa',neaula:'eoa','estaciones-preparat':'prog','preparat-graduado':'prog','preparat-plan':'prog',aacc:'aacc','tool-deteccion':'aacc'};
 const EXTRA_N={punt:'De uso puntual (una o dos veces al curso)',aacc:'Altas capacidades',eoa:'EOA y especialistas',dir:'Equipo directivo y coordinación',prog:'Programas (Prepara-T+)'};
-const EXTRA_ROL={'Orientación educativa':['eoa','aacc','prog'],'Pedagogía Terapéutica (PT)':['eoa','aacc'],'Audición y Lenguaje (AL)':['eoa'],'Equipo directivo':['dir','punt']};
+const EXTRA_ROL={'Docente del programa Prepara-T+':['prog'],'Orientación educativa':['eoa','aacc','prog'],'Pedagogía Terapéutica (PT)':['eoa','aacc'],'Audición y Lenguaje (AL)':['eoa'],'Equipo directivo':['dir','punt']};
 
 const PLANTILLAS = [
 /* ---------------- PROGRAMAR ---------------- */
@@ -213,34 +213,55 @@ No inventes datos del alumnado que no te haya dado.` },
   p:`Elabora una agenda visual para alumnado con TEA o necesidad de anticipación en {curso} para la situación: {sit}.
 Dame {pasos} pasos con: frase muy corta en presente, pictograma sugerido (descríbelo para buscarlo en ARASAAC) y posibles imprevistos con su frase de anticipación. Añade una historia social breve sobre la situación.` },
 
-{ id:'estaciones-preparat', cat:'inclusion', t:'Estaciones en codocencia · Prepara-T+', d:'Sesión de estaciones visuales de repaso, consolidación y ampliación para dos docentes en el aula (programa Prepara-T+).', man:180, ia:20, c:'ca', rol:'especialista en codocencia, diseño inclusivo y refuerzo educativo del programa Prepara-T+ (VI Plan de Éxito Educativo)',
-  f:['tema|Tema o unidad ya trabajada|text||Fracciones y decimales','saberes|Saberes básicos tratados|area||Fracciones equivalentes, paso de fracción a decimal, problemas de dos pasos','dif|Dificultades detectadas en el grupo (sin nombres)|area||Comprensión lectora inferencial y resolución de problemas de varios pasos','pareja|Pareja de codocencia|sel|Docente Prepara-T+ y tutor/a;Docente Prepara-T+ y especialista de área;Docente Prepara-T+ y PT;Docente Prepara-T+ y AL|','dur|Duración (min)|num||60','nest|Nº de estaciones|sel|4;5;3|','div|Diversidad del grupo (sin datos identificativos)|area||Alumnado con desfase curricular, alumnado que necesita anticipación visual y alumnado que necesita más reto','esp|Espacio y recursos|text||Aula ordinaria, pizarra digital, 6 tablets y material manipulativo'],
-  p:`Diseña una sesión de ESTACIONES DE APRENDIZAJE EN CODOCENCIA dentro del programa Prepara-T+ (VI Plan de Éxito Educativo y Prevención del Abandono Educativo Temprano de Castilla-La Mancha, regulado por la Resolución de 5 de octubre de 2023, cofinanciado por el FSE+) para {curso}, área de {area}.
-Tema o unidad ya trabajada: {tema}
-Saberes básicos tratados: {saberes}
-Dificultades detectadas en el grupo: {dif}
-Pareja de codocencia: {pareja}
-Duración: {dur} minutos · Número de estaciones: {nest}
-Diversidad del grupo: {div}
-Espacio y recursos: {esp}
+{ id:'preparat-graduado', cat:'inclusion', t:'Prepara-T+ · Actividades graduadas para todo el nivel', d:'Las mismas actividades en 3 niveles (con apoyo, base y reto) para todas las clases de 5º y 6º, escritas y listas para imprimir.', man:120, ia:12, c:'', nogrupo:1, rol:'maestro/a con experiencia en el programa Prepara-T+, práctico y directo',
+  f:['niv|Para qué cursos|sel|5º y 6º;5º;6º|','grupos|Clases en las que lo usarás|text||5º A, 5º B, 5º C, 6º A, 6º B y 6º C','area|Área|sel|Lengua: comprensión lectora;Lengua: expresión escrita;Matemáticas: resolución de problemas;Matemáticas: cálculo;Lengua y Matemáticas|','tema|Qué quieres trabajar|text||Problemas de dos pasos con fracciones','tipo|Tipo de actividad|sel|Fichas de ejercicios;Problemas;Lectura con preguntas;Tarjetas de tarea;Reto o juego en equipo;Mezcla|','nact|Nº de actividades|num||6'],
+  p:`Elabora actividades graduadas IGUALES para todas mis clases de {niv} ({grupos}) en el programa Prepara-T+ (refuerzo dentro del aula, con todo el grupo).
+Área: {area}
+Qué quiero trabajar: {tema}
+Tipo de actividad: {tipo}
+Número de actividades: {nact}
 
-La sesión sirve para REPASAR, CONSOLIDAR y AMPLIAR lo trabajado, con prioridad para las competencias instrumentales (comprensión lectora, expresión oral y escrita, razonamiento y resolución de problemas). El refuerzo se hace DENTRO del aula ordinaria y con todo el grupo, sin sacar al alumnado. Todas las actividades deben ser muy VISUALES: código de colores por estación, pictogramas tipo ARASAAC, organizadores gráficos, tarjetas de pasos, tableros, material manipulativo y rutinas de pensamiento visibles.
+SIN TEORÍA: no expliques el programa, la normativa ni la metodología. Ve directo a qué hacer, cómo y los materiales escritos completos (no descritos), listos para imprimir.
 
-Respeta además las medidas de inclusión a nivel de aula del Decreto 85/2018 y los principios del DUA (CAST 3.0). Si no conoces con seguridad la redacción literal de un criterio de evaluación, escribe «[comprobar en el Decreto 81/2022]».
+Para cada curso entrega:
+1. En una línea, qué se trabaja.
+2. Las actividades (6 si no indico otro número) en 3 versiones con el mismo formato y la misma numeración, para que toda la clase trabaje a la vez: 🟢 con apoyo (pistas, ejemplo resuelto, menos texto), 🟡 base y 🔵 reto. Escribe todos los enunciados completos.
+3. Las soluciones.
+4. Cómo usarlas en la sesión, en 3 pasos.
+Si son 5º y 6º, haz un juego completo para cada curso, con el mismo formato, para usarlo igual en todas sus clases.` },
+{ id:'estaciones-preparat', cat:'inclusion', t:'Prepara-T+ · Sesión de estaciones en codocencia', d:'Plan de la sesión en una tabla y las tarjetas y fichas de cada estación, graduadas y listas para imprimir. Igual para todas las clases del nivel.', man:180, ia:20, c:'', nogrupo:1, rol:'maestro/a con experiencia en el programa Prepara-T+, práctico y directo',
+  f:['niv|Para qué cursos|sel|5º y 6º;5º;6º|','grupos|Clases en las que lo usarás|text||5º A, 5º B, 5º C, 6º A, 6º B y 6º C','area|Área|sel|Lengua: comprensión lectora;Lengua: expresión escrita;Matemáticas: resolución de problemas;Matemáticas: cálculo;Lengua y Matemáticas|','tema|Tema ya trabajado|text||Fracciones y decimales','dif|Qué les cuesta (opcional, sin nombres)|area||Leer bien el enunciado y problemas de varios pasos','nest|Nº de estaciones|sel|4;3;5|','dur|Duración (min)|num||50'],
+  p:`Prepara una sesión de estaciones en codocencia (dos docentes en el aula) del programa Prepara-T+ para {niv}. La repetiré igual en todas estas clases: {grupos}.
+Área: {area}
+Tema ya trabajado: {tema}
+Lo que les cuesta: {dif}
+Duración: {dur} minutos
+Número de estaciones: {nest}
 
-ESTRUCTURA OBLIGATORIA
-1. Ficha resumen (tabla): programa Prepara-T+, nivel, área, tema, duración, modelo de codocencia, competencias específicas, criterios de evaluación y descriptores del Perfil de salida.
-2. Modelo de codocencia y reparto de roles: la base es la enseñanza en estaciones, con momentos de enseñanza en equipo o alternativa si conviene. Define qué estación dirige el DOCENTE PREPARA-T+ (normalmente la de refuerzo intensivo o andamiaje) y por qué, qué dirige y observa el OTRO DOCENTE, y quién conduce el inicio y el cierre comunes.
-3. Organización del espacio: descripción o croquis en texto, con el color y el icono de cada estación.
-4. Estaciones. Para cada una: nombre, color e icono; nivel (REPASO / CONSOLIDACIÓN / AMPLIACIÓN); tipo (dirigida por docente Prepara-T+ / dirigida por el otro docente / autónoma); objetivo en lenguaje del alumnado («Hoy aprendo a…»); actividad en un máximo de 5 pasos, cada uno con su apoyo visual; material y cómo prepararlo en menos de 15 minutos; versión con más apoyo y versión con más reto; evidencia que deja el alumnado; tiempo y señal de rotación. La estación de AMPLIACIÓN plantea retos abiertos de pensamiento crítico y creativo, útiles también para el alumnado con alta capacidad o que termina antes.
-5. Secuencia temporal (tabla minuto a minuto), indicando quién conduce cada momento.
-6. Agrupamientos heterogéneos y flexibles, con criterios para reorganizarlos y opción de rotación fija o de itinerarios por nivel de dominio.
-7. Medidas de inclusión a nivel de aula: agenda visual, apoyos a la lectura, accesibilidad cognitiva y enriquecimiento.
-8. Evaluación formativa y seguimiento del programa: rúbrica o lista de cotejo de 3 niveles con iconos ligada a los criterios; autoevaluación visual del alumnado (semáforo, diana o termómetro); registro breve de seguimiento para el Prepara-T+ con indicadores de progreso del grupo en las competencias reforzadas, sin datos personales, útil para la memoria del programa y la coordinación con el equipo docente y el EOA.
-9. Coordinación de la pareja de codocencia: 5 acuerdos previos y 3 preguntas de reflexión conjunta tras la sesión.
-10. Material imprimible: textos de las tarjetas de instrucciones de cada estación, en lectura fácil y listos para copiar, indicando qué pictograma acompaña a cada paso.
+SIN TEORÍA: no expliques el programa, la normativa ni la metodología. Ve directo a qué hacer, cómo y los materiales escritos completos (no descritos), listos para imprimir.
 
-Las estaciones autónomas deben poder hacerse sin preguntar al docente. Prioriza materiales de bajo coste y reutilizables, y usa tablas cuando ayuden a leer de un vistazo.` },
+Entrega:
+1. PLAN EN UNA TABLA (50 minutos si no indico otra duración): minuto, qué se hace y quién lo lleva (docente Prepara-T+ o tutor/a).
+2. LAS ESTACIONES: para cada una, nombre y color, qué hacen en 3 a 5 pasos cortos y qué material preparar (que se pueda preparar en menos de 15 minutos).
+3. MATERIALES PARA IMPRIMIR de cada estación: la tarjeta de instrucciones y las fichas completas en 3 niveles (🟢 con apoyo, 🟡 base y 🔵 reto).
+4. SOLUCIONES.
+5. COMPROBACIÓN RÁPIDA: una lista de 4 cosas que observar para saber si lo han conseguido.
+Si son 5º y 6º, haz un juego completo para cada curso, con el mismo formato.` },
+{ id:'preparat-plan', cat:'inclusion', t:'Prepara-T+ · Planificación sencilla por grupos', d:'Calendario de sesiones por clase y semana, con qué hacer en cada una y qué materiales preparar (uno para todas las clases del nivel).', man:90, ia:10, c:'', nogrupo:1, rol:'maestro/a con experiencia en el programa Prepara-T+, práctico y directo',
+  f:['ses|Mis sesiones de Prepara-T+ (día, hora y clase)|area||Lunes 9:00 5º A · Lunes 10:00 5º B · Martes 9:00 5º C · Miércoles 9:00 6º A…','per|Periodo|sel|2 semanas;1 semana;1 mes;1 trimestre|','t5|Qué toca en 5º|text||Fracciones, problemas de dos pasos y comprensión de textos expositivos','t6|Qué toca en 6º|text||Porcentajes, proporcionalidad y textos argumentativos','area|Área|sel|Lengua: comprensión lectora;Lengua: expresión escrita;Matemáticas: resolución de problemas;Matemáticas: cálculo;Lengua y Matemáticas|'],
+  p:`Hazme una planificación SENCILLA del programa Prepara-T+ para {per}, con el mismo plan para todas las clases del mismo curso.
+Mis sesiones: {ses}
+Qué toca en 5º: {t5}
+Qué toca en 6º: {t6}
+Área: {area}
+
+SIN TEORÍA: no expliques el programa, la normativa ni la metodología. Ve directo a qué hacer, cómo y los materiales escritos completos (no descritos), listos para imprimir.
+
+Entrega:
+1. CALENDARIO en una tabla: sesión por sesión y clase por clase, qué se hace (una actividad concreta en una línea).
+2. MATERIALES A PREPARAR cada semana, indicando cuáles sirven para todas las clases del curso.
+3. Qué observar en cada sesión (una línea).
+Al final, ofréceme preparar los materiales de la primera semana.` },
 
 /* ---------------- EVALUAR ---------------- */
 { id:'rubrica', cat:'evaluar', t:'Instrumento de evaluación', d:'Rúbrica, lista de cotejo o escala de valoración ligada a criterios, con la opción de pasarla a calificación.', man:45, ia:8, c:'ca',

@@ -202,7 +202,7 @@ const cursoTxt=c=>c.includes('años')?c+' (Educación Infantil)':c+' de Educaci�
 const AREAS_INF=['Crecimiento en Armonía','Descubrimiento y Exploración del Entorno','Comunicación y Representación de la Realidad'];
 const AREAS_PRI=['Lengua Castellana y Literatura','Matemáticas','Conocimiento del Medio Natural, Social y Cultural','Lengua Extranjera: Inglés','Educación Artística: Plástica','Educación Artística: Música','Educación Física','Educación en Valores Cívicos y Éticos','Religión','Atención educativa'];
 const AREAS_APO=['Apoyo de Pedagogía Terapéutica','Apoyo de Audición y Lenguaje','Orientación educativa'];
-const ROLES=['Tutor/a de Infantil','Tutor/a de Primaria','Especialista de Inglés','Especialista de Educación Física','Especialista de Música','Especialista de Religión','Pedagogía Terapéutica (PT)','Audición y Lenguaje (AL)','Orientación educativa','Equipo directivo','Otro'];
+const ROLES=['Tutor/a de Infantil','Tutor/a de Primaria','Especialista de Inglés','Especialista de Educación Física','Especialista de Música','Especialista de Religión','Pedagogía Terapéutica (PT)','Audición y Lenguaje (AL)','Orientación educativa','Docente del programa Prepara-T+','Equipo directivo','Otro'];
 const IAS={'Copilot':'https://copilot.microsoft.com/',Gemini:'https://gemini.google.com/app',ChatGPT:'https://chatgpt.com/',Claude:'https://claude.ai/new',NotebookLM:'https://notebooklm.google.com/','Le Chat (Mistral)':'https://chat.mistral.ai/chat',Perplexity:'https://www.perplexity.ai/',DeepSeek:'https://chat.deepseek.com/'};
 const iaOrder=()=>{const f=S.profile.ia;return f&&IAS[f]?[f,...Object.keys(IAS).filter(k=>k!==f)]:Object.keys(IAS)};
 const iaBar=()=>`<div class="gembar" style="margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn y" data-gemgen>✦ Generar aquí con Gemini</button><span class="hint" style="margin:0">Sin salir de Recreo. Antes de enviar se quitan los datos personales y el nombre del centro.${gemKey()?'':' Necesitas tu clave gratuita.'}</span></div><div id="gemOut"></div><div class="iabar"><span class="hint" style="margin:0">Copiar y abrir en:</span>${iaOrder().map((k,i)=>`<a class="btn ${i===0&&S.profile.ia?'':'g'} sm" data-ia href="${IAS[k]}" target="_blank" rel="noopener">${esc(k)}</a>`).join('')}</div><p class="hint">Funciona con cualquier IA: si usas otra, pulsa «Copiar prompt» y pégalo allí.</p>`;
@@ -370,7 +370,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
  modal(`<div class="hd" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span><span class="tag" style="margin:0;color:${c.col}">${esc(c.n)}</span></div>
  <h2>${esc(t.t)}</h2><p class="lead" style="margin-bottom:14px">${esc(t.d)} · <b>${t.man} → ${t.ia} min</b> <span class="save">−${fmt(t.man-t.ia)}</span></p>
- ${(p.grupos||[]).length?`<label class="f"><span>Grupo</span><select id="fld_grupo"><option value="">Ninguno / otro grupo</option>${p.grupos.map(g=>`<option value="${esc(g.id)}" ${g.id===S.lastGrupo?'selected':''}>${esc(grNom(g))}${g.n?' · '+esc(g.n)+' alumnos':''}${Object.keys(g.perf||{}).length?' · '+PERF_AL.filter(([k])=>(g.perf||{})[k]).map(([k,n])=>g.perf[k]+' '+perfC(n)).join(', '):''}</option>`).join('')}</select></label>`:''}
+ ${(p.grupos||[]).length&&!t.nogrupo?`<label class="f"><span>Grupo</span><select id="fld_grupo"><option value="">Ninguno / otro grupo</option>${p.grupos.map(g=>`<option value="${esc(g.id)}" ${g.id===S.lastGrupo?'selected':''}>${esc(grNom(g))}${g.n?' · '+esc(g.n)+' alumnos':''}${Object.keys(g.perf||{}).length?' · '+PERF_AL.filter(([k])=>(g.perf||{})[k]).map(([k,n])=>g.perf[k]+' '+perfC(n)).join(', '):''}</option>`).join('')}</select></label>`:''}
  <div class="row2">${hasC?`<label class="f"><span>Curso</span><select id="fld_curso">${cursos.map(x=>`<option value="${esc(x)}">${esc(cursoTxt(x))}</option>`).join('')}<option value="varios">Varios cursos / internivel</option></select></label>`:''}
  ${hasA?`<label class="f"><span>Área</span><select id="fld_area">${areas.map(x=>`<option>${esc(x)}</option>`).join('')}<option>Globalizado / varias áreas</option></select></label>`:''}</div>
  ${fs.map(fld).join('')}
@@ -380,6 +380,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  <div class="acts"><button class="btn y" id="gen">Generar prompt</button></div>
  <div id="res"></div>`);
  $('#goAnon').onclick=closeM;
+ {const fg=$('#fld_grupos');const G56=(p.grupos||[]).filter(g=>/^[56]º/.test(g.nivel));if(fg&&!fg.value&&G56.length)fg.value=G56.map(g=>g.nivel+(g.letra?' '+g.letra:'')).join(', ')}
  const gsel=$('#fld_grupo');if(gsel){const syncG=()=>{const g=(p.grupos||[]).find(x=>x.id===gsel.value);if(g&&$('#fld_curso')){const o=[...$('#fld_curso').options].find(x=>x.value===g.nivel);if(o)$('#fld_curso').value=g.nivel}};gsel.onchange=()=>{S.lastGrupo=gsel.value;save();syncG()};syncG()}
  $('#dlg').querySelectorAll('[data-doc]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const id=inp.dataset.doc,st=$('#dlg [data-docst="'+id+'"]');st.textContent='Leyendo '+f.name+'…';
   try{const n=f.name.toLowerCase();const conImg=!!$('#dlg [data-thumbs="'+id+'"]');let t='';
@@ -417,7 +418,7 @@ function build(t,v,ask,pref){const p=S.profile;
  const ctx=[];
  const centro=[p.centro,p.localidad].filter(Boolean).join(', ');
  if(centro)ctx.push(`- Centro: ${centro} (Castilla-La Mancha).`);
- if(p.rol)ctx.push(`- Soy ${p.rol.toLowerCase()}${p.areas&&p.areas.length?` e imparto ${p.areas.join(', ')}`:''}${p.cursos&&p.cursos.length?` en ${p.cursos.join(', ')}`:''}.`);
+ if(p.rol)ctx.push(`- Soy ${p.rol.charAt(0).toLowerCase()+p.rol.slice(1)}${p.areas&&p.areas.length?` e imparto ${p.areas.join(', ')}`:''}${p.cursos&&p.cursos.length?` en ${p.cursos.join(', ')}`:''}.`);
  if(v._g)ctx.push(grTxt(v._g));
  if(p.recursos)ctx.push(`- Recursos disponibles: ${p.recursos}`);
  const cond=['- Lenguaje claro y material directamente utilizable en el aula.','- No inventes normativa, códigos de criterios ni artículos: si no estás seguro de un dato, indícalo.','- No uses datos personales reales; utiliza iniciales o seudónimos.'];
