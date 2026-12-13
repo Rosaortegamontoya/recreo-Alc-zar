@@ -403,7 +403,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
    if(!t.trim()){st.textContent='No he encontrado texto: si es un escaneo, cópialo a mano o usa «Corregir exámenes → Importar».';return}
    const r=anonymize(t);$('#'+id).value=r.out;st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
   catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx) o PDF.'}});
- $('#gen').onclick=()=>{if(t.id==='examen-nee'&&/EXTRAORDINARIA/.test(($('#fld_nivel')||{}).value||'')){if(!$('#acsOk').checked){toast('Confirma que tiene adaptación curricular significativa (medida extraordinaria)');return}if(!$('#fld_pt').value.trim()){toast('Escribe los criterios y contenidos de su plan de trabajo');return}}const v={};fs.forEach(f=>v[f.k]=f.t==='chk'?[...document.querySelectorAll('#fld_'+f.k+' input:checked')].map(x=>x.value).join('; '):($('#fld_'+f.k).value||'').trim());
+ $('#gen').onclick=()=>{if(t.id==='examen-nee'){const dx=[...document.querySelectorAll('#fld_formato input:checked')].map(x=>x.value).join(' ');setTimeout(()=>{if(typeof GG!=='undefined')GG.css=/dislexia/i.test(dx)?GEM_CSS+'body{font-family:Arial,Verdana,sans-serif;font-size:14pt;line-height:1.5;text-align:left}p,li{text-align:left}em,i{font-style:normal}u{text-decoration:none}'+(/crema/i.test(dx)?'@media screen{body{background:#fdf8e8}}':''):(/Letra grande/.test(dx)?GEM_CSS+'body{font-size:14pt;line-height:1.5}':'')},0)}if(t.id==='examen-nee'&&/EXTRAORDINARIA/.test(($('#fld_nivel')||{}).value||'')){if(!$('#acsOk').checked){toast('Confirma que tiene adaptación curricular significativa (medida extraordinaria)');return}if(!$('#fld_pt').value.trim()){toast('Escribe los criterios y contenidos de su plan de trabajo');return}}const v={};fs.forEach(f=>v[f.k]=f.t==='chk'?[...document.querySelectorAll('#fld_'+f.k+' input:checked')].map(x=>x.value).join('; '):($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;
   if($('#fld_grupo'))v._g=(p.grupos||[]).find(x=>x.id===$('#fld_grupo').value)||null;
@@ -1292,14 +1292,14 @@ function mdBlocks(md){const L=deLatex(String(md)).replace(/\r/g,'').split('\n');
 const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 /* tamaño de letra base según el estilo elegido (p. ej. dictados de 1º y 2º, lectura fácil) */
 const expPt=css=>{const m=String(css||'').match(/body\{[^}]*font-size:(\d+)pt/g);if(!m)return 12;return +m[m.length-1].match(/(\d+)pt/)[1]};
-function docxXml(md,pt){const B=mdBlocks(md),sz=pt*2;
+function docxXml(md,pt,lh){const B=mdBlocks(md),sz=pt*2,ls=lh&&lh>1.2?`<w:spacing w:line="${Math.round(lh*240)}" w:lineRule="auto"/>`:'';
  const run=(r,extra='')=>String(r.t).split('\n').map((t,k)=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${r.b?'<w:b/>':''}${r.i?'<w:i/>':''}${extra}</w:rPr>${k?'<w:br/>':''}<w:t xml:space="preserve">${xe(t)}</w:t></w:r>`).join('');
  const para=(runs,ppr='',rpr='')=>`<w:p><w:pPr>${ppr}</w:pPr>${runs.map(r=>run(r,rpr)).join('')}</w:p>`;
  const hs={1:sz+12,2:sz+8,3:sz+4,4:sz+2,5:sz,6:sz};
  let body=B.map(b=>{
   if(b.k==='h')return para(b.r,'<w:keepNext/><w:spacing w:before="240" w:after="120"/>',`<w:b/><w:color w:val="1D2B4F"/><w:sz w:val="${hs[b.lv]}"/>`);
-  if(b.k==='p')return para(b.r,'<w:spacing w:after="120"/>',`<w:sz w:val="${sz}"/>`);
-  if(b.k==='li')return para([{t:(b.ord?b.n+'.':'•')+'\t'},...b.r],'<w:ind w:left="567" w:hanging="283"/><w:spacing w:after="60"/>',`<w:sz w:val="${sz}"/>`);
+  if(b.k==='p')return para(b.r,ls?ls.replace('/>',' w:after="120"/>'):'<w:spacing w:after="120"/>',`<w:sz w:val="${sz}"/>`);
+  if(b.k==='li')return para([{t:(b.ord?b.n+'.':'•')+'\t'},...b.r],'<w:ind w:left="567" w:hanging="283"/>'+(ls?ls.replace('/>',' w:after="60"/>'):'<w:spacing w:after="60"/>'),`<w:sz w:val="${sz}"/>`);
   if(b.k==='hr')return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="999999"/></w:pBdr></w:pPr></w:p>';
   if(b.k==='tb'){const nc=Math.max(...b.rows.map(r=>r.length));const w=Math.floor(9000/nc);
    return `<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="777777"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${'<w:gridCol w:w="'+w+'"/>'.repeat(nc)}</w:tblGrid>${b.rows.map((r,ri)=>`<w:tr>${ri===0?'<w:trPr><w:tblHeader/></w:trPr>':''}${Array.from({length:nc},(_,ci)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${ri===0?'<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>':''}</w:tcPr>${para(mdRuns(r[ci]||''),'<w:spacing w:after="0"/>',`<w:sz w:val="${sz-2}"/>${ri===0?'<w:b/>':''}`)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`}
@@ -1318,7 +1318,7 @@ function zipStore(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
 function saveBlob(name,blob){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('No se pudo descargar aquí: usa Copiar')}}
 function expWord(md,css,name){const files=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
  ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
- ['word/document.xml',docxXml(md,expPt(css))]];
+ ['word/document.xml',docxXml(md,expPt(css),(()=>{const m=String(css||'').match(/body\{[^}]*line-height:([\d.]+)/g);return m?+m[m.length-1].match(/line-height:([\d.]+)/)[1]:0})())]];
  saveBlob(name+'.docx',zipStore(files));toast('Documento de Word descargado')}
 /* PDF: Helvetica solo admite caracteres latinos; los símbolos matemáticos que no tiene se escriben con letras */
 const PDF_MAP={'√':'raíz de ','≤':'<=','≥':'>=','≠':'≠','≈':'aprox. ','→':'->','←':'<-','⇒':'=>','∞':'infinito','π':'pi','☐':'[  ]','☑':'[x]','□':'[  ]','■':'[x]','★':'*','✓':'v','∠':'ángulo ','△':'triángulo ','⁴':'^4','⁵':'^5','⁶':'^6','⁷':'^7','⁸':'^8','⁹':'^9','⁰':'^0','ⁿ':'^n','⁻':'-','⁺':'+','′':"'",'∓':'-/+','≡':'=','∥':'||','⊥':' perpendicular ','○':'o','‐':'-','−':'-'};
