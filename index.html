@@ -230,7 +230,7 @@ const cat=id=>CATS.find(c=>c.id===id)||CATS.find(c=>c.id==='gestion');
 
 /* ---------- plantillas ---------- */
 const parseF=s=>{const[k,l,t='text',o='',ph='']=s.split('|');return{k,l,t,o:o?o.split(';'):[],ph}};
-const TOOLS=[{id:'tool-lecfacil',cat:'inclusion',t:'Adaptar un texto a lectura fácil',d:'Pega, sube o fotografía un texto y obtén su versión en lectura fácil lista para imprimir, con glosario de pictogramas y preguntas de comprensión.',man:40,ia:5,link:'#lecturafacil',tool:1},{id:'tool-compactar',cat:'aacc',t:'Compactación curricular (altas capacidades)',d:'Comprueba lo que ya domina el alumno o alumna, quita la práctica que no necesita y dedica ese tiempo a enriquecimiento. Modelo de Renzulli y Reis, con hoja imprimible.',man:120,ia:25,link:'#compactar',tool:1},{id:'tool-deteccion',cat:'aacc',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
+const TOOLS=[{id:'tool-dictados',cat:'materiales',t:'Dictados graduados',d:'Dictado por curso y edad con las reglas, palabras y tema que elijas: preparado, visual, por parejas, con huecos, de control… con hoja del alumnado, guion, actividades, registro de errores y versiones adaptadas.',man:60,ia:8,link:'#dictados',tool:1},{id:'tool-lecfacil',cat:'inclusion',t:'Adaptar un texto a lectura fácil',d:'Pega, sube o fotografía un texto y obtén su versión en lectura fácil lista para imprimir, con glosario de pictogramas y preguntas de comprensión.',man:40,ia:5,link:'#lecturafacil',tool:1},{id:'tool-compactar',cat:'aacc',t:'Compactación curricular (altas capacidades)',d:'Comprueba lo que ya domina el alumno o alumna, quita la práctica que no necesita y dedica ese tiempo a enriquecimiento. Modelo de Renzulli y Reis, con hoja imprimible.',man:120,ia:25,link:'#compactar',tool:1},{id:'tool-deteccion',cat:'aacc',t:'Detección de altas capacidades',d:'Escalas para docentes y familias en la línea de Tourón, perfil por dimensiones y orientaciones para el aula.',man:120,ia:20,link:'#deteccion',tool:1},{id:'tool-observacion',cat:'evaluar',t:'Registro de observación en el aula',d:'Lista de control del grupo, registro anecdótico A-B-C o de frecuencia. Se rellena en el móvil o se imprime en blanco, y se guarda en PDF.',man:60,ia:15,link:'#observacion',tool:1},{id:'tool-corregir',cat:'feedback',t:'Corregir exámenes',d:'Sube los exámenes escaneados, la app tapa el nombre y pone un código, y la IA los corrige con tus criterios. Test, V/F, relacionar, huecos, desarrollo, problemas… y exámenes adaptados.',man:180,ia:30,link:'#corregir',tool:1}];
 const allT=()=>TOOLS.concat(PLANTILLAS).concat(S.custom.map(u=>Object.assign({mine:true},u)));
 const getT=id=>allT().find(t=>t.id===id);
 
@@ -243,10 +243,10 @@ $('#themeBtn').onclick=()=>{const dark=S.theme?S.theme==='dark':matchMedia('(pre
 const VIEWS=[['inicio','Generador de prompts','home'],['anonimizador','Anonimizador','shield'],['favoritos','Favoritos','star'],['historial','Historial','clock'],['plantillas','Mis plantillas','layers'],['perfil','Mi perfil','user'],['ajustes','Ajustes','gear']];
 let filt={cat:'',q:''};
 function nav(){const v=(location.hash||'#inicio').slice(1);
- $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v||(id==='inicio'&&['compactar','observacion','corregir','deteccion','lecturafacil'].includes(v))?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
+ $('#nav').innerHTML=VIEWS.map(([id,n,i])=>`<a href="#${id}" class="${id===v||(id==='inicio'&&['compactar','observacion','corregir','deteccion','lecturafacil','dictados'].includes(v))?'on':''}">${ico(i)}${n}${id==='favoritos'&&S.favs.length?`<span class="cnt">${S.favs.length}</span>`:''}</a>`).join('');
  const p=S.profile;$('#meName').textContent=p.nombre||'Completa tu perfil';$('#meRol').textContent=p.rol||'Toca aquí';$('#meAv').textContent=(p.nombre||'?').trim().charAt(0).toUpperCase()||'?';
  $('#side').classList.remove('open');if(typeof closeM==='function')closeM();
- ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam,lecturafacil:vLF,ajustes:vAjustes}[v]||vHome)();
+ ({inicio:vHome,anonimizador:vAnon,favoritos:vFavs,historial:vHist,plantillas:vMine,perfil:vPerfil,compactar:vComp,deteccion:vIdent,observacion:vObs,corregir:vExam,lecturafacil:vLF,dictados:vDict,ajustes:vAjustes}[v]||vHome)();
  scrollTo(0,0)}
 addEventListener('hashchange',nav);
 $('#menuBtn').onclick=()=>$('#side').classList.add('open');
@@ -1127,6 +1127,102 @@ function vLF(){DLGIMG=[];if(!LF.curso)LF.curso=(S.profile.cursos||[])[0]||'';con
   let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:LF.perfil,prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
   $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};GG.css=LF_CSS;bindIA(log);$('#lfOut').scrollIntoView({behavior:'smooth',block:'start'})};
  drawThumbsPage()}
+
+/* ---------- DICTADOS (herramienta) ---------- */
+/* Gradación por edad: qué se puede pedir en cada curso */
+const DT_GRAD={'3 años':{ed:'3-4 años',ext:'sin escritura: dictado oral de dibujos, colores y posiciones',pal:0},'4 años':{ed:'4-5 años',ext:'dictado de dibujos y de letras de su nombre o vocales, en mayúsculas',pal:0},'5 años':{ed:'5-6 años',ext:'palabras sueltas y frases de 2 a 4 palabras con sílabas directas',pal:8},
+ '1º':{ed:'6-7 años',ext:'frases cortas y sencillas',pal:25},'2º':{ed:'7-8 años',ext:'frases cortas enlazadas en un párrafo',pal:45},'3º':{ed:'8-9 años',ext:'uno o dos párrafos',pal:70},'4º':{ed:'9-10 años',ext:'dos párrafos',pal:100},'5º':{ed:'10-11 años',ext:'dos o tres párrafos',pal:130},'6º':{ed:'11-12 años',ext:'tres párrafos',pal:170}};
+const dtIdx=c=>Math.max(0,CURSOS.indexOf(String(c||'').match(/^(\d años|\dº)/)?.[1]||c));
+/* reglas ortográficas con el curso a partir del que se trabajan (índice de CURSOS) */
+const DT_REG=[['Mayúscula al principio, después de punto y en nombres propios',2],['Separación correcta de palabras',2],['Sílabas directas, inversas y trabadas (pl, bl, tr, br…)',3],['m antes de p y b',3],['r y rr',3],['c / qu (ca, co, cu, que, qui)',3],['El punto',3],
+ ['g / gu (ga, go, gu, gue, gui)',4],['z / c (za, zo, zu, ce, ci)',4],['Signos de interrogación y exclamación (¿? ¡!)',4],['ñ y ll',4],
+ ['güe, güi (diéresis)',5],['b / v: -aba, bl, br, bu-, bur-, bus-',5],['La coma y los dos puntos',5],['Palabras acabadas en -d y en -z (plurales en -ces)',5],
+ ['h: hie-, hue-, hum- y verbos haber y hacer',6],['g / j: ge, gi, -ger, -gir',6],['ll / y',6],['Sílaba tónica y acentuación: agudas, llanas y esdrújulas',6],['Raya en el diálogo',6],
+ ['-ción / -sión',7],['Diptongos e hiatos',7],['x: ex-, extra-',7],['Tilde en interrogativos y exclamativos (qué, cómo, dónde…)',7],
+ ['Tilde diacrítica (tú/tu, él/el, sé/se…)',8],['Palabras homófonas (haya/halla, vaya/valla, hecho/echo)',8],['Signos de puntuación: punto y coma, paréntesis y comillas',8]];
+const DT_TIPOS=[['dibujo','Dictado de dibujos o de colores (oral)',0,2],['mudo','Dictado mudo con imágenes',2,8],['familia','Dictado para practicar en casa con la familia',2,8],
+ ['visual','Dictado visual (se observa, se memoriza y se escribe)',3,8],['preparado','Dictado preparado (se trabajan antes las palabras)',3,8],['huecos','Dictado con huecos',3,8],
+ ['autodictado','Autodictado (memoriza y lo escribe solo)',4,8],['parejas','Dictado por parejas (uno dicta, otro escribe y se cambian)',4,8],['cooperativo','Dictado cooperativo en equipos',4,8],['control','Dictado tradicional o de control',4,8],
+ ['errores','Dictado con errores para encontrar y corregir',5,8],['telegrama','Dictado telegrama o telefónico (completar lo que falta)',6,8]];
+const DT_MAT=[['texto','Texto del dictado'],['hoja','Hoja del alumnado para imprimir (pauta, huecos o imágenes según el tipo)'],['guion','Guion del docente: pausas, ritmo y palabras a remarcar'],['previas','Actividades previas: vocabulario, familias de palabras y juegos'],['posteriores','Actividades posteriores y autocorrección'],['registro','Plantilla de corrección y registro de errores por regla ortográfica'],['criterios','Criterios de valoración (sin penalizar en exceso)'],['adaptada','Versión adaptada (dislexia, NEAE o incorporación tardía)'],['ampliada','Versión ampliada para alumnado que va por delante'],['familia','Hoja para la familia con consejos para practicar en casa']];
+let DT={curso:'',nivel:'Acorde con su curso',reglas:[],palabras:'',evitar:'',tema:'',area:'Lengua Castellana y Literatura',ttexto:'Narrativo',tipos:['preparado'],mat:['texto','hoja','guion','previas','registro'],serie:'Un dictado',pal:'',letra:'Enlazada (ligada)',pauta:'Doble línea (pauta)',errores:''};
+try{if(S.dictado)DT=Object.assign(DT,S.dictado)}catch(_){}
+function dtPrompt(){const c=DT.curso,i=dtIdx(c),g=DT_GRAD[CURSOS[i]]||{},inf=i<=2;
+ const tipos=DT_TIPOS.filter(t=>DT.tipos.includes(t[0])).map(t=>t[1]);const mats=DT_MAT.filter(m=>DT.mat.includes(m[0])).map(m=>m[1]);
+ const pal=+DT.pal||g.pal||0;
+ return build({rol:'maestro/a experto/a en didáctica de la lengua y de la ortografía',p:`Prepara ${DT.serie==='Un dictado'?'un dictado':DT.serie==='Serie de 3 (lunes, miércoles y viernes)'?'una serie de 3 dictados progresivos para una semana (lunes, miércoles y viernes)':'una serie de 5 dictados progresivos, uno por día de la semana'} para ${cursoTxt(c)} (${g.ed||''}).
+
+GRADUACIÓN POR EDAD
+- Extensión: ${pal?`unas ${pal} palabras por dictado${DT.serie!=='Un dictado'?' (de menos a más a lo largo de la serie)':''}`:g.ext}. ${pal?'Formato: '+g.ext+'.':''}
+- Nivel del grupo: ${DT.nivel.toLowerCase()}. Ajusta el vocabulario y la longitud de las frases a la edad.${inf?'\n- Es Educación Infantil: plantéalo de forma oral, lúdica y manipulativa, sin exigir ortografía convencional.':''}
+
+ORTOGRAFÍA
+${[DT.reglas.length?'- Reglas que debe trabajar: '+DT.reglas.join('; ')+'.':'- Elige las reglas propias de este curso.',DT.palabras?'- Palabras ortográficas que deben aparecer obligatoriamente: '+DT.palabras+'.':'',DT.evitar?'- Evita estas palabras o dificultades (aún no trabajadas): '+DT.evitar+'.':'',DT.errores?'- Errores frecuentes del grupo en los últimos dictados (refuérzalos): '+DT.errores+'.':'','- Cada regla debe aparecer varias veces y de forma natural, no en frases forzadas.'].filter(Boolean).join('\n')}
+
+TEMA Y TEXTO
+- Tema: ${DT.tema||'libre, cercano a sus intereses'}.
+- Relación con: ${DT.area}.
+- Tipo de texto: ${DT.ttexto.toLowerCase()}. Texto original, con sentido completo y frases bien construidas.
+
+TIPO DE DICTADO
+${tipos.length?tipos.map(t=>'- '+t).join('\n'):'- Dictado preparado'}
+${tipos.length>1?'Prepara cada modalidad por separado, indicando cuándo usar cada una.':''}
+
+PRESENTACIÓN
+- Letra: ${DT.letra.toLowerCase()}. Pauta: ${DT.pauta.toLowerCase()}.
+
+ENTREGA (en este orden, con un título claro para cada parte)
+${mats.map((m,k)=>`${k+1}. ${m}`).join('\n')}
+
+Marca en negrita en el guion del docente las palabras con la dificultad ortográfica trabajada (nunca en la hoja del alumnado). En el registro de errores, organiza las columnas por regla ortográfica para ver qué hay que reforzar.`.replace(/\n{3,}/g,'\n\n')},{_c:c},false,true)}
+function vDict(){DLGIMG=[];const cursos=S.profile.cursos&&S.profile.cursos.length?S.profile.cursos:CURSOS;if(!DT.curso||!cursos.includes(DT.curso))DT.curso=cursos.find(x=>dtIdx(x)>=3)||cursos[0];
+ const areas=['Lengua Castellana y Literatura','Conocimiento del Medio Natural, Social y Cultural','Matemáticas','Educación Artística','Educación Física','Valores y convivencia','Fiestas y tradiciones de la localidad','Intereses del alumnado'];
+ const ttex=['Narrativo','Descriptivo','Diálogo','Poesía o rima','Noticia','Instructivo o receta','Carta o mensaje','Adivinanzas y trabalenguas'];
+ $('#main').innerHTML=`<div class="dt"><p style="margin:0 0 6px"><a href="#inicio">← Volver al generador</a></p><h1>Dictados</h1><p class="lead">Elige el curso, las reglas, las palabras y el tema, y Recreo prepara el dictado graduado por edad con los materiales que marques: hoja del alumnado, guion, actividades, registro de errores y versiones adaptadas.</p>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">1 · Para quién</h2><div class="row2">
+  <label class="f"><span>Curso</span><select id="dtC">${cursos.map(x=>`<option value="${esc(x)}" ${x===DT.curso?'selected':''}>${esc(cursoTxt(x))}</option>`).join('')}</select></label>
+  <label class="f"><span>Nivel del grupo</span><select id="dtN">${['Por debajo de su curso','Acorde con su curso','Por encima de su curso','Muy diverso (varios niveles)'].map(x=>`<option ${x===DT.nivel?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="f"><span>Cuántos dictados</span><select id="dtS">${['Un dictado','Serie de 3 (lunes, miércoles y viernes)','Serie de 5 (uno al día)'].map(x=>`<option ${x===DT.serie?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="f"><span>Nº de palabras (opcional)</span><input id="dtP" type="number" min="3" max="400" value="${esc(DT.pal)}" placeholder=""></label></div>
+  <p class="warn" id="dtGrad" style="margin:0"></p></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">2 · Ortografía</h2>
+  <p class="hint" style="font-size:15px;margin-top:0">Reglas propias del curso y anteriores. Marca las que quieras trabajar.</p>
+  <div class="checks" id="dtR"></div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-size:15px">Ver reglas de cursos superiores (para ampliar)</summary><div class="checks" id="dtR2" style="margin-top:8px"></div></details>
+  <label class="f" style="margin-top:14px"><span>Palabras ortográficas que deben aparecer</span><textarea id="dtW" placeholder="Ej.: bombilla, campo, hombre, zapato, cereza, guerra">${esc(DT.palabras)}</textarea></label>
+  <div class="row2"><label class="f"><span>Dificultades que aún no deben salir (opcional)</span><input id="dtE" value="${esc(DT.evitar)}" placeholder="Ej.: palabras con h, tildes"></label>
+  <label class="f"><span>Errores frecuentes del grupo (opcional)</span><input id="dtX" value="${esc(DT.errores)}" placeholder="Ej.: olvidan la mayúscula tras punto, confunden b y v"></label></div></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">3 · Tema</h2>
+  <label class="f"><span>Tema del dictado</span><input id="dtT" value="${esc(DT.tema)}" placeholder="Ej.: el otoño en la sierra, los animales vertebrados, las fiestas de Moros y Cristianos"></label>
+  <div class="row2"><label class="f"><span>Relacionado con</span><select id="dtA">${areas.map(x=>`<option ${x===DT.area?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="f"><span>Tipo de texto</span><select id="dtTT">${ttex.map(x=>`<option ${x===DT.ttexto?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">4 · Tipo de dictado</h2><p class="hint" style="font-size:15px;margin-top:0">Puedes marcar varios: se preparan por separado.</p><div class="checks" id="dtTi"></div></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">5 · Materiales que necesitas</h2><div class="checks" style="flex-direction:column;align-items:flex-start" id="dtM">${DT_MAT.map(([k,n])=>`<label style="border-radius:12px"><input type="checkbox" value="${k}" ${DT.mat.includes(k)?'checked':''}> ${esc(n)}</label>`).join('')}</div>
+  <div class="row2" style="margin-top:12px"><label class="f"><span>Tipo de letra</span><select id="dtL">${['Enlazada (ligada)','De imprenta (script)','Mayúsculas'].map(x=>`<option ${x===DT.letra?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="f"><span>Pauta de la hoja</span><select id="dtPa">${['Doble línea (pauta)','Una línea','Cuadrícula','Sin pauta'].map(x=>`<option ${x===DT.pauta?'selected':''}>${x}</option>`).join('')}</select></label></div></div>
+ <div class="panel"><h2 style="margin-top:0;font-size:18px">6 · Preparar</h2><div class="acts" style="margin-top:0"><button class="btn y" id="dtGo">Preparar el dictado</button></div><div id="dtOut"></div></div></div>`;
+ const drawC=()=>{const i=dtIdx(DT.curso),g=DT_GRAD[CURSOS[i]]||{};
+  $('#dtGrad').innerHTML=`<b>${esc(cursoTxt(DT.curso))} · ${esc(g.ed||'')}</b>: ${esc(g.ext||'')}${g.pal?` · unas ${g.pal} palabras por dictado (puedes cambiarlo arriba)`:''}.`;
+  $('#dtP').placeholder=g.pal?String(g.pal):'—';
+  const reg=(L)=>L.map(([n])=>`<label><input type="checkbox" value="${esc(n)}" ${DT.reglas.includes(n)?'checked':''}> ${esc(n)}</label>`).join('');
+  const prop=DT_REG.filter(r=>r[1]<=Math.max(i,2)),sup=DT_REG.filter(r=>r[1]>Math.max(i,2));
+  $('#dtR').innerHTML=i<2?'<p class="hint" style="margin:0">En 3 y 4 años el dictado es oral y con dibujos: no se trabajan reglas ortográficas.</p>':reg(prop);$('#dtR2').innerHTML=sup.length?reg(sup):'<p class="hint">No hay más reglas.</p>';
+  const tip=DT_TIPOS.filter(t=>i>=t[2]&&i<=t[3]);DT.tipos=DT.tipos.filter(k=>tip.some(t=>t[0]===k));if(!DT.tipos.length)DT.tipos=[tip.some(t=>t[0]==='preparado')?'preparado':tip[0][0]];
+  $('#dtTi').innerHTML=tip.map(([k,n])=>`<label><input type="checkbox" value="${k}" ${DT.tipos.includes(k)?'checked':''}> ${esc(n)}</label>`).join('');
+  if(i<2)DT.letra='Mayúsculas';else if(DT.letra==='Mayúsculas'&&i>2)DT.letra='Enlazada (ligada)';
+  if(i<=4&&DT.pauta==='Una línea')DT.pauta='Doble línea (pauta)';else if(i>=6&&DT.pauta==='Doble línea (pauta)')DT.pauta='Una línea';
+  $('#dtL').value=DT.letra;$('#dtPa').value=DT.pauta};
+ const rd=()=>{DT.curso=$('#dtC').value;DT.nivel=$('#dtN').value;DT.serie=$('#dtS').value;DT.pal=$('#dtP').value;DT.palabras=$('#dtW').value.trim();DT.evitar=$('#dtE').value.trim();DT.errores=$('#dtX').value.trim();DT.tema=$('#dtT').value.trim();DT.area=$('#dtA').value;DT.ttexto=$('#dtTT').value;DT.letra=$('#dtL').value;DT.pauta=$('#dtPa').value;
+  DT.reglas=[...document.querySelectorAll('#dtR input:checked,#dtR2 input:checked')].map(x=>x.value);DT.tipos=[...document.querySelectorAll('#dtTi input:checked')].map(x=>x.value);DT.mat=[...document.querySelectorAll('#dtM input:checked')].map(x=>x.value);
+  S.dictado=Object.assign({},DT);save()};
+ $('#main .dt').addEventListener('change',e=>{rd();if(e.target.id==='dtC'){drawC();rd()}});
+ drawC();
+ $('#dtGo').onclick=()=>{rd();if(!DT.tipos.length){toast('Elige al menos un tipo de dictado');return}if(!DT.mat.length){toast('Elige al menos un material');return}
+  const t=getT('tool-dictados');const big=dtIdx(DT.curso)<=4;GG.css=GEM_CSS+(big?'body{font-size:15pt;line-height:1.8}':'body{font-size:13pt;line-height:1.7}');
+  $('#dtOut').innerHTML=`<details style="margin:8px 0"><summary style="cursor:pointer;font-size:15px">Ver y retocar el prompt</summary><textarea class="out" id="outT">${esc(dtPrompt())}</textarea></details>
+   <div class="acts"><button class="btn g" id="cp">Copiar prompt</button></div>${iaBar()}`;
+  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title:t.t,cat:t.cat,date:new Date().toISOString(),saved:t.man-t.ia,ctx:cursoTxt(DT.curso)+(DT.tema?' · '+DT.tema:''),prompt:$('#outT').value});save();toast('Te has ganado unos '+fmt(t.man-t.ia)+' de recreo')};
+  $('#cp').onclick=async()=>{if(await copy($('#outT').value))log()};bindIA(log);GG.css=GEM_CSS+(big?'body{font-size:15pt;line-height:1.8}':'body{font-size:13pt;line-height:1.7}');$('#dtOut').scrollIntoView({behavior:'smooth',block:'start'})}}
 
 /* ---------- AJUSTES (conexión con Gemini) ---------- */
 function vAjustes(){const k=S.gemKey||'';
