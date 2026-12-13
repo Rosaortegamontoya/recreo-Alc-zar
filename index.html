@@ -384,7 +384,6 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  {const PR=t.pre==='PRE_EXAMEN'&&typeof PRE_EXAMEN!=='undefined'?PRE_EXAMEN:null;const pf=$('#fld_perfil');
   if(PR&&pf)pf.addEventListener('change',()=>{const sel=[...pf.querySelectorAll('input:checked')].map(x=>x.value);const want={};sel.forEach(pp=>Object.entries(PR[pp]||{}).forEach(([k,L])=>{want[k]=want[k]||new Set();L.forEach(x=>want[k].add(x))}));
    ['formato','aplic'].forEach(k=>document.querySelectorAll('#fld_'+k+' input').forEach(c=>{c.checked=!!(want[k]&&want[k].has(c.value))}));
-   const nv=$('#fld_nivel');if(nv&&sel.some(x=>/plan de trabajo/.test(x)))nv.value=[...nv.options].find(o=>/De su nivel/.test(o.value)).value;
    const h=$('#preHint');if(h)h.textContent=sel.length?'✓ He marcado los cambios recomendados para: '+sel.join(', ')+'. Revísalos y quita o añade los que quieras.':''});
   if(PR&&pf)pf.insertAdjacentHTML('afterend','<p class="hint" id="preHint" style="margin:6px 0 0;color:var(--ok)"></p>')}
  {const fg=$('#fld_grupos');const G56=(p.grupos||[]).filter(g=>/^[56]º/.test(g.nivel));if(fg&&!fg.value&&G56.length)fg.value=G56.map(g=>g.nivel+(g.letra?' '+g.letra:'')).join(', ')}
