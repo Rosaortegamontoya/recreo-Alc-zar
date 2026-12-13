@@ -194,7 +194,8 @@ function sellar(){try{for(const h of S.history){if(h.used!==undefined||!(h.id>=T
 const save=()=>{try{sellar();const c=Object.assign({},S);if(!S.keepDict)c.dict=[];if(!S.keepExNames&&S.exams)c.exams=S.exams.map(e=>Object.assign({},e,{alum:(e.alum||[]).map(a=>Object.assign({},a,{real:'',foto:''}))}));localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const fmt=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)};
-async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+const sinCentro=t=>{try{const p=S.profile||{};let o=String(t);[p.centro,p.localidad,(p.localidad||'').replace(/\s*\(.*\)\s*/,'')].filter(x=>x&&x.trim().length>2).forEach(x=>{o=o.replace(new RegExp(x.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'[centro]')});return o}catch(_){return t}};
+async function copy(t){t=sinCentro(t);try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 function download(name,text,type='text/plain'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('No se pudo descargar aquí: usa Copiar')}}
 
 const CURSOS=['3 años','4 años','5 años','1º','2º','3º','4º','5º','6º'];
@@ -381,6 +382,8 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
  <div class="acts"><button class="btn y" id="gen">Generar prompt</button></div>
  <div id="res"></div>`);
  $('#goAnon').onclick=closeM;
+ {const nv=$('#fld_nivel'),ptf=$('#fld_pt');if(t.id==='examen-nee'&&nv&&ptf){const box=ptf.closest('label');box.insertAdjacentHTML('afterend','<div id="acsBox" class="warn" style="display:none;margin:0 0 14px;border-left-color:#c0392b"><b>Medida extraordinaria.</b> Cambiar los contenidos solo es posible si el alumno o alumna tiene una <b>adaptación curricular significativa</b> recogida en su <b>plan de trabajo</b> (Decreto 85/2018 de inclusión educativa). En cualquier otro caso, elige una de las dos primeras versiones.<label class="opt" style="margin-top:8px"><input type="checkbox" id="acsOk"> Confirmo que tiene adaptación curricular significativa como medida extraordinaria</label></div>');
+  const sync=()=>{const acs=/EXTRAORDINARIA/.test(nv.value);box.style.display=acs?'':'none';$('#acsBox').style.display=acs?'':'none'};nv.addEventListener('change',sync);sync()}}
  {const PR=t.pre==='PRE_EXAMEN'&&typeof PRE_EXAMEN!=='undefined'?PRE_EXAMEN:null;const pf=$('#fld_perfil');
   if(PR&&pf)pf.addEventListener('change',()=>{const sel=[...pf.querySelectorAll('input:checked')].map(x=>x.value);const want={};sel.forEach(pp=>Object.entries(PR[pp]||{}).forEach(([k,L])=>{want[k]=want[k]||new Set();L.forEach(x=>want[k].add(x))}));
    ['formato','aplic'].forEach(k=>document.querySelectorAll('#fld_'+k+' input').forEach(c=>{c.checked=!!(want[k]&&want[k].has(c.value))}));
@@ -400,7 +403,7 @@ function openT(id){const t=getT(id);if(!t)return;if(t.link){location.hash=t.link
    if(!t.trim()){st.textContent='No he encontrado texto: si es un escaneo, cópialo a mano o usa «Corregir exámenes → Importar».';return}
    const r=anonymize(t);$('#'+id).value=r.out;st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
   catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx) o PDF.'}});
- $('#gen').onclick=()=>{const v={};fs.forEach(f=>v[f.k]=f.t==='chk'?[...document.querySelectorAll('#fld_'+f.k+' input:checked')].map(x=>x.value).join('; '):($('#fld_'+f.k).value||'').trim());
+ $('#gen').onclick=()=>{if(t.id==='examen-nee'&&/EXTRAORDINARIA/.test(($('#fld_nivel')||{}).value||'')){if(!$('#acsOk').checked){toast('Confirma que tiene adaptación curricular significativa (medida extraordinaria)');return}if(!$('#fld_pt').value.trim()){toast('Escribe los criterios y contenidos de su plan de trabajo');return}}const v={};fs.forEach(f=>v[f.k]=f.t==='chk'?[...document.querySelectorAll('#fld_'+f.k+' input:checked')].map(x=>x.value).join('; '):($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;
   if($('#fld_grupo'))v._g=(p.grupos||[]).find(x=>x.id===$('#fld_grupo').value)||null;
@@ -422,21 +425,20 @@ function build(t,v,ask,pref){const p=S.profile;
  const rol=t.rol||'docente experto/a y asesor/a pedagógico/a';
  const body=(t.p||'').split('\n').filter(line=>{const ks=[...line.matchAll(/\{(\w+)\}/g)].map(m=>m[1]);return !ks.length||ks.some(k=>(v[k]||'').length)}).join('\n').replace(/\{(\w+)\}/g,(_,k)=>v[k]||'[completa este dato]').replace(/«\[completa este dato\]»/g,'[completa este dato]');
  const ctx=[];
- const centro=[p.centro,p.localidad].filter(Boolean).join(', ');
- if(centro)ctx.push(`- Centro: ${centro} (Castilla-La Mancha).`);
+ ctx.push('- Centro: un colegio público de Educación Infantil y Primaria de Castilla-La Mancha.');
  if(p.rol)ctx.push(`- Soy ${p.rol.charAt(0).toLowerCase()+p.rol.slice(1)}${p.areas&&p.areas.length?` e imparto ${p.areas.join(', ')}`:''}${p.cursos&&p.cursos.length?` en ${p.cursos.join(', ')}`:''}.`);
  if(v._g)ctx.push(grTxt(v._g));
  if(p.recursos)ctx.push(`- Recursos disponibles: ${p.recursos}`);
  const cond=['- Lenguaje claro y material directamente utilizable en el aula.','- No inventes normativa, códigos de criterios ni artículos: si no estás seguro de un dato, indícalo.','- No uses datos personales reales; utiliza iniciales o seudónimos.'];
  if(pref&&p.prefs)cond.push('- Mis preferencias de formato: '+p.prefs);
  if(ask)cond.push('- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.');
- return `Actúa como ${rol} en ${etapa} en Castilla-La Mancha. Trabajas con el marco de la LOMLOE (LO 3/2020), el currículo autonómico (Decreto 80/2022 de Educación Infantil y Decreto 81/2022 de Educación Primaria), el Decreto 85/2018 de inclusión educativa y el Diseño Universal para el Aprendizaje (DUA).
+ return sinCentro(`Actúa como ${rol} en ${etapa} en Castilla-La Mancha. Trabajas con el marco de la LOMLOE (LO 3/2020), el currículo autonómico (Decreto 80/2022 de Educación Infantil y Decreto 81/2022 de Educación Primaria), el Decreto 85/2018 de inclusión educativa y el Diseño Universal para el Aprendizaje (DUA).
 ${ctx.length?'\nMI CONTEXTO\n'+ctx.join('\n')+'\n':''}
 TAREA
 ${body.trim()}
 
 CONDICIONES
-${cond.join('\n')}`}
+${cond.join('\n')}`)}
 function etapas(){const c=S.profile.cursos||[];const i=c.some(x=>x.includes('años')),pr=c.some(x=>!x.includes('años'));return i&&pr?'Educación Infantil y Primaria':i?'Educación Infantil':'Educación Primaria'}
 
 /* ---------- perfil ---------- */
@@ -754,7 +756,7 @@ function hoja(){const c=C,crit=c.rows.filter(r=>r.c.trim());
  $('#hDl').onclick=()=>download('compactacion_'+(c.alum||'alumno').replace(/\W+/g,'_')+'.txt',hojaTxt(c));
  $('#hoja').scrollIntoView({behavior:'smooth'})}
 function promptBox(title,body,man,ia){const t={id:'comp-'+title,cat:'aacc',t:title,man,ia};
- const p=S.profile;const txt=`Actúa como orientador/a y docente experto/a en altas capacidades intelectuales en Castilla-La Mancha (LOMLOE, Decreto 81/2022 de Educación Primaria, Decreto 85/2018 de inclusión educativa, DUA).\n${p.centro?`Centro: ${p.centro}${p.localidad?', '+p.localidad:''}.\n`:''}\nTAREA\n${body}\n\nCONDICIONES\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
+ const p=S.profile;const txt=`Actúa como orientador/a y docente experto/a en altas capacidades intelectuales en Castilla-La Mancha (LOMLOE, Decreto 81/2022 de Educación Primaria, Decreto 85/2018 de inclusión educativa, DUA).\nCentro: un colegio público de Infantil y Primaria de Castilla-La Mancha.\n\nTAREA\n${body}\n\nCONDICIONES\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
  modal(`<h2>${esc(title)}</h2><p class="lead" style="margin-bottom:12px"><b>${man} → ${ia} min</b> <span class="save">−${fmt(man-ia)}</span></p><textarea class="out" id="outT">${esc(txt)}</textarea>
  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}`);
  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'aacc',date:new Date().toISOString(),saved:man-ia,ctx:'Compactación AACC',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
@@ -988,7 +990,7 @@ function obSheet(blank){const o=OB,fr=oFr(o),B=v=>blank?'':esc(v);
 function printLand(el){const st=document.createElement('style');st.textContent='@page{size:A4 landscape;margin:12mm}';document.head.appendChild(st);
  const off=()=>{st.remove();removeEventListener('afterprint',off)};addEventListener('afterprint',off);printEl(el)}
 function obPrompt(title,body,man,ia){const t={id:'obs-'+title,cat:'evaluar',t:title,man,ia};
- const p=S.profile;const txt=`Actúa como orientador/a educativo/a y docente experto/a en observación sistemática en el aula en Castilla-La Mancha (LOMLOE, Decreto 85/2018 de inclusión educativa, DUA).\n${p.centro?`Centro: ${p.centro}${p.localidad?', '+p.localidad:''}.\n`:''}${p.rol?`Soy ${p.rol}.\n`:''}\nTAREA\n${body}\n\nCONDICIONES\n- No hagas diagnósticos ni pongas etiquetas: describe y propón.\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
+ const p=S.profile;const txt=`Actúa como orientador/a educativo/a y docente experto/a en observación sistemática en el aula en Castilla-La Mancha (LOMLOE, Decreto 85/2018 de inclusión educativa, DUA).\nCentro: un colegio público de Infantil y Primaria de Castilla-La Mancha.\n${p.rol?`Soy ${p.rol}.\n`:''}\nTAREA\n${body}\n\nCONDICIONES\n- No hagas diagnósticos ni pongas etiquetas: describe y propón.\n- No inventes normativa ni códigos de criterios: si no estás seguro, indícalo.\n- Usa solo seudónimos.\n- Si te falta información importante, hazme hasta 3 preguntas antes de empezar.`;
  modal(`<h2>${esc(title)}</h2><p class="lead" style="margin-bottom:12px"><b>${man} → ${ia} min</b> <span class="save">−${fmt(man-ia)}</span></p><textarea class="out" id="outT">${esc(txt)}</textarea>
  <div class="acts"><button class="btn y" id="cp">Copiar prompt</button></div>${iaBar()}`);
  let logged=false;const log=()=>{if(logged)return;logged=true;S.history.push({id:Date.now(),tpl:t.id,title,cat:'evaluar',date:new Date().toISOString(),saved:man-ia,ctx:'Observación en el aula',prompt:$('#outT').value});save();toast('Copiado. Te has ganado unos '+fmt(man-ia)+' de recreo')};
@@ -1032,7 +1034,7 @@ function mdHTML(md){const L=deLatex(String(md)).replace(/\r/g,'').split('\n');le
   const p=[];while(i<L.length&&L[i].trim()&&!/^\s*(#{1,6}\s|```)/.test(L[i])&&!isLi(L[i])&&!isTb(L[i]))p.push(L[i++]);if(!p.length)p.push(L[i++]);out+=`<p>${p.map(inl).join('<br>')}</p>`}
  return out}
 /* prepara el texto que sale hacia Gemini: sin centro ni localidad, anonimizado y con aviso de posibles nombres */
-function gemLimpio(txt){let t=String(txt).replace(/^- Centro: .*$/m,'- Centro: un centro público de Educación Infantil y Primaria de Castilla-La Mancha.');
+function gemLimpio(txt){let t=sinCentro(String(txt)).replace(/^- Centro: .*$/m,'- Centro: un centro público de Educación Infantil y Primaria de Castilla-La Mancha.');
  const p=S.profile||{};[p.centro,p.localidad,p.nombre].filter(x=>x&&x.trim().length>2).forEach(x=>{t=t.replace(new RegExp(reEsc(x.trim()),'gi'),x===p.nombre?'[docente]':'[centro]')});
  const r=anonymize(t);Object.assign(GG.map,A.map);const campos=[...document.querySelectorAll('#dlg input:not([type=password]):not([type=checkbox]),#dlg textarea:not(#outT),#main .lf input:not([type=checkbox]):not([type=file])')].map(x=>x.value).join('\n');return{texto:r.out,n:r.count,sospechosos:gemSosp(campos,r.out)}}
 const GEM_NOMBRES=new Set('Aaron Adam Adrian Agustin Aitana Alba Alberto Alejandra Alejandro Alex Alexandra Alicia Alma Alonso Alvaro Amaia Amalia Amanda Amelia Ana Andrea Andres Angel Angela Antonia Antonio Ariadna Ariana Arturo Aurora Beatriz Bel Belen Blanca Bruno Candela Carla Carlos Carlota Carmen Carolina Catalina Cayetana Celia Claudia Cristian Cristina Daniel Daniela Dario David Diana Diego Dylan Elena Elia Elisa Eloy Elsa Emilio Emma Enrique Eric Erik Esther Eva Fatima Federico Felipe Fernando Francisco Gabriel Gabriela Gael Gema Gloria Gonzalo Guillermo Hector Hugo Ian Ignacio Ines Irene Isaac Isabel Ismael Ivan Izan Jaime Javier Jesus Joel Jordi Jorge Jose Josefa Juan Juana Julia Julian Julio Lara Laura Leire Leo Leonardo Lidia Lola Lorena Lorenzo Lucas Lucia Luis Luisa Luna Malak Manuel Manuela Marc Marcos Maria Mariana Marina Mario Marta Martin Martina Mateo Matias Mia Miguel Miriam Mohamed Monica Nahia Natalia Nerea Nicolas Noa Noelia Nora Nuria Olivia Oliver Omar Oscar Pablo Paola Patricia Pau Paula Pedro Pilar Rafael Ramon Raquel Raul Rayan Rebeca Ricardo Roberto Rocio Rodrigo Rosa Ruben Salma Samuel Sandra Santiago Sara Sergio Silvia Sofia Sonia Thiago Teresa Tomas Valentina Valeria Vega Veronica Victor Victoria Yasmin Youssef Zoe'.toLowerCase().split(' '));
