@@ -367,8 +367,8 @@ function openT(id){const t=getT(id);if(!t||t.pend)return;if(t.link){location.has
  const fld=f=>{const id='fld_'+f.k;
   if(f.t==='chk')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="checks" id="${id}">${f.o.map(o=>`<label><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
   if(f.t==='sel')return `<label class="f"><span>${esc(f.l)}</span><select id="${id}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
-  if(f.t==='area')return `<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><label for="${id}" style="font-weight:500;font-size:15px">${esc(f.l)}</label><label class="btn g sm" style="cursor:pointer;min-height:34px;padding:4px 10px;font-size:14px" title="Añade aquí el texto de un Word o PDF (se anonimiza)">📎 Añadir desde Word o PDF<input type="file" data-doc="${id}" data-app="1" accept=".docx,.pdf,.txt,.md" hidden></label></div><span class="hint" style="display:block;margin:0 0 6px" data-docst="${id}"></span><textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%"></textarea></div>`;
-  if(f.t==='doc')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">${f.o.includes('img')?'Subir foto, imagen o documento':'Cargar desde Word o PDF'}<input type="file" data-doc="${id}" ${f.o.includes('img')?'multiple ':''}accept=".docx,.pdf,.txt${f.o.includes('img')?',image/jpeg,image/png,image/webp':''}" hidden></label><span class="hint" style="margin:0;align-self:center" data-docst="${id}">${f.o.includes('img')?'Opcional. Comprueba que no salgan nombres ni caras del alumnado.':'O pega el texto abajo.'}</span></div>${f.o.includes('img')?`<div data-thumbs="${id}" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>`:''}<textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%;min-height:180px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></div>`;
+  if(f.t==='area')return `<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><label for="${id}" style="font-weight:500;font-size:15px">${esc(f.l)}</label><label class="btn g sm" style="cursor:pointer;min-height:34px;padding:4px 10px;font-size:14px" title="Añade aquí el texto de un Word o PDF (se anonimiza)">📎 Añadir desde Word o PDF<input type="file" data-doc="${id}" data-app="1" accept=".docx,.pdf,.txt,.md,image/jpeg,image/png,image/webp" hidden></label></div><span class="hint" style="display:block;margin:0 0 6px" data-docst="${id}"></span><textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%"></textarea></div>`;
+  if(f.t==='doc')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">${f.o.includes('img')?'Subir foto, imagen o documento':'Cargar desde Word o PDF'}<input type="file" data-doc="${id}" ${f.o.includes('img')?'multiple ':''}accept=".docx,.pdf,.txt,image/jpeg,image/png,image/webp" hidden></label><span class="hint" style="margin:0;align-self:center" data-docst="${id}">${f.o.includes('img')?'Opcional. Comprueba que no salgan nombres ni caras del alumnado.':'O pega el texto abajo.'}</span></div>${f.o.includes('img')?`<div data-thumbs="${id}" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>`:''}<textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%;min-height:180px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></div>`;
   return `<label class="f"><span>${esc(f.l)}</span><input id="${id}" ${f.t==='num'?'type="number" min="1" inputmode="numeric"':''} placeholder="${esc(f.ph)}"></label>`};
  const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
  modal(`<div class="hd" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${c.col}">${ico(t.cat)}</span><span class="tag" style="margin:0;color:${c.col}">${esc(c.n)}</span></div>
@@ -377,13 +377,23 @@ function openT(id){const t=getT(id);if(!t||t.pend)return;if(t.link){location.has
  <div class="row2">${hasC?`<label class="f"><span>Curso</span><select id="fld_curso">${cursos.map(x=>`<option value="${esc(x)}">${esc(cursoTxt(x))}</option>`).join('')}<option value="varios">Varios cursos / internivel</option></select></label>`:''}
  ${hasA?`<label class="f"><span>Área</span><select id="fld_area">${areas.map(x=>`<option>${esc(x)}</option>`).join('')}<option>Globalizado / varias áreas</option></select></label>`:''}</div>
  ${fs.map(fld).join('')}
+ ${fs.some(f=>f.t==='doc'||f.t==='area')?'':`<details class="f" id="adjBox"><summary style="cursor:pointer;font-weight:500;font-size:15px">📎 Adjuntar documentos (opcional): PDF, Word o foto</summary>
+  <div class="acts" style="margin:8px 0"><label class="btn y sm" style="cursor:pointer">Elegir archivos<input type="file" id="adjF" multiple accept=".pdf,.docx,.xlsx,.txt,image/jpeg,image/png,image/webp" hidden></label><span class="hint" id="adjSt" style="margin:0;align-self:center">Se leen en tu navegador (también los PDF escaneados y las fotos) y los nombres de tu diccionario se cambian por códigos. Revisa que no quede ningún dato personal.</span></div>
+  <textarea id="fld__adj" placeholder="Aquí aparecerá el texto de los documentos. Puedes recortarlo o editarlo." style="width:100%;min-height:140px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></details>`}
  <label class="opt"><input type="checkbox" id="oAsk" checked> Que la IA me haga preguntas si le falta información</label>
  <label class="opt"><input type="checkbox" id="oPref" ${p.prefs?'checked':''}> Aplicar mis preferencias de formato del perfil</label>
  <p class="warn">No escribas nombres ni datos reales del alumnado. Si los necesitas, pásalos antes por el <a href="#anonimizador" id="goAnon">Anonimizador</a>.</p>
  <div class="acts"><button class="btn y" id="gen">Generar prompt</button></div>
  <div id="res"></div>`);
  $('#goAnon').onclick=closeM;
- {const nv=$('#fld_nivel'),ptf=$('#fld_pt');if(t.id==='examen-nee'&&nv&&ptf){const box=ptf.closest('label');box.insertAdjacentHTML('afterend','<div id="acsBox" class="warn" style="display:none;margin:0 0 14px;border-left-color:#c0392b"><b>Medida extraordinaria.</b> Cambiar los contenidos solo es posible si el alumno o alumna tiene una <b>adaptación curricular significativa</b> recogida en su <b>plan de trabajo</b> (Decreto 85/2018 de inclusión educativa). En cualquier otro caso, elige una de las dos primeras versiones.<label class="opt" style="margin-top:8px"><input type="checkbox" id="acsOk"> Confirmo que tiene adaptación curricular significativa como medida extraordinaria</label></div>');
+ {const af=$('#adjF');if(af)af.onchange=async()=>{const st=m=>{const x=$('#adjSt');if(x)x.textContent=m};let txt='',n=0,cambios=0;
+  for(const f of [...af.files]){try{st('Leyendo '+f.name+'…');const t=await leerATexto(f,st);if(t.trim()){const r=anonymize(t);cambios+=r.count;txt+=(txt?'\n\n':'')+'['+f.name.replace(/\.[^.]+$/,'')+']\n'+r.out;n++}}catch(e){toast('No he podido leer '+f.name)}}
+  af.value='';if(txt){const ta=$('#fld__adj');ta.value=(ta.value?ta.value+'\n\n':'')+txt}
+  st(n?`${n} documento(s) cargado(s)${cambios?` · ${cambios} dato(s) personal(es) cambiado(s)`:''}. Revisa el texto: si venía de un escaneo, el OCR puede confundir alguna letra.`:'No he encontrado texto en los archivos.');
+  if(txt){let sos=[];try{sos=suggestNames(txt).filter(x=>x.includes(' ')).slice(0,6)}catch(_){}
+   if(sos.length){const x=$('#adjSt');x.innerHTML=esc(x.textContent)+`<br><b style="color:#c0392b">⚠️ Posibles nombres sin anonimizar:</b> ${sos.map(esc).join(', ')}. <button type="button" class="btn g sm" id="adjAnon">Anonimizarlos</button>`;
+    $('#adjAnon').onclick=()=>{sos.forEach(nm=>addName(nm,'',true));const ta=$('#fld__adj');ta.value=anonymize(ta.value).out;x.textContent='Hecho: los he añadido al diccionario del anonimizador y cambiado por códigos. Revisa el texto por si queda alguno.'}}}}}
+ {const nv=$('#fld_nivel'),ptf=$('#fld_pt');if(t.id==='examen-nee'&&nv&&ptf){const box=ptf.closest('.f')||ptf.closest('label');box.insertAdjacentHTML('afterend','<div id="acsBox" class="warn" style="display:none;margin:0 0 14px;border-left-color:#c0392b"><b>Medida extraordinaria.</b> Cambiar los contenidos solo es posible si el alumno o alumna tiene una <b>adaptación curricular significativa</b> recogida en su <b>plan de trabajo</b> (Decreto 85/2018 de inclusión educativa). En cualquier otro caso, elige una de las dos primeras versiones.<label class="opt" style="margin-top:8px"><input type="checkbox" id="acsOk"> Confirmo que tiene adaptación curricular significativa como medida extraordinaria</label></div>');
   const sync=()=>{const acs=/EXTRAORDINARIA/.test(nv.value);box.style.display=acs?'':'none';$('#acsBox').style.display=acs?'':'none'};nv.addEventListener('change',sync);sync()}}
  {const PR=t.pre==='PRE_EXAMEN'&&typeof PRE_EXAMEN!=='undefined'?PRE_EXAMEN:null;const pf=$('#fld_perfil');
   if(PR&&pf)pf.addEventListener('change',()=>{const sel=[...pf.querySelectorAll('input:checked')].map(x=>x.value);const want={};sel.forEach(pp=>Object.entries(PR[pp]||{}).forEach(([k,L])=>{want[k]=want[k]||new Set();L.forEach(x=>want[k].add(x))}));
@@ -400,16 +410,17 @@ function openT(id){const t=getT(id);if(!t||t.pend)return;if(t.link){location.has
      else if(gn.endsWith('.docx'))txt+=(txt?'\n\n':'')+await readDocx(await g.arrayBuffer());else txt+=(txt?'\n\n':'')+await g.text()}
     drawThumbs(id);if(txt.trim()){const r=anonymize(txt);const ta=$('#'+id);ta.value=(ta.value?ta.value+'\n\n':'')+r.out}
     st.textContent=(nimg?`${nimg} imagen(es) adjunta(s). `:'')+(txt.trim()?'Texto cargado abajo. ':'')+'Comprueba que no salgan nombres ni caras del alumnado.';inp.value='';return}
-   if(n.endsWith('.docx'))t=await readDocx(await f.arrayBuffer());else if(n.endsWith('.pdf'))t=(await exPdfTexto(await f.arrayBuffer(),{sinImg:1})).texto;else t=await f.text();
-   if(!t.trim()){st.textContent='Este PDF no tiene texto seleccionable (parece un escaneo o una foto). Pega el texto a mano o súbelo como imagen en una ficha que admita fotos.';inp.value='';return}
+   t=await leerATexto(f,m=>st.textContent=m);
+   if(!t.trim()){st.textContent='No he encontrado texto en el archivo.';inp.value='';return}
    const r=anonymize(t);const ta=$('#'+id);ta.value=inp.dataset.app&&ta.value.trim()?ta.value+'\n\n'+r.out:r.out;inp.value='';st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
-  catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx) o PDF.'}});
+  catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx), PDF o una foto.'}});
  $('#gen').onclick=()=>{if(t.id==='examen-nee'){const dx=[...document.querySelectorAll('#fld_formato input:checked')].map(x=>x.value).join(' ');setTimeout(()=>{if(typeof GG!=='undefined')GG.css=/dislexia/i.test(dx)?GEM_CSS+'body{font-family:Arial,Verdana,sans-serif;font-size:14pt;line-height:1.5;text-align:left}p,li{text-align:left}em,i{font-style:normal}u{text-decoration:none}'+(/crema/i.test(dx)?'@media screen{body{background:#fdf8e8}}':''):(/Letra grande/.test(dx)?GEM_CSS+'body{font-size:14pt;line-height:1.5}':'')},0)}if(t.id==='examen-nee'&&/EXTRAORDINARIA/.test(($('#fld_nivel')||{}).value||'')){if(!$('#acsOk').checked){toast('Confirma que tiene adaptación curricular significativa (medida extraordinaria)');return}if(!$('#fld_pt').value.trim()){toast('Escribe los criterios y contenidos de su plan de trabajo');return}}const v={};fs.forEach(f=>v[f.k]=f.t==='chk'?[...document.querySelectorAll('#fld_'+f.k+' input:checked')].map(x=>x.value).join('; '):($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
   if(hasA)v.area=$('#fld_area').value;
   if($('#fld_grupo'))v._g=(p.grupos||[]).find(x=>x.id===$('#fld_grupo').value)||null;
   fs.filter(f=>f.t==='doc'&&f.o.includes('img')).forEach(f=>{if(DLGIMG.length&&!v[f.k])v[f.k]='el material está en las imágenes adjuntas'});
   let txt=build(t,v,$('#oAsk').checked,$('#oPref').checked);
+  {const adj=($('#fld__adj')||{}).value;if(adj&&adj.trim()){const blk=`\nDOCUMENTOS ADJUNTOS (aportados por el docente, ya anonimizados; úsalos como base):\n"""\n${adj.trim().slice(0,60000)}\n"""\n`;txt=txt.includes('\nCONDICIONES')?txt.replace('\nCONDICIONES',blk+'\nCONDICIONES'):txt+'\n'+blk}}
   if(DLGIMG.length)txt=txt.replace('\nCONDICIONES',`\nIMÁGENES ADJUNTAS: te adjunto ${DLGIMG.length} ${DLGIMG.length===1?'imagen':'imágenes'} con el material del tema (${DLGIMG.map(m=>m.name).join(', ')}). Léelas y úsalas como base.\n\nCONDICIONES`);
   $('#res').innerHTML=`<h2 style="font-size:18px">Tu prompt (puedes retocarlo)</h2><textarea class="out" id="outT">${esc(txt)}</textarea>
   <div class="acts"><button class="btn y" id="cp">Copiar prompt</button><button class="btn g" id="fv">${S.favs.includes(t.id)?'En favoritos':'Añadir a favoritos'}</button></div>${iaBar()}
@@ -621,17 +632,14 @@ async function readXlsx(buf){const z=await unzip(buf);let shared=[];const ss=awa
   for(const row of d.getElementsByTagName('row')){const cells=[];for(const c of row.getElementsByTagName('c')){const t=c.getAttribute('t');let v='';if(t==='s'){const vv=c.getElementsByTagName('v')[0];v=vv?shared[+vv.textContent]||'':''}else if(t==='inlineStr'){v=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('')}else{const vv=c.getElementsByTagName('v')[0];v=vv?vv.textContent:''}cells[col(c.getAttribute('r')||'A1')]=v}
    out.push(Array.from(cells,x=>x??'').join('\t'))}out.push('')}
  return out.join('\n')}
-async function loadFile(f){const ext=f.name.split('.').pop().toLowerCase();A.fileName=f.name.replace(/\.[^.]+$/,'');
- try{if(ext==='pdf'){toast('Leyendo el PDF…');const t=(await exPdfTexto(await f.arrayBuffer(),{sinImg:1})).texto;if(!t.trim()){toast('Ese PDF no tiene texto seleccionable (parece escaneado). Pega el texto a mano.');return null}return t}
-  if(ext==='docx')return await readDocx(await f.arrayBuffer());if(ext==='xlsx')return await readXlsx(await f.arrayBuffer());if(['txt','csv','tsv','md'].includes(ext))return await f.text();
-  throw new Error('fmt')}catch(e){toast(e.message==='fmt'?'Formato no admitido: usa PDF, .docx, .xlsx, .csv o .txt (los .doc y .xls antiguos, guárdalos antes como .docx/.xlsx)':'No se pudo leer el archivo');return null}}
-
+async function loadFile(f,st){A.fileName=f.name.replace(/\.[^.]+$/,'');
+ try{return await leerATexto(f,st)}catch(e){toast(e.message==='fmt'?'Formato no admitido: usa Word (.docx), Excel (.xlsx), PDF, foto, .csv o .txt (los .doc y .xls antiguos, guárdalos antes como .docx/.xlsx)':'No se pudo leer el archivo');return null}}
 function vAnon(){
  $('#main').innerHTML=`<h1>Anonimizador</h1><p class="lead">Cambia nombres y datos personales por seudónimos <b>en tu propio navegador</b> (nada se envía a internet), trabaja con la IA y después recupera los nombres reales.</p>
  <div class="tabs"><button class="chip on" data-tab="a">1 · Anonimizar</button><button class="chip" data-tab="b">2 · Recuperar nombres</button><button class="chip" data-tab="c">Diccionario (${S.dict.filter(d=>!d.part).length})</button></div>
  <div id="tabA"><div class="panel">
-  <label class="btn g" style="cursor:pointer">${ico('materiales',18)} Abrir archivo (PDF, Word, Excel, .csv, .txt)<input type="file" id="af" accept=".pdf,application/pdf,.docx,.xlsx,.csv,.tsv,.txt,.md" hidden></label>
-  <p class="hint">O pega el texto. Admite listados de Delphos o EducamosCLM exportados a Excel, informes y anexos en Word o PDF (los PDF escaneados no tienen texto: habría que pegarlo a mano).</p>
+  <label class="btn g" style="cursor:pointer">${ico('materiales',18)} Abrir archivos (PDF, Word, Excel, foto…)<input type="file" id="af" multiple accept=".pdf,.docx,.xlsx,.csv,.tsv,.txt,.md,image/jpeg,image/png,image/webp" hidden></label> <span class="hint" id="afSt" style="margin-left:6px"></span>
+  <p class="hint">O pega el texto. Admite informes y anexos en PDF o Word, listados de Delphos o EducamosCLM exportados a Excel, y PDF escaneados o fotos (se leen con OCR <b>en este dispositivo</b>; nada sale de tu equipo).</p>
   <textarea class="big" id="src" style="min-height:200px;margin-top:10px" placeholder="Pega aquí el texto o la tabla…">${esc(A.src)}</textarea>
   <h2 style="font-size:18px">Qué ocultar automáticamente</h2>
   <div class="checks">${Object.entries(RX).map(([k,r])=>`<label><input type="checkbox" data-rx="${k}" ${rxOn[k]?'checked':''}>${r.n}</label>`).join('')}</div>
@@ -649,7 +657,10 @@ function vAnon(){
   <div class="acts"><button class="btn g" id="clrD">Borrar diccionario</button></div></div></div>`;
  const tabs=$('#main').querySelectorAll('[data-tab]');tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));$('#tabA').hidden=b.dataset.tab!=='a';$('#tabB').hidden=b.dataset.tab!=='b';$('#tabC').hidden=b.dataset.tab!=='c';if(b.dataset.tab==='c')drawDict()});
  $('#src').oninput=e=>A.src=e.target.value;
- $('#af').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await loadFile(f);if(t!=null){A.src=t;$('#src').value=t;toast('Archivo cargado: revisa los nombres')}};
+ $('#af').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const st=m=>{const x=$('#afSt');if(x)x.textContent=m};let all='';
+  for(const f of fs){st('Leyendo '+f.name+'…');const t=await loadFile(f,st);if(t!=null)all+=(all?'\n\n':'')+(fs.length>1?'### '+f.name+'\n':'')+t}
+  if(fs.length>1)A.fileName='documentos';e.target.value='';st(all?fs.length+' archivo(s) cargado(s). Si venían de un escaneo, revisa el texto: el OCR puede confundir alguna letra.':'');
+  if(all){A.src=all;$('#src').value=all;toast('Archivo cargado: revisa los nombres')}};
  $('#main').querySelectorAll('[data-rx]').forEach(c=>c.onchange=()=>rxOn[c.dataset.rx]=c.checked?1:0);
  const add=()=>{const v=$('#nm').value;if(!v.trim())return;addName(v,'',$('#split').checked);$('#nm').value='';drawMini()};
  $('#addN').onclick=add;$('#nm').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
@@ -2098,6 +2109,27 @@ function exInforme(){const e=EX;const L=e.alum.filter(a=>a.ia);if(!L.length){toa
 /* ---- escaneos: se procesan solo en este dispositivo ---- */
 let SC={pages:[],groups:[],zones:[{x:0,y:0,w:1,h:0.12}],all:true,mode:'file',ppe:1,busy:false,view:0,add:false};
 const exLoad=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`)){ok();return}const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error(src));document.head.appendChild(s)});
+/* ---- OCR en el propio navegador (Tesseract): lee escaneos y fotos sin enviar nada a internet ---- */
+async function pdfPaginas(buf,max=30){await exPdfLib();const doc=await pdfjsLib.getDocument({data:buf}).promise;const imgs=[];
+ for(let p=1;p<=Math.min(doc.numPages,max);p++){const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(2.2,1800/v0.width)});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;imgs.push(cv.toDataURL('image/jpeg',.85).split(',')[1])}
+ return{imgs,total:doc.numPages}}
+async function ocrLocal(b64s,onProg){if(!window.Tesseract)await exLoad('lib/ocr/tesseract.min.js');
+ const base=new URL('lib/ocr/',location.href).href;let pag=0;
+ const w=await Tesseract.createWorker('spa',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base,gzip:true,cacheMethod:'none',logger:m=>{if(onProg&&m.status==='recognizing text')onProg(pag,b64s.length,m.progress)}});
+ const out=[];try{for(pag=0;pag<b64s.length;pag++){const r=await w.recognize('data:image/jpeg;base64,'+b64s[pag]);out.push(r.data.text.trim())}}finally{await w.terminate()}
+ return out.join('\n\n')}
+// Lee cualquier archivo a texto (Word, PDF con texto, PDF escaneado o foto → OCR local). st: función para mostrar el progreso
+async function leerATexto(f,st=()=>{}){const n=f.name.toLowerCase();
+ if(n.endsWith('.docx'))return await readDocx(await f.arrayBuffer());
+ if(n.endsWith('.xlsx'))return await readXlsx(await f.arrayBuffer());
+ if(/\.(txt|csv|tsv|md)$/.test(n))return await f.text();
+ const prog=(i,N,p)=>st(`Leyendo ${f.name} en este dispositivo: página ${i+1} de ${N} (${Math.round(p*100)} %)…`);
+ if(n.endsWith('.pdf')){const buf=await f.arrayBuffer();const r=await exPdfTexto(buf.slice(0),{sinImg:1});
+  const pags=Math.max(1,(r.texto.match(/\n\n/g)||[]).length+1);if(r.texto.replace(/\s/g,'').length>60*pags)return r.texto;
+  st('Es un PDF escaneado: lo leo con OCR en este dispositivo (no se envía nada)…');const{imgs,total}=await pdfPaginas(buf);
+  const t=await ocrLocal(imgs,prog);return t+(total>imgs.length?`\n\n[Solo se han leído las ${imgs.length} primeras páginas de ${total}]`:'')}
+ if(/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/.test(n)){st('Leyendo la foto con OCR en este dispositivo…');return await ocrLocal([await exImgB64(f)],prog)}
+ throw new Error('fmt')}
 async function exPdfLib(){if(!window.pdfjsLib)await exLoad('lib/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}
 const exBlob=(cv,q=.85)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q));
 async function exAddCanvas(cv,src,n){const blob=await exBlob(cv);SC.pages.push({blob,url:URL.createObjectURL(blob),w:cv.width,h:cv.height,src,n})}
