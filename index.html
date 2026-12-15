@@ -367,7 +367,7 @@ function openT(id){const t=getT(id);if(!t||t.pend)return;if(t.link){location.has
  const fld=f=>{const id='fld_'+f.k;
   if(f.t==='chk')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="checks" id="${id}">${f.o.map(o=>`<label><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></div>`;
   if(f.t==='sel')return `<label class="f"><span>${esc(f.l)}</span><select id="${id}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`;
-  if(f.t==='area')return `<label class="f"><span>${esc(f.l)}</span><textarea id="${id}" placeholder="${esc(f.ph)}"></textarea></label>`;
+  if(f.t==='area')return `<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><label for="${id}" style="font-weight:500;font-size:15px">${esc(f.l)}</label><label class="btn g sm" style="cursor:pointer;min-height:34px;padding:4px 10px;font-size:14px" title="Añade aquí el texto de un Word o PDF (se anonimiza)">📎 Añadir desde Word o PDF<input type="file" data-doc="${id}" data-app="1" accept=".docx,.pdf,.txt,.md" hidden></label></div><span class="hint" style="display:block;margin:0 0 6px" data-docst="${id}"></span><textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%"></textarea></div>`;
   if(f.t==='doc')return `<div class="f"><span style="display:block;font-weight:500;margin-bottom:6px;font-size:15px">${esc(f.l)}</span><div class="acts" style="margin:0 0 8px"><label class="btn y sm" style="cursor:pointer">${f.o.includes('img')?'Subir foto, imagen o documento':'Cargar desde Word o PDF'}<input type="file" data-doc="${id}" ${f.o.includes('img')?'multiple ':''}accept=".docx,.pdf,.txt${f.o.includes('img')?',image/jpeg,image/png,image/webp':''}" hidden></label><span class="hint" style="margin:0;align-self:center" data-docst="${id}">${f.o.includes('img')?'Opcional. Comprueba que no salgan nombres ni caras del alumnado.':'O pega el texto abajo.'}</span></div>${f.o.includes('img')?`<div data-thumbs="${id}" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>`:''}<textarea id="${id}" placeholder="${esc(f.ph)}" style="width:100%;min-height:180px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:16px"></textarea></div>`;
   return `<label class="f"><span>${esc(f.l)}</span><input id="${id}" ${f.t==='num'?'type="number" min="1" inputmode="numeric"':''} placeholder="${esc(f.ph)}"></label>`};
  const hasC=(t.c||'').includes('c'),hasA=(t.c||'').includes('a');
@@ -400,9 +400,9 @@ function openT(id){const t=getT(id);if(!t||t.pend)return;if(t.link){location.has
      else if(gn.endsWith('.docx'))txt+=(txt?'\n\n':'')+await readDocx(await g.arrayBuffer());else txt+=(txt?'\n\n':'')+await g.text()}
     drawThumbs(id);if(txt.trim()){const r=anonymize(txt);const ta=$('#'+id);ta.value=(ta.value?ta.value+'\n\n':'')+r.out}
     st.textContent=(nimg?`${nimg} imagen(es) adjunta(s). `:'')+(txt.trim()?'Texto cargado abajo. ':'')+'Comprueba que no salgan nombres ni caras del alumnado.';inp.value='';return}
-   if(n.endsWith('.docx'))t=await readDocx(await f.arrayBuffer());else if(n.endsWith('.pdf'))t=(await exPdfTexto(await f.arrayBuffer())).texto;else t=await f.text();
-   if(!t.trim()){st.textContent='No he encontrado texto: si es un escaneo, cópialo a mano o usa «Corregir exámenes → Importar».';return}
-   const r=anonymize(t);$('#'+id).value=r.out;st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
+   if(n.endsWith('.docx'))t=await readDocx(await f.arrayBuffer());else if(n.endsWith('.pdf'))t=(await exPdfTexto(await f.arrayBuffer(),{sinImg:1})).texto;else t=await f.text();
+   if(!t.trim()){st.textContent='Este PDF no tiene texto seleccionable (parece un escaneo o una foto). Pega el texto a mano o súbelo como imagen en una ficha que admita fotos.';inp.value='';return}
+   const r=anonymize(t);const ta=$('#'+id);ta.value=inp.dataset.app&&ta.value.trim()?ta.value+'\n\n'+r.out:r.out;inp.value='';st.textContent=`Cargado: ${f.name}${r.count?` · ${r.count} dato(s) personal(es) cambiado(s) por el anonimizador`:''}. Revísalo abajo.`}
   catch(_){st.textContent='No he podido leer el archivo. Usa Word (.docx) o PDF.'}});
  $('#gen').onclick=()=>{if(t.id==='examen-nee'){const dx=[...document.querySelectorAll('#fld_formato input:checked')].map(x=>x.value).join(' ');setTimeout(()=>{if(typeof GG!=='undefined')GG.css=/dislexia/i.test(dx)?GEM_CSS+'body{font-family:Arial,Verdana,sans-serif;font-size:14pt;line-height:1.5;text-align:left}p,li{text-align:left}em,i{font-style:normal}u{text-decoration:none}'+(/crema/i.test(dx)?'@media screen{body{background:#fdf8e8}}':''):(/Letra grande/.test(dx)?GEM_CSS+'body{font-size:14pt;line-height:1.5}':'')},0)}if(t.id==='examen-nee'&&/EXTRAORDINARIA/.test(($('#fld_nivel')||{}).value||'')){if(!$('#acsOk').checked){toast('Confirma que tiene adaptación curricular significativa (medida extraordinaria)');return}if(!$('#fld_pt').value.trim()){toast('Escribe los criterios y contenidos de su plan de trabajo');return}}const v={};fs.forEach(f=>v[f.k]=f.t==='chk'?[...document.querySelectorAll('#fld_'+f.k+' input:checked')].map(x=>x.value).join('; '):($('#fld_'+f.k).value||'').trim());
   if(hasC){const cv=$('#fld_curso').value;v.curso=cv==='varios'?'varios cursos':cursoTxt(cv);v._c=cv}
@@ -622,15 +622,16 @@ async function readXlsx(buf){const z=await unzip(buf);let shared=[];const ss=awa
    out.push(Array.from(cells,x=>x??'').join('\t'))}out.push('')}
  return out.join('\n')}
 async function loadFile(f){const ext=f.name.split('.').pop().toLowerCase();A.fileName=f.name.replace(/\.[^.]+$/,'');
- try{if(ext==='docx')return await readDocx(await f.arrayBuffer());if(ext==='xlsx')return await readXlsx(await f.arrayBuffer());if(['txt','csv','tsv','md'].includes(ext))return await f.text();
-  throw new Error('fmt')}catch(e){toast(e.message==='fmt'?'Formato no admitido: usa .docx, .xlsx, .csv o .txt (los .doc y .xls antiguos, guárdalos antes como .docx/.xlsx)':'No se pudo leer el archivo');return null}}
+ try{if(ext==='pdf'){toast('Leyendo el PDF…');const t=(await exPdfTexto(await f.arrayBuffer(),{sinImg:1})).texto;if(!t.trim()){toast('Ese PDF no tiene texto seleccionable (parece escaneado). Pega el texto a mano.');return null}return t}
+  if(ext==='docx')return await readDocx(await f.arrayBuffer());if(ext==='xlsx')return await readXlsx(await f.arrayBuffer());if(['txt','csv','tsv','md'].includes(ext))return await f.text();
+  throw new Error('fmt')}catch(e){toast(e.message==='fmt'?'Formato no admitido: usa PDF, .docx, .xlsx, .csv o .txt (los .doc y .xls antiguos, guárdalos antes como .docx/.xlsx)':'No se pudo leer el archivo');return null}}
 
 function vAnon(){
  $('#main').innerHTML=`<h1>Anonimizador</h1><p class="lead">Cambia nombres y datos personales por seudónimos <b>en tu propio navegador</b> (nada se envía a internet), trabaja con la IA y después recupera los nombres reales.</p>
  <div class="tabs"><button class="chip on" data-tab="a">1 · Anonimizar</button><button class="chip" data-tab="b">2 · Recuperar nombres</button><button class="chip" data-tab="c">Diccionario (${S.dict.filter(d=>!d.part).length})</button></div>
  <div id="tabA"><div class="panel">
-  <label class="btn g" style="cursor:pointer">${ico('materiales',18)} Abrir archivo (.docx, .xlsx, .csv, .txt)<input type="file" id="af" accept=".docx,.xlsx,.csv,.tsv,.txt,.md" hidden></label>
-  <p class="hint">O pega el texto. Admite listados de Delphos o EducamosCLM exportados a Excel, informes y anexos en Word.</p>
+  <label class="btn g" style="cursor:pointer">${ico('materiales',18)} Abrir archivo (PDF, Word, Excel, .csv, .txt)<input type="file" id="af" accept=".pdf,application/pdf,.docx,.xlsx,.csv,.tsv,.txt,.md" hidden></label>
+  <p class="hint">O pega el texto. Admite listados de Delphos o EducamosCLM exportados a Excel, informes y anexos en Word o PDF (los PDF escaneados no tienen texto: habría que pegarlo a mano).</p>
   <textarea class="big" id="src" style="min-height:200px;margin-top:10px" placeholder="Pega aquí el texto o la tabla…">${esc(A.src)}</textarea>
   <h2 style="font-size:18px">Qué ocultar automáticamente</h2>
   <div class="checks">${Object.entries(RX).map(([k,r])=>`<label><input type="checkbox" data-rx="${k}" ${rxOn[k]?'checked':''}>${r.n}</label>`).join('')}</div>
@@ -1684,10 +1685,10 @@ function vExam(){if(!S.exams)S.exams=[];if(!EX)EX=blankE();exMig(EX);if(exVer>=E
 
 /* ---- importar un examen ya hecho (Word, PDF, foto o texto) ---- */
 let IMP={texto:'',imgs:[],nombre:'',res:null};
-async function exPdfTexto(buf){await exPdfLib();const doc=await pdfjsLib.getDocument({data:buf}).promise;let out=[];const imgs=[];
+async function exPdfTexto(buf,op={}){await exPdfLib();const doc=await pdfjsLib.getDocument({data:buf}).promise;let out=[];const imgs=[];
  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();let last=null,line='';const lines=[];
   for(const it of tc.items){const y=Math.round(it.transform[5]);if(last!==null&&Math.abs(y-last)>3){lines.push(line);line=''}line+=(line&&!line.endsWith(' ')&&!it.str.startsWith(' ')?' ':'')+it.str;last=y}lines.push(line);out.push(lines.join('\n'));
-  if(p<=8){const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(2,1300/v0.width)});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;imgs.push(cv.toDataURL('image/jpeg',.8).split(',')[1])}}
+  if(!op.sinImg&&p<=8){const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(2,1300/v0.width)});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;imgs.push(cv.toDataURL('image/jpeg',.8).split(',')[1])}}
  return{texto:out.join('\n\n').replace(/[ \t]+\n/g,'\n').trim(),imgs}}
 async function exImgB64(f){const bmp=await createImageBitmap(f);const sc=Math.min(1,1600/bmp.width);const cv=document.createElement('canvas');cv.width=bmp.width*sc;cv.height=bmp.height*sc;cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.8).split(',')[1]}
 async function exLeerArchivo(files){IMP={texto:'',imgs:[],nombre:files[0].name,res:null};
